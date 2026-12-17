@@ -1,0 +1,90 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-5);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.entete {
+  display: grid;
+  gap: var(--j6n-space-2);
+}
+
+.titre {
+  margin: 0;
+  font-size: var(--j6n-text-2xl);
+}
+
+.j6n-eyebrow {
+  margin: 0;
+}
+
+.compteur {
+  margin: 0;
+  font-size: var(--j6n-text-sm);
+}
+
+.intro,
+.fin,
+.message {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.intro h2,
+.fin h2 {
+  margin: 0;
+}
+
+.intro p,
+.fin p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
+}
+
+.actions .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.retour {
+  display: grid;
+  gap: var(--j6n-space-2);
+  padding: var(--j6n-space-4);
+  border: var(--j6n-border-width) solid var(--j6n-border-strong);
+  border-radius: var(--j6n-radius-lg);
+  background: var(--j6n-surface);
+}
+
+.retour.est-juste {
+  border-color: var(--j6n-success);
+}
+
+.retour p {
+  margin: 0;
+}
+
+.retour__verdict {
+  font-size: var(--j6n-text-lg);
+  font-weight: 700;
+}
+
+.retour .j6n-btn {
+  justify-self: start;
+  min-height: var(--solfa-cible-tactile);
+}
+
+.xp {
+  font-size: var(--j6n-text-xl);
+  font-weight: 700;
+}
+
+.quitter {
+  margin: 0;
+  text-align: center;
+  font-size: var(--j6n-text-sm);
+}

@@ -1,0 +1,142 @@
+@if (etape(); as etape) {
+  @if (!accessible()) {
+    <section class="j6n-card message">
+      <h1>{{ etape.titre }}</h1>
+      <p>Cette étape s’ouvrira quand les précédentes seront faites.</p>
+      <a class="j6n-btn" routerLink="/">Revenir au parcours</a>
+    </section>
+  } @else {
+    <header class="entete">
+      <p class="j6n-eyebrow">{{ titreGenre[etape.genre] }}</p>
+      <h1 class="titre">{{ etape.titre }}</h1>
+      @if (phase() === 'question') {
+        <div
+          class="j6n-progress"
+          role="progressbar"
+          aria-label="Avancement de la séance"
+          [attr.aria-valuenow]="progression()"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="j6n-progress__bar" [style.width.%]="progression()"></div>
+        </div>
+        <p class="j6n-muted compteur">Question {{ rang() + 1 }} sur {{ questions().length }}</p>
+      }
+    </header>
+
+    @switch (phase()) {
+      @case ('intro') {
+        @if (etape.intro[ecran()]; as e) {
+          <section class="j6n-card intro" aria-live="polite">
+            <h2>{{ e.titre }}</h2>
+            @for (paragraphe of e.texte; track $index) {
+              <p>{{ paragraphe }}</p>
+            }
+            @if (e.illustration) {
+              @let illustration = illustrationDe(e.illustration);
+              @if (illustration.type === 'notes') {
+                <app-portee-notes
+                  [hauteurs]="illustration.notes"
+                  [cle]="illustration.cle"
+                  libelle="Illustration sur la portée"
+                />
+              } @else {
+                <app-rythme-ecrit
+                  [chiffrage]="illustration.chiffrage"
+                  [evenements]="illustration.evenements"
+                  libelle="Illustration de rythme"
+                />
+              }
+            }
+            <div class="actions">
+              <button type="button" class="j6n-btn j6n-btn--lg" (click)="ecranSuivant()">
+                {{ ecran() < etape.intro.length - 1 ? 'Suite' : 'C’est parti' }}
+              </button>
+            </div>
+          </section>
+        }
+      }
+      @case ('question') {
+        @for (q of [courante()]; track q) {
+          @if (q) {
+            <app-question
+              #zoneQuestion
+              tabindex="-1"
+              [question]="q.question"
+              [niveau]="etape.niveau"
+              (corrigee)="corrigee($event)"
+            />
+          }
+        }
+        @if (correction(); as c) {
+          <div class="retour" [class.est-juste]="c.juste" role="status">
+            <p class="retour__verdict">
+              <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span>
+              {{ c.juste ? 'Juste.' : 'Pas cette fois.' }}
+            </p>
+            @if (c.explication) {
+              <p class="retour__explication">{{ c.explication }}</p>
+            }
+            <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="continuer()">
+              Continuer
+            </button>
+          </div>
+        }
+        <p class="quitter"><a class="j6n-link" routerLink="/">Quitter la séance</a></p>
+      }
+      @case ('fin') {
+        <section class="j6n-card fin" aria-live="polite">
+          <h2>{{ justes() }} sur {{ questions().length }}.</h2>
+          <p>{{ phraseConsolider() ?? 'Tout est juste. Bien joué.' }}</p>
+          @switch (enregistrement()) {
+            @case ('fait') {
+              @if (xpGagne(); as xp) {
+                <p class="xp">+{{ xp }} XP</p>
+              }
+              @if (etape.genre !== 'lecon') {
+                <p>
+                  @switch (etatFinal()) {
+                    @case ('doree') {
+                      ★ Niveau validé, et doré : ta lecture est rapide.
+                    }
+                    @case ('validee') {
+                      ✓ {{ etape.genre === 'defi' ? 'Niveau validé.' : 'Unité validée.' }}
+                    }
+                    @default {
+                      Pas encore validé : il faut
+                      {{ etape.genre === 'defi' ? '90 %' : '80 %' }}. Refais quelques leçons, puis
+                      retente ta chance.
+                    }
+                  }
+                </p>
+              }
+            }
+            @case ('erreur') {
+              <p role="alert">
+                La séance n’a pas pu être enregistrée sur cet appareil. Vérifie qu’il reste de la
+                place, puis réessaie.
+              </p>
+            }
+          }
+          <div class="actions">
+            @if (suivante(); as s) {
+              @if (s.id !== etape.id) {
+                <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', s.id]">Étape suivante</a>
+              }
+            }
+            <button type="button" class="j6n-btn j6n-btn--secondary" (click)="recommencer()">
+              Refaire
+            </button>
+            <a class="j6n-btn j6n-btn--ghost" routerLink="/">Parcours</a>
+          </div>
+        </section>
+      }
+    }
+  }
+} @else {
+  <section class="j6n-card message">
+    <h1>Étape introuvable</h1>
+    <p>Ce lien ne mène à aucune leçon.</p>
+    <a class="j6n-btn" routerLink="/">Revenir au parcours</a>
+  </section>
+}

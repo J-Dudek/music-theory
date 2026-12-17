@@ -1,0 +1,58 @@
+import { NOM_AFFICHE } from '../exercices/question';
+import { NomNote } from '../../domaine/notes/hauteur';
+import { EtatEtape } from '../../domaine/progression/parcours';
+
+const FIGURES: Record<string, string> = {
+  ronde: 'la ronde',
+  blanche: 'la blanche',
+  'blanche-pointee': 'la blanche pointée',
+  noire: 'la noire',
+  pause: 'la pause',
+  'demi-pause': 'la demi-pause',
+  soupir: 'le soupir',
+  pulsation: 'la pulsation',
+};
+
+const PORTEE: Record<string, string> = {
+  lignes: 'les lignes',
+  interlignes: 'les interlignes',
+  sens: 'le sens des notes',
+};
+
+/** « le fa », « la noire »… pour dire ce qui reste à consolider. */
+export function libelleCompetence(id: string): string {
+  const [famille, nom] = id.split(':');
+  if (famille === 'note') return `le ${NOM_AFFICHE[nom as NomNote] ?? nom}`;
+  if (famille === 'rythme') return FIGURES[nom ?? ''] ?? nom ?? id;
+  if (famille === 'portee') return PORTEE[nom ?? ''] ?? nom ?? id;
+  return id;
+}
+
+export const ETAT_AFFICHE: Record<EtatEtape, { libelle: string; icone: string }> = {
+  verrouillee: { libelle: 'À venir', icone: '🔒' },
+  ouverte: { libelle: 'À faire', icone: '○' },
+  terminee: { libelle: 'Faite', icone: '✓' },
+  ratee: { libelle: 'À retenter', icone: '↻' },
+  validee: { libelle: 'Validée', icone: '✓' },
+  doree: { libelle: 'Dorée', icone: '★' },
+};
+
+/** UUID v4 : crypto.randomUUID n'existe qu'en contexte sécurisé (pas sur http://192.168…). */
+export function nouvelIdentifiant(): string {
+  if (typeof crypto.randomUUID === 'function' && isSecureContext) return crypto.randomUUID();
+  const octets = crypto.getRandomValues(new Uint8Array(16));
+  octets[6] = ((octets[6] ?? 0) & 0x0f) | 0x40;
+  octets[8] = ((octets[8] ?? 0) & 0x3f) | 0x80;
+  const hex = [...octets].map((o) => o.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function graineAuHasard(): number {
+  return (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 2 ** 31;
+}
+
+/** Numéro du jour local depuis le 1er janvier 1970, comme l'attend le domaine. */
+export function jourLocal(instantMs: number): number {
+  const date = new Date(instantMs);
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+}

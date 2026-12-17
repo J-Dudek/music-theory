@@ -1,0 +1,52 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-5);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.titre {
+  margin: 0;
+}
+
+.bloc {
+  display: grid;
+  gap: var(--j6n-space-3);
+  justify-items: start;
+}
+
+.bloc h2,
+.bloc p {
+  margin: 0;
+}
+
+.bloc h2 {
+  font-size: var(--j6n-text-xl);
+}
+
+.bloc .j6n-select {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.bloc .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.ligne,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
+}
+
+.bascule {
+  display: flex;
+  align-items: center;
+  gap: var(--j6n-space-3);
+  min-height: var(--solfa-cible-tactile);
+}
+
+.actions label:focus-within {
+  outline: 2px solid var(--j6n-accent);
+  outline-offset: 2px;
+}

@@ -39,7 +39,7 @@ test.describe('banc d’essai de la portée', () => {
       ['Adulte', 48],
       ['Enfant', enfant],
     ] as const) {
-      await page.getByLabel('Ambiance').selectOption({ label: ambiance });
+      await regler(page, ambiance, 'Clair');
       const cibles = page.locator('app-portee .cible');
       await expect(cibles).toHaveCount(8);
       const tailles = await cibles.evaluateAll((els) =>

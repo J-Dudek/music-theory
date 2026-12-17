@@ -1,0 +1,82 @@
+<section class="j6n-card reprise">
+  @if (prochaine(); as p) {
+    <p class="j6n-eyebrow">{{ debut() ? 'Pour commencer' : 'Pour continuer' }}</p>
+    <h1 class="reprise__titre">{{ p.titre }}</h1>
+    <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
+      {{ debut() ? 'Commencer' : 'Continuer' }}
+    </a>
+  } @else {
+    <h1 class="reprise__titre">Tout le parcours disponible est fait.</h1>
+    <p>Les niveaux suivants arrivent. En attendant, refais les leçons de ton choix.</p>
+  }
+  <dl class="stats">
+    <div class="j6n-stat">
+      <dt class="j6n-stat__label">Expérience</dt>
+      <dd class="j6n-stat__value">{{ xp() }} <span class="j6n-stat__unit">XP</span></dd>
+    </div>
+    <div class="j6n-stat">
+      <dt class="j6n-stat__label">Série</dt>
+      <dd class="j6n-stat__value">
+        {{ semaines() }}
+        <span class="j6n-stat__unit">{{ semaines() > 1 ? 'semaines' : 'semaine' }}</span>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<h2 class="j6n-sr-only">Parcours</h2>
+@for (niveau of parcours.niveaux; track niveau.id; let n = $index) {
+  <section class="niveau" [attr.aria-labelledby]="niveau.id">
+    <h2 class="niveau__titre" [id]="niveau.id">
+      <span class="j6n-eyebrow">Niveau {{ n }}</span>
+      {{ niveau.titre }}
+      <span class="etat" [attr.data-etat]="parcours.etat(niveau.id)">
+        <span aria-hidden="true">{{ etat(niveau.id).icone }}</span> {{ etat(niveau.id).libelle }}
+      </span>
+    </h2>
+    @for (unite of niveau.unites; track unite.id) {
+      <div class="unite">
+        <h3 class="unite__titre">{{ unite.titre }}</h3>
+        <ol class="etapes">
+          @for (lecon of unite.lecons; track lecon.id) {
+            <li>
+              <ng-container
+                *ngTemplateOutlet="ligne; context: { id: lecon.id, titre: lecon.titre }"
+              />
+            </li>
+          }
+          <li>
+            <ng-container
+              *ngTemplateOutlet="ligne; context: { id: unite.bilan.id, titre: unite.bilan.titre }"
+            />
+          </li>
+        </ol>
+      </div>
+    }
+    <ol class="etapes etapes--defi">
+      <li>
+        <ng-container
+          *ngTemplateOutlet="ligne; context: { id: niveau.defi.id, titre: niveau.defi.titre }"
+        />
+      </li>
+    </ol>
+  </section>
+}
+
+<ng-template #ligne let-id="id" let-titre="titre">
+  @if (accessible(id)) {
+    <a class="etape" [routerLink]="['/etape', id]" [attr.data-etat]="parcours.etat(id)">
+      <span class="etape__titre">{{ titre }}</span>
+      <span class="etat"
+        ><span aria-hidden="true">{{ etat(id).icone }}</span> {{ etat(id).libelle }}</span
+      >
+    </a>
+  } @else {
+    <span class="etape est-verrouillee" [attr.data-etat]="'verrouillee'">
+      <span class="etape__titre">{{ titre }}</span>
+      <span class="etat"
+        ><span aria-hidden="true">{{ etat(id).icone }}</span> {{ etat(id).libelle }}</span
+      >
+    </span>
+  }
+</ng-template>

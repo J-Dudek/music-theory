@@ -1,0 +1,165 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { illustrationDe } from '../../domaine/contenu/convertir';
+import { composerSeance, QuestionPrevue } from '../../domaine/seance/composer';
+import { Journal } from '../../infra/stockage/journal';
+import { VERSION_CONTENU } from '../../../content/parcours';
+import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
+import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
+import { Parcours } from '../../ui/contenu/parcours';
+import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { Correction, QuestionExercice } from '../../ui/exercices/question';
+
+type Phase = 'intro' | 'question' | 'fin';
+
+const TITRE_GENRE = { lecon: 'Leçon', bilan: 'Bilan d’unité', defi: 'Défi du niveau' } as const;
+
+@Component({
+  selector: 'app-seance',
+  imports: [RouterLink, QuestionExercice, PorteeNotes, RythmeEcrit],
+  templateUrl: './seance.html',
+  styleUrl: './seance.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Seance {
+  /** Identifiant de l'étape, lu dans l'URL. */
+  readonly id = input.required<string>();
+
+  private readonly parcours = inject(Parcours);
+  private readonly journal = inject(Journal);
+
+  protected readonly etape = computed(() => this.parcours.etape(this.id()));
+  protected readonly accessible = computed(() => this.parcours.etat(this.id()) !== 'verrouillee');
+  protected readonly titreGenre = TITRE_GENRE;
+  protected readonly illustrationDe = illustrationDe;
+
+  protected readonly phase = signal<Phase>('intro');
+  protected readonly ecran = signal(0);
+  protected readonly questions = signal<QuestionPrevue[]>([]);
+  protected readonly rang = signal(0);
+  protected readonly corrections = signal<Correction[]>([]);
+  protected readonly correction = signal<Correction | null>(null);
+  protected readonly enregistrement = signal<'en-cours' | 'fait' | 'erreur'>('en-cours');
+  protected readonly xpGagne = signal<number | null>(null);
+
+  protected readonly courante = computed(() => this.questions()[this.rang()] ?? null);
+  protected readonly progression = computed(() => {
+    const total = this.questions().length;
+    return total === 0
+      ? 0
+      : Math.round(((this.rang() + (this.correction() ? 1 : 0)) / total) * 100);
+  });
+  protected readonly justes = computed(() => this.corrections().filter((c) => c.juste).length);
+  protected readonly aConsolider = computed(() => {
+    const ratees = new Map<string, number>();
+    for (const c of this.corrections()) {
+      for (const { id, reussi } of c.resultat.competences) {
+        if (!reussi) ratees.set(id, (ratees.get(id) ?? 0) + 1);
+      }
+    }
+    return [...ratees.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([id]) => libelleCompetence(id));
+  });
+  protected readonly phraseConsolider = computed(() => {
+    const liste = this.aConsolider();
+    if (liste.length === 0) return null;
+    return `À consolider : ${liste.join(' et ')}.`;
+  });
+  protected readonly etatFinal = computed(() =>
+    this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
+  );
+  protected readonly suivante = computed(() => this.parcours.prochaine());
+
+  private readonly boutonContinuer = viewChild<ElementRef<HTMLButtonElement>>('boutonSuite');
+  private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });
+  private readonly injector = inject(Injector);
+  private debutMs = 0;
+
+  constructor() {
+    effect(() => {
+      const etape = this.etape();
+      if (!etape) return;
+      untracked(() => this.recommencer());
+    });
+    // Après une correction, Entrée ou Espace passent à la suite.
+    effect(() => this.boutonContinuer()?.nativeElement.focus());
+  }
+
+  protected recommencer(): void {
+    const etape = this.etape();
+    if (!etape) return;
+    this.questions.set(composerSeance(etape.exercices, graineAuHasard()));
+    this.rang.set(0);
+    this.corrections.set([]);
+    this.correction.set(null);
+    this.ecran.set(0);
+    this.xpGagne.set(null);
+    this.enregistrement.set('en-cours');
+    this.phase.set(etape.intro.length > 0 ? 'intro' : 'question');
+    this.debutMs = Date.now();
+  }
+
+  protected ecranSuivant(): void {
+    const etape = this.etape();
+    if (!etape) return;
+    if (this.ecran() < etape.intro.length - 1) this.ecran.update((e) => e + 1);
+    else this.phase.set('question');
+  }
+
+  protected corrigee(correction: Correction): void {
+    this.correction.set(correction);
+    this.corrections.update((c) => [...c, correction]);
+  }
+
+  protected continuer(): void {
+    this.correction.set(null);
+    if (this.rang() < this.questions().length - 1) {
+      this.rang.update((r) => r + 1);
+      // Le bouton Continuer disparaît : le focus passe à la question suivante, pas en haut de page.
+      afterNextRender(() => this.zoneQuestion()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
+      return;
+    }
+    this.phase.set('fin');
+    void this.enregistrer();
+  }
+
+  private async enregistrer(): Promise<void> {
+    const id = nouvelIdentifiant();
+    const questions = this.questions();
+    try {
+      await this.journal.ajouter({
+        id,
+        leconId: this.id(),
+        debutMs: this.debutMs,
+        dureeS: Math.round((Date.now() - this.debutMs) / 1000),
+        versionContenu: VERSION_CONTENU,
+        resultats: this.corrections().map((c, i) => ({
+          type: (questions[i] as QuestionPrevue).question.type,
+          resultat: c.resultat,
+        })),
+      });
+      this.xpGagne.set(this.parcours.bilan().xpParSeance.get(id) ?? null);
+      this.enregistrement.set('fait');
+    } catch (erreur) {
+      console.error(erreur);
+      this.enregistrement.set('erreur');
+    }
+  }
+}

@@ -1,5 +1,12 @@
+import type { NiveauJson } from '../app/domaine/contenu/schemas';
 import n0 from './niveaux/n0.json';
 import n1 from './niveaux/n1.json';
 
-/** Niveaux du parcours, dans l'ordre : une compétence sert dès qu'un niveau précédent l'a enseignée. */
-export const NIVEAUX: readonly unknown[] = [n0, n1];
+/** Version du contenu, notée dans chaque séance : à augmenter quand une leçon change. */
+export const VERSION_CONTENU = 1;
+
+/**
+ * Niveaux du parcours, dans l'ordre : une compétence sert dès qu'un niveau précédent l'a enseignée.
+ * Le type est garanti par `npm run check:content`, qui valide ces fichiers en CI.
+ */
+export const NIVEAUX = [n0, n1] as unknown as readonly NiveauJson[];

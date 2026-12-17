@@ -21,20 +21,6 @@
   padding-inline: var(--j6n-space-3);
 }
 
-.apparence {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--j6n-space-3);
-}
-
-.apparence .j6n-field {
-  gap: var(--j6n-space-1);
-}
-
-.apparence .j6n-label {
-  font-size: var(--j6n-text-xs);
-}
-
 .contenu {
   flex: 1;
   padding-block: var(--j6n-space-6);
@@ -59,17 +45,5 @@
   .entete {
     position: relative;
     padding-inline: var(--j6n-space-4);
-  }
-
-  .apparence {
-    width: 100%;
-  }
-
-  .apparence .j6n-field {
-    flex: 1;
-  }
-
-  .apparence .j6n-select {
-    width: 100%;
   }
 }
