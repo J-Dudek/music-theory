@@ -1,0 +1,71 @@
+import { creerHasard } from '../../hasard/hasard';
+import { Figure, figureDe } from '../../rythme/figures';
+import { Chiffrage, Evenement } from '../../rythme/mesure';
+import { verifierTempos } from '../frappes';
+import { genererRythme, memeRythme, ParamsRythme } from '../rythmes';
+import { Generateur } from '../types';
+
+export interface ParamsChoisirRythme extends ParamsRythme {
+  tempos: readonly number[];
+  /** De 2 à 4 écritures proposées. */
+  choix: number;
+}
+
+export interface QuestionChoisirRythme {
+  type: 'choisir-rythme';
+  chiffrage: Chiffrage;
+  bpm: number;
+  choix: Evenement[][];
+  /** Indice de l'écriture jouée. */
+  bonne: number;
+}
+
+export interface ReponseChoisirRythme {
+  choix: number;
+  tempsMs?: number;
+}
+
+const ESSAIS_DISTRACTEURS = 100;
+
+/** E5 : on entend un rythme et on choisit son écriture. */
+export const choisirRythme: Generateur<
+  ParamsChoisirRythme,
+  QuestionChoisirRythme,
+  ReponseChoisirRythme
+> = {
+  generer(params, graine) {
+    verifierTempos(params.tempos);
+    if (!Number.isInteger(params.choix) || params.choix < 2 || params.choix > 4) {
+      throw new RangeError('De 2 à 4 choix.');
+    }
+    const hasard = creerHasard(graine);
+    const bpm = hasard.choisir(params.tempos);
+    const rythmes = [genererRythme(hasard, params)];
+    for (let essai = 0; essai < ESSAIS_DISTRACTEURS && rythmes.length < params.choix; essai++) {
+      const candidat = genererRythme(hasard, params);
+      if (!rythmes.some((r) => memeRythme(r, candidat))) rythmes.push(candidat);
+    }
+    if (rythmes.length < params.choix) {
+      throw new RangeError('Ces figures ne donnent pas assez de rythmes différents.');
+    }
+    const bonne = hasard.entier(0, params.choix - 1);
+    const [joue, ...autres] = rythmes as [Evenement[], ...Evenement[][]];
+    autres.splice(bonne, 0, joue);
+    return { type: 'choisir-rythme', chiffrage: params.chiffrage, bpm, choix: autres, bonne };
+  },
+
+  corriger(question, { choix, tempsMs }) {
+    const joue = question.choix[question.bonne];
+    if (!joue) throw new RangeError('La bonne réponse ne figure pas parmi les choix.');
+    const reussi = choix === question.bonne;
+    const figures = new Set(joue.map((e) => figureDe(e) as Figure));
+    return {
+      score: reussi ? 1 : 0,
+      competences: [...figures].map((figure) =>
+        tempsMs === undefined
+          ? { id: `rythme:${figure}`, reussi }
+          : { id: `rythme:${figure}`, reussi, tempsMs },
+      ),
+    };
+  },
+};
