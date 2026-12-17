@@ -12,6 +12,8 @@ import {
 import { Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
 import { dessinerRythme } from '../../../infra/partition/dessins';
 import { AmbianceService } from '../../ambiances/ambiance';
+import { Cle } from '../../../domaine/notes/cle';
+import { marquerCourant } from './courante';
 import { suivreLargeur, variableCss } from './largeur';
 
 const LARGEUR_PAR_MESURE_MAX_PX = 300;
@@ -32,26 +34,39 @@ export class RythmeEcrit {
   readonly evenements = input.required<readonly Evenement[]>();
   readonly mesures = input(1);
   readonly libelle = input('Rythme écrit');
+  /** Avec une clé, les notes sont à leur hauteur (mélodie). */
+  readonly cle = input<Cle | null>(null);
+  /** Événement caché derrière une case vide (E6). */
+  readonly trou = input<number | null>(null);
+  /** Événement mis en valeur (E9). */
+  readonly courant = input<number | null>(null);
 
   protected readonly erreur = signal(false);
   private readonly zone = viewChild.required<ElementRef<HTMLDivElement>>('zone');
   private readonly largeur = suivreLargeur();
   private readonly ambiance = inject(AmbianceService);
+  private readonly elements = signal<(SVGElement | null)[]>([]);
 
   constructor() {
     effect(() => {
       const largeur = Math.min(this.largeur(), LARGEUR_PAR_MESURE_MAX_PX * this.mesures());
       const chiffrage = this.chiffrage();
       const evenements = this.evenements();
+      const cle = this.cle() ?? undefined;
+      const trou = this.trou() ?? undefined;
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
       const zone = this.zone().nativeElement;
-      const echelle = 1.3 * variableCss(zone, '--solfa-portee-echelle', 1);
-      dessinerRythme(zone, chiffrage, evenements, { largeurPx: largeur, echelle }).then(
-        () => this.erreur.set(false),
+      const echelle = (cle ? 1.1 : 1.3) * variableCss(zone, '--solfa-portee-echelle', 1);
+      dessinerRythme(zone, chiffrage, evenements, { largeurPx: largeur, echelle, cle, trou }).then(
+        (elements) => {
+          this.erreur.set(false);
+          this.elements.set(elements);
+        },
         () => this.erreur.set(true),
       );
     });
+    effect(() => marquerCourant(this.elements(), this.courant()));
   }
 }

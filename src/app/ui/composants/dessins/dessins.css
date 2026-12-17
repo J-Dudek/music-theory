@@ -16,3 +16,7 @@ app-rythme-ecrit {
   height: auto;
   margin-inline: auto;
 }
+
+:is(app-portee-notes, app-rythme-ecrit) .est-courante {
+  color: var(--j6n-accent);
+}
