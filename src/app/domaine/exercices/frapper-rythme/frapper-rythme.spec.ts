@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { NOIRE } from '../../rythme/duree';
+import { evenementDe, Figure } from '../../rythme/figures';
+import { attaques, chiffrage, decouperEnMesures } from '../../rythme/mesure';
+import { frapperRythme, ParamsFrapperRythme, QuestionFrapperRythme } from './frapper-rythme';
+
+const params: ParamsFrapperRythme = {
+  chiffrage: chiffrage(4, 4),
+  mesures: 2,
+  figures: ['ronde', 'blanche', 'noire', 'soupir'],
+  tempos: [60, 72],
+};
+
+describe('frapperRythme.generer', () => {
+  it('donne un rythme valide, une mesure d’amorce et les instants à frapper, sur 1 000 graines', () => {
+    for (let graine = 0; graine < 1000; graine++) {
+      const q = frapperRythme.generer(params, graine);
+      expect(decouperEnMesures(q.evenements, q.chiffrage).ok).toBe(true);
+      expect(params.tempos).toContain(q.bpm);
+      const periode = 60000 / q.bpm;
+      // 4 temps d'amorce puis 2 mesures de 4 temps.
+      expect(q.clicsMs).toHaveLength(12);
+      expect(q.attendusMs).toEqual(
+        attaques(q.evenements, { bpm: q.bpm, unite: NOIRE, debutMs: 4 * periode }),
+      );
+    }
+  });
+
+  it('rejoue la même question pour la même graine', () => {
+    expect(frapperRythme.generer(params, 8)).toEqual(frapperRythme.generer(params, 8));
+  });
+
+  it('refuse une liste de tempos vide', () => {
+    expect(() => frapperRythme.generer({ ...params, tempos: [] }, 1)).toThrow(RangeError);
+  });
+});
+
+describe('frapperRythme.corriger', () => {
+  // noire, noire, soupir, noire à 60 bpm, après 4 temps d'amorce.
+  const figures: Figure[] = ['noire', 'noire', 'soupir', 'noire'];
+  const evenements = figures.map((f) => evenementDe(f));
+  const question: QuestionFrapperRythme = {
+    type: 'frapper-rythme',
+    chiffrage: chiffrage(4, 4),
+    evenements,
+    bpm: 60,
+    clicsMs: [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000],
+    attendusMs: [4000, 5000, 7000],
+  };
+  const reponse = (frappesMs: number[]) => ({ frappesMs, compensationMs: 0, toleranceMs: 150 });
+
+  it('réussit chaque figure quand tout est juste', () => {
+    expect(frapperRythme.corriger(question, reponse([4010, 4990, 7020]))).toEqual({
+      score: 1,
+      competences: [
+        { id: 'rythme:noire', reussi: true },
+        { id: 'rythme:soupir', reussi: true },
+      ],
+    });
+  });
+
+  it('fait échouer le soupir quand on frappe pendant le silence', () => {
+    const resultat = frapperRythme.corriger(question, reponse([4000, 5000, 6000, 7000]));
+    expect(resultat.score).toBeCloseTo(3 / 4);
+    expect(resultat.competences).toEqual([
+      { id: 'rythme:noire', reussi: true },
+      { id: 'rythme:soupir', reussi: false },
+    ]);
+  });
+
+  it('fait échouer la noire sous 80 % de noires justes', () => {
+    const resultat = frapperRythme.corriger(question, reponse([4000, 7000]));
+    expect(resultat.score).toBeCloseTo(2 / 3);
+    expect(resultat.competences[0]).toEqual({ id: 'rythme:noire', reussi: false });
+  });
+
+  it('tient compte de la compensation pour situer le silence', () => {
+    const resultat = frapperRythme.corriger(question, {
+      frappesMs: [4100, 5100, 7100],
+      compensationMs: 100,
+      toleranceMs: 150,
+    });
+    expect(resultat.score).toBe(1);
+  });
+});

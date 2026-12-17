@@ -38,3 +38,18 @@ export function octaveScientifique(h: Hauteur): number {
 export function libelleNote(h: Hauteur): string {
   return `${NOM_AFFICHE[h.nom]}${SIGNE[h.alteration]}${octaveFrancaise(h)}`;
 }
+
+const LECTURE = /^(do|ré|re|mi|fa|sol|la|si)(♯|#|♭|b)?(-?\d+)$/;
+const ALTERATION_LUE: Record<string, Alteration> = { '♯': 1, '#': 1, '♭': -1, b: -1 };
+
+/** Lit « sol3 », « fa♯3 », « sib2 » ou « ré3 » : la forme écrite par `libelleNote`, entre autres. */
+export function lireNote(texte: string): Hauteur {
+  const lu = LECTURE.exec(texte);
+  if (!lu) throw new RangeError(`Note illisible : « ${texte} ».`);
+  const [, nom, signe, octave] = lu as unknown as [string, string, string | undefined, string];
+  return hauteur(
+    nom === 'ré' ? 're' : (nom as NomNote),
+    Number(octave),
+    signe ? (ALTERATION_LUE[signe] as Alteration) : 0,
+  );
+}
