@@ -3,7 +3,8 @@ import { Cle } from '../notes/cle';
 import { Hauteur, lireNote } from '../notes/hauteur';
 import { EtapesNiveau } from '../progression/parcours';
 import { evenementDe } from '../rythme/figures';
-import { Chiffrage, chiffrage, Evenement } from '../rythme/mesure';
+import { lireMelodie } from '../rythme/melodie';
+import { Chiffrage, chiffrage, decouperEnMesures, Evenement } from '../rythme/mesure';
 import type { ExerciceJson, IllustrationJson } from './schemas';
 
 export function lireChiffrage(texte: string): Chiffrage {
@@ -17,10 +18,12 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
   switch (json.type) {
     case 'nommer-note':
     case 'monte-descend':
+    case 'oreille':
+    case 'lire-suite':
       return {
         type: json.type,
-        params: { cle: json.params.cle, notes: json.params.notes.map(lireNote) },
-      };
+        params: { ...json.params, notes: json.params.notes.map(lireNote) },
+      } as ExerciceParametre;
     case 'placer-note':
       return {
         type: json.type,
@@ -39,6 +42,25 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
         type: json.type,
         params: { ...json.params, chiffrage: lireChiffrage(json.params.chiffrage) },
       };
+    case 'completer-mesure':
+      return {
+        type: json.type,
+        params: { ...json.params, chiffrage: lireChiffrage(json.params.chiffrage) },
+      };
+    case 'doigte':
+      return { type: json.type, params: { notes: json.params.notes.map(lireNote) } };
+    case 'lire-melodie': {
+      const { cle, melodie, tempos } = json.params;
+      const c = lireChiffrage(json.params.chiffrage);
+      const evenements = lireMelodie(melodie);
+      const decoupage = decouperEnMesures(evenements, c);
+      if (!decoupage.ok) {
+        throw new RangeError(
+          `mélodie : la mesure ${decoupage.mesure} ${decoupage.raison === 'incomplete' ? 'est incomplète' : 'déborde'}.`,
+        );
+      }
+      return { type: json.type, params: { cle, chiffrage: c, evenements, tempos } };
+    }
   }
 }
 

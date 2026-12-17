@@ -64,6 +64,40 @@ export const schemaExercice = z.discriminatedUnion('type', [
     nombre,
     params: z.strictObject({ ...rythme, choix: z.number().int().min(2).max(4) }),
   }),
+  z.strictObject({
+    type: z.literal('completer-mesure'),
+    nombre,
+    params: z.strictObject({
+      chiffrage: z.string(),
+      figures: z.array(figure).min(2),
+      choix: z.number().int().min(2).max(4),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal('lire-suite'),
+    nombre,
+    params: z.strictObject({
+      cle,
+      notes,
+      longueur: z.number().int().min(2),
+      limiteMs: z.number().int().min(1000),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal('oreille'),
+    nombre,
+    params: z.strictObject({ variante: z.enum(['hauteur', 'mouvement', 'ton']), notes }),
+  }),
+  z.strictObject({
+    type: z.literal('lire-melodie'),
+    nombre,
+    params: z.strictObject({ cle, chiffrage: z.string(), melodie: texte, tempos }),
+  }),
+  z.strictObject({
+    type: z.literal('doigte'),
+    nombre,
+    params: z.strictObject({ notes }),
+  }),
 ]);
 
 export const schemaIllustration = z.discriminatedUnion('type', [
