@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { bilanJournal, SeanceEnregistree } from './journal';
+
+const seance = (id: string, debutMs: number, reussi: boolean): SeanceEnregistree => ({
+  id,
+  leconId: 'n1-u1-l1',
+  debutMs,
+  dureeS: 60,
+  versionContenu: 1,
+  resultats: Array.from({ length: 10 }, () => ({
+    type: 'nommer-note' as const,
+    resultat: {
+      score: reussi ? 1 : 0,
+      competences: [{ id: 'note:sol:67', reussi, tempsMs: 1000 }],
+    },
+  })),
+});
+
+describe('bilanJournal', () => {
+  it('rejoue les séances dans l’ordre et compte l’XP des compétences nouvellement maîtrisées', () => {
+    const bilan = bilanJournal([seance('b', 2, true), seance('a', 1, false)], { vitesse: true });
+    // a : 10 XP, rien de maîtrisé ; b : 10 + 5 (≥ 90 %) + 10 (sol maîtrisé).
+    expect(bilan.xpParSeance.get('a')).toBe(10);
+    expect(bilan.xpParSeance.get('b')).toBe(25);
+    expect(bilan.xp).toBe(35);
+    expect(bilan.maitrises.get('note:sol:67')).toBeGreaterThanOrEqual(0.8);
+  });
+});
