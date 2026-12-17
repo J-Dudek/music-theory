@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hauteur, libelleNote, octaveFrancaise, octaveScientifique } from './hauteur';
+import { hauteur, libelleNote, lireNote, octaveFrancaise, octaveScientifique } from './hauteur';
 
 describe('hauteur', () => {
   it('place do3 (numérotation française) sur le MIDI 60', () => {
@@ -46,5 +46,31 @@ describe('libelleNote', () => {
     expect(libelleNote(hauteur('re', 3))).toBe('ré3');
     expect(libelleNote(hauteur('si', 3, -1))).toBe('si♭3');
     expect(libelleNote(hauteur('fa', 2, 1))).toBe('fa♯2');
+  });
+});
+
+describe('lireNote', () => {
+  it('lit le nom, l’altération et l’octave française', () => {
+    expect(lireNote('sol3')).toEqual(hauteur('sol', 3));
+    expect(lireNote('ré3')).toEqual(hauteur('re', 3));
+    expect(lireNote('re3')).toEqual(hauteur('re', 3));
+    expect(lireNote('fa♯3')).toEqual(hauteur('fa', 3, 1));
+    expect(lireNote('fa#3')).toEqual(hauteur('fa', 3, 1));
+    expect(lireNote('si♭2')).toEqual(hauteur('si', 2, -1));
+    expect(lireNote('sib2')).toEqual(hauteur('si', 2, -1));
+    expect(lireNote('lab3')).toEqual(hauteur('la', 3, -1));
+    expect(lireNote('do-1')).toEqual(hauteur('do', -1));
+  });
+
+  it('relit ce que libelleNote écrit', () => {
+    for (const texte of ['do3', 'ré4', 'mi♭3', 'fa♯2', 'si♭-1']) {
+      expect(libelleNote(lireNote(texte))).toBe(texte);
+    }
+  });
+
+  it('refuse une note illisible', () => {
+    for (const texte of ['h3', 'sol', 'sol3x', 'Sol3', '', 'do 3']) {
+      expect(() => lireNote(texte), texte).toThrow(RangeError);
+    }
   });
 });
