@@ -14,22 +14,46 @@
       Commencer
     </button>
     <p class="j6n-muted consigne">
-      Une mesure de clics pour te caler, puis frappe : touche la zone ou appuie sur Espace.
+      @if (noms()) {
+        Une mesure de clics pour te caler, puis touche le nom de chaque note quand elle tombe (ou
+        les touches 1 à {{ noms()?.length }}).
+      } @else {
+        Une mesure de clics pour te caler, puis frappe : touche la zone ou appuie sur Espace.
+      }
     </p>
   }
   @case ('fini') {
     <p class="consigne" role="status">Terminé : {{ frappes() }} frappes.</p>
   }
   @default {
-    <button
-      type="button"
-      class="zone"
-      [class.est-active]="phase() === 'frappe'"
-      (pointerdown)="toucher($event)"
-    >
-      {{ phase() === 'amorce' ? 'Écoute…' : 'Frappe !' }}
-      <span class="j6n-muted compte">{{ frappes() }} frappes</span>
-    </button>
+    @if (noms(); as noms) {
+      <div class="noms" role="group" aria-label="Noms des notes">
+        @for (nom of noms; track nom; let i = $index) {
+          <button
+            type="button"
+            class="j6n-btn j6n-btn--secondary nom"
+            [class.est-active]="phase() === 'frappe'"
+            (pointerdown)="toucher($event, i)"
+          >
+            <span class="nom__touche" aria-hidden="true">{{ i + 1 }}</span>
+            {{ nom }}
+          </button>
+        }
+      </div>
+      <p class="j6n-muted compte" aria-live="off">
+        {{ phase() === 'amorce' ? 'Écoute…' : 'À toi !' }} {{ frappes() }} frappes
+      </p>
+    } @else {
+      <button
+        type="button"
+        class="zone"
+        [class.est-active]="phase() === 'frappe'"
+        (pointerdown)="toucher($event)"
+      >
+        {{ phase() === 'amorce' ? 'Écoute…' : 'Frappe !' }}
+        <span class="j6n-muted compte">{{ frappes() }} frappes</span>
+      </button>
+    }
   }
 }
 @if (message(); as m) {

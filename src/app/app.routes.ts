@@ -27,5 +27,11 @@ export const routes: Routes = [
     title: 'Portée · banc d’essai · solfa',
     loadComponent: () => import('./pages/essai-portee/essai-portee').then((m) => m.EssaiPortee),
   },
+  {
+    path: 'essai/exercices',
+    title: 'Exercices · banc d’essai · solfa',
+    loadComponent: () =>
+      import('./pages/essai-exercices/essai-exercices').then((m) => m.EssaiExercices),
+  },
   { path: '**', redirectTo: '' },
 ];

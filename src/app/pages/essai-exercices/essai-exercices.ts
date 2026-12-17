@@ -1,0 +1,95 @@
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ExerciceParametre, genererQuestion } from '../../domaine/exercices/registre';
+import { lireNote } from '../../domaine/notes/hauteur';
+import { lireMelodie } from '../../domaine/rythme/melodie';
+import { chiffrage } from '../../domaine/rythme/mesure';
+import { Correction, QuestionExercice } from '../../ui/exercices/question';
+
+const notes = (...n: string[]) => n.map(lireNote);
+
+/** Un exemple de chaque exercice de la phase 2, pour les essayer hors du parcours. */
+const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
+  {
+    libelle: 'E6 · Compléter la mesure',
+    exercice: {
+      type: 'completer-mesure',
+      params: {
+        chiffrage: chiffrage(3, 4),
+        figures: ['blanche-pointee', 'blanche', 'noire', 'soupir'],
+        choix: 3,
+      },
+    },
+  },
+  {
+    libelle: 'E7 · Lire une suite',
+    exercice: {
+      type: 'lire-suite',
+      params: {
+        cle: 'sol',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'),
+        longueur: 8,
+        limiteMs: 16000,
+      },
+    },
+  },
+  {
+    libelle: 'E8 · Oreille : grave ou aigu',
+    exercice: {
+      type: 'oreille',
+      params: { variante: 'hauteur', notes: notes('do3', 'sol3', 'do4') },
+    },
+  },
+  {
+    libelle: 'E8 · Oreille : voisine ou saut',
+    exercice: {
+      type: 'oreille',
+      params: { variante: 'mouvement', notes: notes('do3', 're3', 'mi3', 'sol3', 'do4') },
+    },
+  },
+  {
+    libelle: 'E9 · Lire une mélodie',
+    exercice: {
+      type: 'lire-melodie',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(4, 4),
+        evenements: lireMelodie(
+          'do3:1/4 do3:1/4 do3:1/4 re3:1/4 mi3:1/2 re3:1/2 do3:1/4 mi3:1/4 re3:1/4 re3:1/4 do3:1/1',
+        ),
+        tempos: [60],
+      },
+    },
+  },
+  {
+    libelle: 'E10 · Doigté (trompette)',
+    exercice: { type: 'doigte', params: { notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3') } },
+  },
+];
+
+@Component({
+  selector: 'app-essai-exercices',
+  imports: [QuestionExercice],
+  templateUrl: './essai-exercices.html',
+  styleUrl: './essai-exercices.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EssaiExercices {
+  protected readonly exemples = EXEMPLES;
+  protected readonly choisi = signal(0);
+  protected readonly graine = signal(1);
+  protected readonly correction = signal<Correction | null>(null);
+  protected readonly question = computed(() => {
+    const exemple = EXEMPLES[this.choisi()] ?? EXEMPLES[0];
+    return exemple ? [genererQuestion(exemple.exercice, this.graine())] : [];
+  });
+
+  protected choisir(indice: number): void {
+    this.choisi.set(indice);
+    this.suivante();
+  }
+
+  protected suivante(): void {
+    this.correction.set(null);
+    this.graine.update((g) => g + 1);
+  }
+}

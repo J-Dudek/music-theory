@@ -20,6 +20,10 @@
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
+.choix--figures {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
 .choix__bouton {
   position: relative;
   padding-inline: var(--j6n-space-7) var(--j6n-space-4);
@@ -65,6 +69,60 @@
 }
 
 .ecouter {
+  justify-self: center;
+  min-height: var(--solfa-cible-tactile);
+}
+
+.suite-etat {
+  display: grid;
+  justify-items: center;
+  gap: var(--j6n-space-1);
+}
+
+.temps-restant {
+  width: min(100%, 24rem);
+  accent-color: var(--j6n-accent);
+}
+
+.reponses-suite {
+  margin: 0;
+  text-align: center;
+}
+
+.reponses-suite .est-faux {
+  color: var(--j6n-danger);
+  font-weight: 700;
+}
+
+.pistons {
+  display: flex;
+  justify-content: center;
+  gap: var(--j6n-space-3);
+}
+
+.piston {
+  position: relative;
+  width: calc(var(--solfa-cible-tactile) * 1.5);
+  min-height: calc(var(--solfa-cible-tactile) * 1.5);
+  border-radius: var(--j6n-radius-pill);
+  font-size: var(--j6n-text-xl);
+  font-weight: 700;
+}
+
+.piston__touche {
+  position: absolute;
+  top: var(--j6n-space-1);
+  font-size: var(--j6n-text-xs);
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.pistons-etat {
+  margin: 0;
+  text-align: center;
+}
+
+.valider {
   justify-self: center;
   min-height: var(--solfa-cible-tactile);
 }

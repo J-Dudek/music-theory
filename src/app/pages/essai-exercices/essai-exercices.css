@@ -1,0 +1,33 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--j6n-text-xl);
+}
+
+.exemples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-2);
+}
+
+.carte {
+  display: grid;
+  gap: var(--j6n-space-4);
+}
+
+.retour {
+  margin: 0;
+  text-align: center;
+}
+
+.retour.est-juste {
+  color: var(--j6n-success);
+}
+
+.suivante {
+  justify-self: center;
+}

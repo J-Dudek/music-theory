@@ -32,7 +32,13 @@ export class ZoneFrappe {
   /** Le dernier instant à frapper : la zone se ferme une demi-pulsation après. */
   readonly finMs = input.required<number>();
   readonly tempsParMesure = input(4);
+  /** Avec des noms, chaque frappe se fait sur un bouton (touches 1 à n) : on sait lequel. */
+  readonly noms = input<readonly string[] | null>(null);
   readonly terminee = output<number[]>();
+  /** Bouton de chaque frappe, dans l'ordre des frappes ; émis juste avant `terminee`. */
+  readonly touches = output<number[]>();
+  /** Instant courant dans l'horloge des clics (ms), à chaque image. */
+  readonly progression = output<number>();
 
   private readonly horloge = inject(HorlogeAudio);
   private readonly metronome = inject(Metronome);
@@ -51,6 +57,7 @@ export class ZoneFrappe {
 
   private debutMs = 0;
   private enregistrees: number[] = [];
+  private boutons: number[] = [];
   private animation = 0;
 
   constructor() {
@@ -67,22 +74,26 @@ export class ZoneFrappe {
       this.tempsParMesure(),
     );
     this.enregistrees = [];
+    this.boutons = [];
     this.frappes.set(0);
     this.message.set(null);
     this.phase.set('amorce');
     this.suivre();
   }
 
-  protected toucher(evenement: PointerEvent): void {
+  protected toucher(evenement: PointerEvent, bouton = 0): void {
     evenement.preventDefault();
-    this.enregistrer(evenement.timeStamp);
+    this.enregistrer(evenement.timeStamp, bouton);
   }
 
   protected clavier(evenement: KeyboardEvent): void {
-    if (evenement.key !== ' ' || evenement.repeat) return;
+    if (evenement.repeat || evenement.ctrlKey || evenement.metaKey || evenement.altKey) return;
     if (this.phase() !== 'amorce' && this.phase() !== 'frappe') return;
+    const noms = this.noms();
+    const bouton = noms ? Number(evenement.key) - 1 : evenement.key === ' ' ? 0 : -1;
+    if (!Number.isInteger(bouton) || bouton < 0 || bouton >= (noms?.length ?? 1)) return;
     evenement.preventDefault();
-    this.enregistrer(evenement.timeStamp);
+    this.enregistrer(evenement.timeStamp, bouton);
   }
 
   protected visibilite(): void {
@@ -95,9 +106,10 @@ export class ZoneFrappe {
     );
   }
 
-  private enregistrer(horodatageMs: number): void {
+  private enregistrer(horodatageMs: number, bouton: number): void {
     if (this.phase() !== 'amorce' && this.phase() !== 'frappe') return;
     this.enregistrees.push(this.horloge.tempsAudioDe(horodatageMs) * 1000 - this.debutMs);
+    this.boutons.push(bouton);
     this.frappes.update((n) => n + 1);
   }
 
@@ -106,12 +118,14 @@ export class ZoneFrappe {
     const clics = this.clicsMs();
     const index = clics.filter((c) => c <= maintenant).length - 1;
     this.temps.set(index >= 0 ? index : null);
+    this.progression.emit(maintenant);
     if (this.phase() === 'amorce' && index >= this.tempsParMesure() - 1) this.phase.set('frappe');
     const periode = (clics[1] ?? 1000) - (clics[0] ?? 0);
     const fin = Math.max(this.finMs(), clics[clics.length - 1] ?? 0) + periode / 2;
     if (maintenant > fin) {
       this.arreter();
       this.phase.set('fini');
+      this.touches.emit([...this.boutons]);
       this.terminee.emit([...this.enregistrees]);
       return;
     }

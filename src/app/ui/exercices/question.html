@@ -124,4 +124,154 @@
       </button>
     }
   </div>
+} @else if (completer(); as q) {
+  <p class="consigne">Quelle figure complète la mesure ?</p>
+  <app-rythme-ecrit
+    [chiffrage]="q.chiffrage"
+    [evenements]="q.evenements"
+    [trou]="verrouillee() ? null : q.trou"
+    [courant]="verrouillee() ? q.trou : null"
+    libelle="Une mesure à laquelle il manque une figure"
+  />
+  <div class="choix choix--figures" role="group" aria-label="Figures proposées">
+    @for (figure of q.choix; track figure; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && i === q.bonne"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ figureAffiche[figure] }}
+        @if (verrouillee() && i === q.bonne) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+} @else if (suite(); as q) {
+  <p class="consigne">Nomme les notes dans l’ordre, le plus vite possible.</p>
+  <app-portee-notes
+    [hauteurs]="q.notes"
+    [cle]="q.cle"
+    [courante]="verrouillee() ? null : nomsSuite().length"
+    libelle="Une suite de notes sur la portée"
+  />
+  <div class="suite-etat">
+    <progress
+      class="temps-restant"
+      [max]="q.limiteMs"
+      [value]="restantMs()"
+      aria-label="Temps restant"
+    ></progress>
+    <span class="j6n-muted" aria-live="off">
+      {{ nomsSuite().length }} / {{ q.notes.length }} · {{ (restantMs() / 1000).toFixed(0) }} s
+    </span>
+  </div>
+  <div class="choix" role="group" aria-label="Noms de notes">
+    @for (nom of q.choix; track nom; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [attr.aria-disabled]="verrouillee()"
+        (pointerdown)="$event.preventDefault(); nommerDansSuite(i)"
+        (keydown.enter)="$event.preventDefault(); nommerDansSuite(i)"
+        (keydown.space)="$event.preventDefault(); nommerDansSuite(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ nomAffiche[nom] }}
+      </button>
+    }
+  </div>
+  @if (verrouillee()) {
+    <p class="j6n-muted reponses-suite">
+      Il fallait lire :
+      @for (n of q.notes; track $index; let last = $last) {
+        <span [class.est-faux]="nomsSuite()[$index] !== n.nom">{{ nomAffiche[n.nom] }}</span>{{
+          last ? '.' : ', '
+        }}
+      }
+    </p>
+  }
+} @else if (entendre(); as q) {
+  <p class="consigne">{{ consigneOreille[q.variante] }}</p>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterNotes()">
+    Écouter
+  </button>
+  <div class="choix" role="group" aria-label="Réponses">
+    @for (c of q.choix; track c; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && c === entenduAttendu()"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ entenduAffiche[c] }}
+        @if (verrouillee() && c === entenduAttendu()) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+} @else if (melodie(); as q) {
+  <p class="consigne">
+    Suis la mélodie : touche le nom de chaque note au moment où elle tombe ({{ q.bpm }} à la noire).
+  </p>
+  <app-rythme-ecrit
+    [chiffrage]="q.chiffrage"
+    [evenements]="q.evenements"
+    [cle]="q.cle"
+    [mesures]="nombreMesures(q.evenements, q)"
+    [courant]="evenementCourant()"
+    libelle="Mélodie à lire"
+  />
+  <app-zone-frappe
+    [clicsMs]="q.clicsMs"
+    [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
+    [tempsParMesure]="q.chiffrage.temps"
+    [noms]="nomsBoutons"
+    (progression)="suivreMelodie($event)"
+    (touches)="noterTouches($event)"
+    (terminee)="repondreMelodie($event)"
+  />
+} @else if (doigter(); as q) {
+  <p class="consigne">
+    Quels pistons pour cette note ? <span class="j6n-muted">(trompette en si♭)</span>
+  </p>
+  <app-portee-notes [hauteurs]="[q.note]" cle="sol" libelle="Une note pour la trompette" />
+  <div class="pistons" role="group" aria-label="Pistons">
+    @for (p of [1, 2, 3]; track p) {
+      <button
+        type="button"
+        class="j6n-btn piston"
+        [class.j6n-btn--secondary]="!pistons().includes($any(p))"
+        [attr.aria-pressed]="pistons().includes($any(p))"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="basculerPiston($any(p))"
+      >
+        <span class="piston__touche" aria-hidden="true">{{ 'JKL'[p - 1] }}</span>
+        {{ p }}
+      </button>
+    }
+  </div>
+  <p class="j6n-muted pistons-etat">
+    {{
+      pistons().length === 0
+        ? 'Aucun piston : à vide.'
+        : 'Pistons ' + libellePistons(pistons()) + '.'
+    }}
+  </p>
+  <button
+    type="button"
+    class="j6n-btn j6n-btn--lg valider"
+    [attr.aria-disabled]="verrouillee()"
+    (click)="validerPistons()"
+  >
+    Valider
+  </button>
 }

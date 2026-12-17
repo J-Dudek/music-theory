@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,6 +10,13 @@ import {
   signal,
 } from '@angular/core';
 import { choisirRythme } from '../../domaine/exercices/choisir-rythme/choisir-rythme';
+import { completerMesure } from '../../domaine/exercices/completer-mesure/completer-mesure';
+import { doigte } from '../../domaine/exercices/doigte/doigte';
+import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
+import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
+import { entendu, oreille, ReponseEntendue } from '../../domaine/exercices/oreille/oreille';
+import { Piston, Pistons } from '../../domaine/instruments/trompette';
+import { Figure } from '../../domaine/rythme/figures';
 import { frapperRythme } from '../../domaine/exercices/frapper-rythme/frapper-rythme';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { monteDescend, Sens, sensEntre } from '../../domaine/exercices/monte-descend/monte-descend';
@@ -24,6 +32,7 @@ import { duree } from '../../domaine/rythme/duree';
 import { attaques, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
 import { periodeMs } from '../../domaine/rythme/pulsation';
 import { toleranceNiveau } from '../../domaine/rythme/tolerance';
+import { Ecoute } from '../../infra/audio/ecoute';
 import { HorlogeAudio } from '../../infra/audio/horloge';
 import { Metronome } from '../../infra/audio/metronome';
 import { CompensationsAppareil } from '../../infra/stockage/compensations';
@@ -56,7 +65,41 @@ const SENS_AFFICHE: Record<Sens, string> = {
   pareil: 'C’est pareil',
 };
 
+const ENTENDU_AFFICHE: Record<ReponseEntendue, string> = {
+  'plus-grave': 'Plus grave',
+  pareil: 'Pareil',
+  'plus-aigu': 'Plus aigu',
+  conjoint: 'Note voisine',
+  saut: 'Saut',
+  ton: 'Un ton',
+  'demi-ton': 'Un demi-ton',
+};
+
+const CONSIGNE_OREILLE = {
+  hauteur: 'La deuxième note est-elle plus grave, pareille ou plus aiguë ?',
+  mouvement: 'Passe-t-on à la note voisine, ou saute-t-on ?',
+  ton: 'Entre ces deux notes voisines : un ton ou un demi-ton ?',
+} as const;
+
+export const FIGURE_AFFICHE: Record<Figure, string> = {
+  ronde: 'Ronde',
+  blanche: 'Blanche',
+  'blanche-pointee': 'Blanche pointée',
+  noire: 'Noire',
+  pause: 'Pause',
+  'demi-pause': 'Demi-pause',
+  soupir: 'Soupir',
+};
+
+/** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
+const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
+
+export function libellePistons(pistons: Pistons): string {
+  return pistons.length === 0 ? 'à vide' : pistons.join('-');
+}
+
 const DELAI_ECOUTE_S = 0.3;
+const RAFRAICHISSEMENT_MS = 250;
 
 function nombreMesures(
   evenements: readonly Evenement[],
@@ -83,7 +126,11 @@ export class QuestionExercice {
   private readonly metronome = inject(Metronome);
   private readonly compensations = inject(CompensationsAppareil);
   private readonly ambiance = inject(AmbianceService);
+  private readonly ecoute = inject(Ecoute);
   private readonly debut = performance.now();
+  private minuteur = 0;
+  private tempsSuite: number[] = [];
+  private touchesMelodie: number[] = [];
 
   /** Indice du choix, position touchée… selon le type ; null tant qu'on n'a pas répondu. */
   protected readonly reponse = signal<number | null>(null);
@@ -91,6 +138,21 @@ export class QuestionExercice {
   protected readonly nomAffiche = NOM_AFFICHE;
   protected readonly sensAffiche = SENS_AFFICHE;
   protected readonly nombreMesures = nombreMesures;
+  protected readonly entenduAffiche = ENTENDU_AFFICHE;
+  protected readonly consigneOreille = CONSIGNE_OREILLE;
+  protected readonly figureAffiche = FIGURE_AFFICHE;
+  protected readonly libellePistons = libellePistons;
+  protected readonly nomsBoutons = (['do', 're', 'mi', 'fa', 'sol', 'la', 'si'] as const).map(
+    (n) => NOM_AFFICHE[n],
+  );
+
+  /** E7 : noms déjà donnés et temps restant. */
+  protected readonly nomsSuite = signal<NomNote[]>([]);
+  protected readonly restantMs = signal(0);
+  /** E9 : attaque en cours, d'après l'horloge des clics. */
+  protected readonly attaqueCourante = signal<number | null>(null);
+  /** E10 : pistons enfoncés. */
+  protected readonly pistons = signal<Piston[]>([]);
 
   protected readonly nommer = computed(() => this.si('nommer-note'));
   protected readonly placer = computed(() => this.si('placer-note'));
@@ -99,6 +161,33 @@ export class QuestionExercice {
   protected readonly battre = computed(() => this.si('pulsation'));
   protected readonly frapper = computed(() => this.si('frapper-rythme'));
   protected readonly choisir = computed(() => this.si('choisir-rythme'));
+  protected readonly completer = computed(() => this.si('completer-mesure'));
+  protected readonly suite = computed(() => this.si('lire-suite'));
+  protected readonly entendre = computed(() => this.si('oreille'));
+  protected readonly melodie = computed(() => this.si('lire-melodie'));
+  protected readonly doigter = computed(() => this.si('doigte'));
+
+  protected readonly entenduAttendu = computed(() => {
+    const q = this.entendre();
+    return q ? entendu(q.variante, q.premiere, q.seconde) : null;
+  });
+  /** Indice, dans les événements de la mélodie, de chaque note attaquée. */
+  private readonly indicesAttaques = computed(() => {
+    const q = this.melodie();
+    if (!q) return [];
+    const indices: number[] = [];
+    let prolongee = false;
+    q.evenements.forEach((e, i) => {
+      if (e.type !== 'note') return;
+      if (!prolongee) indices.push(i);
+      prolongee = e.lieeASuivante === true;
+    });
+    return indices;
+  });
+  protected readonly evenementCourant = computed(() => {
+    const a = this.attaqueCourante();
+    return a === null ? null : (this.indicesAttaques()[a] ?? null);
+  });
 
   protected readonly positionAttendue = computed(() => {
     const p = this.placer();
@@ -116,13 +205,28 @@ export class QuestionExercice {
   });
   protected readonly nombreChoix = computed(() => {
     const q = this.question();
-    return q.type === 'nommer-note' || q.type === 'monte-descend' || q.type === 'choisir-rythme'
+    return q.type === 'nommer-note' ||
+      q.type === 'monte-descend' ||
+      q.type === 'choisir-rythme' ||
+      q.type === 'completer-mesure' ||
+      q.type === 'oreille' ||
+      q.type === 'lire-suite'
       ? q.choix.length
       : 0;
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.metronome.arreter());
+    inject(DestroyRef).onDestroy(() => {
+      this.metronome.arreter();
+      this.ecoute.arreter();
+      clearInterval(this.minuteur);
+    });
+    afterNextRender(() => {
+      const q = this.question();
+      if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
+      // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
+      if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
+    });
   }
 
   private si<T extends Question['type']>(type: T): Extract<Question, { type: T }> | null {
@@ -143,10 +247,22 @@ export class QuestionExercice {
       evenement.altKey
     )
       return;
+    if (this.doigter()) {
+      const piston = TOUCHES_PISTONS[evenement.key.toLowerCase()];
+      if (piston) {
+        evenement.preventDefault();
+        this.basculerPiston(piston);
+      } else if (evenement.key === 'Enter') {
+        evenement.preventDefault();
+        this.validerPistons();
+      }
+      return;
+    }
     const rang = Number(evenement.key);
     if (!Number.isInteger(rang) || rang < 1 || rang > this.nombreChoix()) return;
     evenement.preventDefault();
-    this.repondreChoix(rang - 1);
+    if (this.suite()) this.nommerDansSuite(rang - 1);
+    else this.repondreChoix(rang - 1);
   }
 
   protected repondreChoix(indice: number): void {
@@ -171,7 +287,114 @@ export class QuestionExercice {
       this.metronome.arreter();
       const resultat = choisirRythme.corriger(c, { choix: indice, tempsMs });
       this.emettre(resultat, `C’était l’écriture ${c.bonne + 1}.`);
+      return;
     }
+    const m = this.completer();
+    if (m) {
+      const resultat = completerMesure.corriger(m, { choix: indice, tempsMs });
+      const figure = m.choix[m.bonne] as Figure;
+      this.emettre(resultat, `Il manquait : ${FIGURE_AFFICHE[figure].toLowerCase()}.`);
+      return;
+    }
+    const o = this.entendre();
+    if (o) {
+      const reponse = o.choix[indice] as ReponseEntendue;
+      const resultat = oreille.corriger(o, { reponse, tempsMs });
+      this.emettre(
+        resultat,
+        `Réponse : ${ENTENDU_AFFICHE[this.entenduAttendu() as ReponseEntendue].toLowerCase()}.`,
+      );
+    }
+  }
+
+  /** E7 : chaque nom passe à la note suivante ; la suite se corrige à la fin ou au temps. */
+  protected nommerDansSuite(indice: number): void {
+    const q = this.suite();
+    if (!q || this.verrouillee()) return;
+    const noms = [...this.nomsSuite(), q.choix[indice] as NomNote];
+    this.nomsSuite.set(noms);
+    this.tempsSuite.push(this.temps() - this.tempsSuite.reduce((a, b) => a + b, 0));
+    if (noms.length === q.notes.length) this.finirSuite();
+  }
+
+  private lancerMinuteur(limiteMs: number): void {
+    this.restantMs.set(limiteMs);
+    this.minuteur = window.setInterval(() => {
+      const restant = Math.max(0, limiteMs - this.temps());
+      this.restantMs.set(restant);
+      if (restant === 0) this.finirSuite();
+    }, RAFRAICHISSEMENT_MS);
+  }
+
+  private finirSuite(): void {
+    const q = this.suite();
+    if (!q || this.verrouillee()) return;
+    clearInterval(this.minuteur);
+    this.reponse.set(0);
+    const noms = this.nomsSuite();
+    const resultat = lireSuite.corriger(q, { noms, tempsMs: this.tempsSuite });
+    const justes = resultat.competences.filter((c) => c.reussi).length;
+    const manquees = q.notes.length - noms.length;
+    this.emettre(
+      resultat,
+      `${justes} sur ${q.notes.length}.` +
+        (manquees > 0 ? ` Le temps a manqué pour ${manquees} note${manquees > 1 ? 's' : ''}.` : ''),
+      true,
+    );
+  }
+
+  protected basculerPiston(piston: Piston): void {
+    if (this.verrouillee()) return;
+    this.pistons.update((p) =>
+      p.includes(piston) ? p.filter((x) => x !== piston) : [...p, piston].sort(),
+    );
+  }
+
+  protected validerPistons(): void {
+    const q = this.doigter();
+    if (!q || this.verrouillee()) return;
+    this.reponse.set(0);
+    const resultat = doigte.corriger(q, { pistons: this.pistons(), tempsMs: this.temps() });
+    this.emettre(
+      resultat,
+      `Le ${NOM_AFFICHE[q.note.nom]}${q.note.alteration === 1 ? '♯' : q.note.alteration === -1 ? '♭' : ''} se joue ${libellePistons(q.pistons)}.`,
+    );
+  }
+
+  protected async ecouterNotes(): Promise<void> {
+    const q = this.entendre();
+    if (q) await this.ecoute.jouerSuite([q.premiere, q.seconde]);
+  }
+
+  protected suivreMelodie(ms: number): void {
+    const q = this.melodie();
+    if (!q) return;
+    const periode = periodeMs(q.bpm);
+    // La note en cours est celle dont l'attaque est passée (à une demi-pulsation près).
+    const index = q.attendusMs.filter((a) => a - periode / 2 <= ms).length - 1;
+    this.attaqueCourante.set(index >= 0 ? index : null);
+  }
+
+  protected noterTouches(touches: number[]): void {
+    this.touchesMelodie = touches;
+  }
+
+  protected repondreMelodie(frappesMs: number[]): void {
+    const q = this.melodie();
+    if (!q || this.verrouillee()) return;
+    this.reponse.set(0);
+    this.attaqueCourante.set(null);
+    const debut = (q.clicsMs[q.chiffrage.temps] ?? 0) - periodeMs(q.bpm) / 2;
+    const frappes = frappesMs
+      .map((ms, i) => ({ ms, nom: q.choix[this.touchesMelodie[i] ?? -1] as NomNote }))
+      .filter((f) => f.ms >= debut && f.nom !== undefined);
+    const resultat = lireMelodie.corriger(q, {
+      frappes,
+      compensationMs: this.compensations.lire(this.compensations.sortieChoisie()) ?? 0,
+      toleranceMs: toleranceNiveau(this.niveau()) + this.ambiance.config().bonusToleranceMs,
+    });
+    const justes = resultat.competences.filter((c) => c.reussi).length;
+    this.emettre(resultat, `${justes} notes sur ${q.attaquees.length}, justes et à temps.`, true);
   }
 
   protected repondrePosition(position: number): void {

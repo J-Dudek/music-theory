@@ -70,3 +70,32 @@
   margin: 0;
   text-align: center;
 }
+
+.noms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--j6n-space-2);
+  width: 100%;
+  max-width: 640px;
+}
+
+.nom {
+  position: relative;
+  min-height: var(--solfa-cible-tactile);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nom.est-active {
+  border-color: var(--j6n-accent);
+}
+
+.nom__touche {
+  position: absolute;
+  top: var(--j6n-space-1);
+  left: var(--j6n-space-2);
+  font-size: var(--j6n-text-xs);
+  color: var(--j6n-text-muted);
+}
