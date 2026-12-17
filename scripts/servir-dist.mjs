@@ -1,11 +1,21 @@
 // Sert le build de production, pour tester le service worker (ng serve ne le fournit pas).
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const racine = fileURLToPath(new URL('../dist/solfa/browser/', import.meta.url));
 const port = Number(process.argv[2] ?? 4301);
+
+// Mêmes en-têtes de sécurité qu'en production : une violation de la CSP se voit dès les tests.
+const enTetesSecurite = Object.fromEntries(
+  [
+    ...readFileSync(
+      new URL('../deploiement/en-tetes-securite.conf', import.meta.url),
+      'utf8',
+    ).matchAll(/^add_header ([\w-]+) "([^"]*)"/gm),
+  ].map(([, nom, valeur]) => [nom, valeur]),
+);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -36,6 +46,7 @@ createServer((requete, reponse) => {
     return;
   }
   reponse.writeHead(200, {
+    ...enTetesSecurite,
     'Content-Type': types[extname(fichier)] ?? 'application/octet-stream',
     'Cache-Control': 'no-cache',
   });

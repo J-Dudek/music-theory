@@ -103,4 +103,33 @@ test.describe('application installable', () => {
       writeFileSync(NGSW, original);
     }
   });
+
+  test('tourne sous une CSP stricte, sans aucune violation', async ({ page }) => {
+    const violations: string[] = [];
+    await page.exposeFunction('signalerViolation', (v: string) => violations.push(v));
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) => {
+        (window as unknown as { signalerViolation: (v: string) => void }).signalerViolation(
+          `${e.violatedDirective} ${e.blockedURI}`,
+        );
+      });
+    });
+
+    const reponse = await page.goto('/');
+    expect(reponse?.headers()['content-security-policy']).toContain("script-src 'self'");
+    await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Commencer' }).click();
+    await page.getByRole('button', { name: 'Suite' }).click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await page.locator('.bande').nth(2).click();
+    await expect(page.getByRole('status')).toBeVisible();
+
+    await page.goto('/reglages');
+    await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
+    await page.goto('/essai/portee');
+    await expect(page.locator('.vf-stavenote')).toHaveCount(8);
+
+    expect(violations).toEqual([]);
+  });
 });
