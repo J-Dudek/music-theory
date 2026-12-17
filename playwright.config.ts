@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4300;
+/** Build de production, seul à embarquer le service worker. */
+const PORT_PWA = 4301;
+const PWA = /pwa\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -15,10 +18,12 @@ export default defineConfig({
   projects: [
     {
       name: 'pc',
+      testIgnore: PWA,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'telephone',
+      testIgnore: PWA,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 390, height: 844 },
@@ -27,11 +32,24 @@ export default defineConfig({
         hasTouch: true,
       },
     },
+    {
+      name: 'pwa',
+      testMatch: PWA,
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT_PWA}` },
+    },
   ],
-  webServer: {
-    command: `npm run polices && npx ng serve --port ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `npm run polices && npx ng serve --port ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+    {
+      command: `npm run build && node scripts/servir-dist.mjs ${PORT_PWA}`,
+      url: `http://localhost:${PORT_PWA}`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 180_000,
+    },
+  ],
 });
