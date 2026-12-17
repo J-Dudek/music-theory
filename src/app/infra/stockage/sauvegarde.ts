@@ -22,8 +22,14 @@ function seanceValide(v: unknown): v is SeanceStockee {
     typeof v['debutMs'] === 'number' &&
     typeof v['dureeS'] === 'number' &&
     Array.isArray(v['resultats']) &&
+    v['resultats'].length > 0 &&
     v['resultats'].every(
-      (r) => estObjet(r) && typeof r['type'] === 'string' && estObjet(r['resultat']),
+      (r) =>
+        estObjet(r) &&
+        typeof r['type'] === 'string' &&
+        estObjet(r['resultat']) &&
+        typeof r['resultat']['score'] === 'number' &&
+        Array.isArray(r['resultat']['competences']),
     )
   );
 }

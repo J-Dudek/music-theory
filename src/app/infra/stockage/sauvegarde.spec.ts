@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { lireSauvegarde } from './sauvegarde';
 
-const seance = { id: 'a', leconId: 'n0-u1-l1', debutMs: 1, dureeS: 60, resultats: [] };
+const resultat = { type: 'toucher-ligne', resultat: { score: 1, competences: [] } };
+const seance = { id: 'a', leconId: 'n0-u1-l1', debutMs: 1, dureeS: 60, resultats: [resultat] };
 const valide = {
   format: 'solfa',
   version: 1,
@@ -21,7 +22,12 @@ describe('lireSauvegarde', () => {
     expect(() => lireSauvegarde(JSON.stringify({ ...valide, version: 99 }))).toThrow(
       /plus récente/,
     );
-    const abimee = { ...valide, seances: [{ ...seance, id: 3 }] };
-    expect(() => lireSauvegarde(JSON.stringify(abimee))).toThrow(/abîmée/);
+    for (const abimee of [
+      { ...seance, id: 3 },
+      { ...seance, resultats: [] },
+    ]) {
+      const texte = JSON.stringify({ ...valide, seances: [abimee] });
+      expect(() => lireSauvegarde(texte)).toThrow(/abîmée/);
+    }
   });
 });
