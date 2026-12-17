@@ -3,8 +3,8 @@
 Apprendre le solfège par séances de cinq minutes, sur ordinateur et sur téléphone.
 Application web installable (PWA), puis Android, gratuite, sans publicité ni traqueur.
 
-État actuel : **banc d’essai** du rythme (métronome, calibration, jugement des frappes) et de
-l’affichage de la portée, pour valider la précision sur ordinateur et sur téléphone.
+État actuel : niveaux 0 et 1 (portée, pulsation, cinq notes, quatre figures), progression
+enregistrée sur l’appareil, sauvegarde exportable, fonctionnement hors ligne.
 
 ## Installation
 
@@ -42,8 +42,19 @@ npm run android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Déploiement
+
+L’image Docker construit l’application et la sert avec nginx, sans droits root, sur le port 8080,
+avec une CSP stricte. Le HTTPS est à assurer par le proxy inverse placé devant.
+
+```bash
+docker build -t solfa .
+docker run -d --name solfa -p 8080:8080 solfa
+```
+
 ## Crédits
 
+- Stockage sur l’appareil : [Dexie](https://dexie.org) (Apache-2.0).
 - Gravure des partitions : [VexFlow](https://github.com/vexflow/vexflow) (MIT).
 - Police musicale Bravura (SIL Open Font License 1.1), servie par l’application.
 - Design : [design-j6n](https://github.com/J-Dudek/design-j6n) (MIT).
