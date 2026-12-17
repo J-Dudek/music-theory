@@ -1,6 +1,7 @@
 import { ExerciceParametre } from '../exercices/registre';
 import { Cle } from '../notes/cle';
 import { Hauteur, lireNote } from '../notes/hauteur';
+import { EtapesNiveau } from '../progression/parcours';
 import { evenementDe } from '../rythme/figures';
 import { Chiffrage, chiffrage, Evenement } from '../rythme/mesure';
 import type { ExerciceJson, IllustrationJson } from './schemas';
@@ -53,4 +54,21 @@ export function illustrationDe(json: IllustrationJson): Illustration {
         chiffrage: lireChiffrage(json.chiffrage),
         evenements: json.figures.map((f) => evenementDe(f)),
       };
+}
+
+interface AvecId {
+  id: string;
+}
+
+interface NiveauAvecIds extends AvecId {
+  unites: readonly (AvecId & { lecons: readonly AvecId[]; bilan: AvecId })[];
+  defi: AvecId;
+}
+
+export function etapesDe({ id, unites, defi }: NiveauAvecIds): EtapesNiveau {
+  return {
+    id,
+    unites: unites.map((u) => ({ id: u.id, lecons: u.lecons.map((l) => l.id), bilan: u.bilan.id })),
+    defi: defi.id,
+  };
 }

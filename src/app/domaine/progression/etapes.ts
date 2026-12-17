@@ -12,8 +12,8 @@ export interface ResultatBilanNiveau {
   score: number;
   /** Temps médian par note lue ; null si le bilan n'en fait lire aucune. */
   tempsMedianMs: number | null;
-  /** Part des frappes jugées dans la tolérance. */
-  rythme: number;
+  /** Part des frappes jugées dans la tolérance ; null si le bilan ne fait rien frapper. */
+  rythme: number | null;
 }
 
 /** `vitesse` est faux dans l'ambiance Enfant, par défaut : le niveau ne peut alors pas être doré. */
@@ -24,7 +24,7 @@ export function bilanNiveau(
   const vitesseJugee = vitesse && tempsMedianMs !== null;
   const valide =
     score >= SEUIL_NIVEAU &&
-    rythme >= SEUIL_RYTHME &&
+    (rythme === null || rythme >= SEUIL_RYTHME) &&
     (!vitesseJugee || tempsMedianMs <= TEMPS_NIVEAU_MS);
   return { valide, dore: valide && vitesseJugee && tempsMedianMs <= TEMPS_DORE_MS };
 }
