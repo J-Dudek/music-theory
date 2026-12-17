@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.page {
+  gap: var(--j6n-space-5);
+}
+
+.page__intro {
+  gap: var(--j6n-space-2);
+}
+
+.page__intro h1,
+.page__intro p,
+.choix {
+  margin: 0;
+}
+
+.carte-portee {
+  padding: var(--j6n-space-4);
+}
