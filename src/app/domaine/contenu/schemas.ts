@@ -1,0 +1,115 @@
+import { z } from 'zod';
+
+// Forme des fichiers de src/content/. Les notes et chiffrages restent du texte ici ;
+// convertir.ts les lit, ce qui donne des messages d'erreur précis.
+
+const texte = z.string().min(1);
+const cle = z.enum(['sol', 'fa']);
+const figure = z.enum([
+  'ronde',
+  'blanche',
+  'blanche-pointee',
+  'noire',
+  'pause',
+  'demi-pause',
+  'soupir',
+]);
+const notes = z.array(z.string()).min(1);
+const tempos = z.array(z.number()).min(1);
+const nombre = z.number().int().min(1);
+const rythme = {
+  chiffrage: z.string(),
+  mesures: z.number().int().min(1),
+  figures: z.array(figure).min(1),
+  tempos,
+};
+
+export const schemaExercice = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('nommer-note'),
+    nombre,
+    params: z.strictObject({ cle, notes }),
+  }),
+  z.strictObject({
+    type: z.literal('placer-note'),
+    nombre,
+    params: z.strictObject({
+      cle,
+      notes,
+      positions: z.strictObject({ min: z.number().int(), max: z.number().int() }),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal('toucher-ligne'),
+    nombre,
+    params: z.strictObject({ genres: z.array(z.enum(['ligne', 'interligne'])).min(1) }),
+  }),
+  z.strictObject({
+    type: z.literal('monte-descend'),
+    nombre,
+    params: z.strictObject({ cle, notes }),
+  }),
+  z.strictObject({
+    type: z.literal('pulsation'),
+    nombre,
+    params: z.strictObject({ tempos, temps: z.number().int().min(1) }),
+  }),
+  z.strictObject({
+    type: z.literal('frapper-rythme'),
+    nombre,
+    params: z.strictObject(rythme),
+  }),
+  z.strictObject({
+    type: z.literal('choisir-rythme'),
+    nombre,
+    params: z.strictObject({ ...rythme, choix: z.number().int().min(2).max(4) }),
+  }),
+]);
+
+export const schemaIllustration = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('notes'), cle, notes }),
+  z.strictObject({
+    type: z.literal('rythme'),
+    chiffrage: z.string(),
+    figures: z.array(figure).min(1),
+  }),
+]);
+
+const ecran = z.strictObject({
+  titre: texte,
+  texte: z.array(texte).min(1),
+  illustration: schemaIllustration.optional(),
+});
+const intro = z.array(ecran).max(2, 'Deux écrans de théorie au plus.');
+const exercices = z.array(schemaExercice).min(1);
+
+const lecon = z.strictObject({
+  id: z.string().regex(/^n\d+-u\d+-l\d+$/),
+  titre: texte,
+  nouveaute: z.string().nullable(),
+  intro,
+  exercices,
+});
+
+const epreuve = (motif: RegExp) =>
+  z.strictObject({ id: z.string().regex(motif), titre: texte, intro: intro.optional(), exercices });
+
+const unite = z.strictObject({
+  id: z.string().regex(/^n\d+-u\d+$/),
+  titre: texte,
+  lecons: z.array(lecon).min(3, 'De 3 à 5 leçons par unité.').max(5, 'De 3 à 5 leçons par unité.'),
+  bilan: epreuve(/^n\d+-u\d+-bilan$/),
+});
+
+export const schemaNiveau = z.strictObject({
+  id: z.string().regex(/^n\d+$/),
+  titre: texte,
+  unites: z.array(unite).min(1),
+  defi: epreuve(/^n\d+-defi$/),
+});
+
+export type ExerciceJson = z.infer<typeof schemaExercice>;
+export type IllustrationJson = z.infer<typeof schemaIllustration>;
+export type EcranJson = z.infer<typeof ecran>;
+export type LeconJson = z.infer<typeof lecon>;
+export type NiveauJson = z.infer<typeof schemaNiveau>;

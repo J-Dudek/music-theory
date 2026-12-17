@@ -13,6 +13,22 @@ const DEXIE = {
   message: 'Dexie ne s’importe que dans src/app/infra/stockage/.',
 };
 
+/** Paquets permis dans le domaine : aucun, hors tests. */
+const SANS_PAQUET = {
+  regex: '^(?!\\.\\.?/|vitest$)',
+  message: 'domaine/ n’importe aucun paquet : seulement des fichiers de domaine/.',
+};
+const HORS_DOMAINE = [
+  {
+    regex: '(^|/)(infra|ui|pages)(/|$)',
+    message: 'domaine/ n’importe rien de infra/, ui/ ni pages/.',
+  },
+  {
+    regex: '^(\\.\\./)+app(\\.|/|$)',
+    message: 'domaine/ n’importe rien de l’application Angular.',
+  },
+];
+
 module.exports = defineConfig([
   {
     ignores: [
@@ -63,20 +79,7 @@ module.exports = defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              regex: '^(?!\\.\\.?/|vitest$)',
-              message: 'domaine/ n’importe aucun paquet : seulement des fichiers de domaine/.',
-            },
-            {
-              regex: '(^|/)(infra|ui|pages)(/|$)',
-              message: 'domaine/ n’importe rien de infra/, ui/ ni pages/.',
-            },
-            {
-              regex: '^(\\.\\./)+app(\\.|/|$)',
-              message: 'domaine/ n’importe rien de l’application Angular.',
-            },
-          ],
+          patterns: [SANS_PAQUET, ...HORS_DOMAINE],
         },
       ],
       'no-restricted-globals': [
@@ -102,7 +105,28 @@ module.exports = defineConfig([
       ],
       'no-restricted-syntax': [
         'error',
-        { selector: "NewExpression[callee.name='Date']", message: 'Temps injecté par une horloge.' },
+        {
+          selector: "NewExpression[callee.name='Date']",
+          message: 'Temps injecté par une horloge.',
+        },
+      ],
+    },
+  },
+  {
+    // Seule exception : les schémas du contenu pédagogique, écrits avec Zod.
+    files: ['src/app/domaine/contenu/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\.\\.?/|vitest$|zod$)',
+              message: 'domaine/contenu/ n’importe que zod et des fichiers de domaine/.',
+            },
+            ...HORS_DOMAINE,
+          ],
+        },
       ],
     },
   },
