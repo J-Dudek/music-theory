@@ -1,0 +1,127 @@
+@if (nommer(); as q) {
+  <p class="consigne">Quelle est cette note ?</p>
+  <app-portee-notes [hauteurs]="[q.note]" [cle]="q.cle" libelle="Une note sur la portée" />
+  <div class="choix" role="group" aria-label="Noms de notes">
+    @for (nom of q.choix; track nom; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && nom === q.note.nom"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ nomAffiche[nom] }}
+        @if (verrouillee() && nom === q.note.nom) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+} @else if (placer(); as q) {
+  <p class="consigne">
+    Place le <strong>{{ nomAffiche[q.note.nom] }}</strong> sur la portée.
+  </p>
+  <app-portee-positions
+    [cle]="q.cle"
+    [min]="q.positions.min"
+    [max]="q.positions.max"
+    [note]="verrouillee() ? positionAttendue() : null"
+    [choisie]="reponse()"
+    [correcte]="verrouillee() ? positionAttendue() : null"
+    [verrouillee]="verrouillee()"
+    (touchee)="repondrePosition($event)"
+  />
+} @else if (toucher(); as q) {
+  <p class="consigne">
+    Touche {{ q.genre === 'ligne' ? 'la' : 'le' }}
+    <strong
+      >{{ q.numero === 1 ? (q.genre === 'ligne' ? '1re' : '1er') : q.numero + 'e' }}
+      {{ q.genre }}</strong
+    >
+    <span class="j6n-muted"> (compté depuis le bas)</span>.
+  </p>
+  <app-portee-positions
+    [min]="0"
+    [max]="8"
+    [avecCle]="false"
+    [choisie]="reponse()"
+    [correcte]="verrouillee() ? positionAttendue() : null"
+    [verrouillee]="verrouillee()"
+    (touchee)="repondrePosition($event)"
+  />
+} @else if (sens(); as q) {
+  <p class="consigne">De la première note à la deuxième…</p>
+  <app-portee-notes
+    [hauteurs]="[q.premiere, q.seconde]"
+    [cle]="q.cle"
+    libelle="Deux notes sur la portée"
+  />
+  <div class="choix" role="group" aria-label="Sens">
+    @for (s of q.choix; track s; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && s === sensAttendu()"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ sensAffiche[s] }}
+        @if (verrouillee() && s === sensAttendu()) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+} @else if (battre(); as q) {
+  <p class="consigne">Frappe chaque temps avec le métronome ({{ q.bpm }} à la noire).</p>
+  <app-zone-frappe
+    [clicsMs]="q.clicsMs"
+    [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
+    [tempsParMesure]="amorce()"
+    (terminee)="repondreFrappes($event)"
+  />
+} @else if (frapper(); as q) {
+  <p class="consigne">Lis ce rythme, puis frappe-le ({{ q.bpm }} à la noire).</p>
+  <app-rythme-ecrit
+    [chiffrage]="q.chiffrage"
+    [evenements]="q.evenements"
+    [mesures]="nombreMesures(q.evenements, q)"
+    libelle="Rythme à frapper"
+  />
+  <app-zone-frappe
+    [clicsMs]="q.clicsMs"
+    [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
+    [tempsParMesure]="amorce()"
+    (terminee)="repondreFrappes($event)"
+  />
+} @else if (choisir(); as q) {
+  <p class="consigne">Écoute le rythme, puis choisis son écriture.</p>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
+  <div class="choix choix--rythmes" role="group" aria-label="Écritures proposées">
+    @for (rythme of q.choix; track $index; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton choix__bouton--rythme"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && i === q.bonne"
+        [attr.aria-disabled]="verrouillee()"
+        [attr.aria-label]="'Écriture ' + (i + 1)"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        <app-rythme-ecrit
+          [chiffrage]="q.chiffrage"
+          [evenements]="rythme"
+          [mesures]="nombreMesures(rythme, q)"
+        />
+        @if (verrouillee() && i === q.bonne) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+}

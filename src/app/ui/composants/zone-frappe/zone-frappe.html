@@ -1,0 +1,37 @@
+<div class="pulsation" aria-hidden="true">
+  @for (i of points(); track i) {
+    <span
+      class="point"
+      [class.est-accent]="i === 0"
+      [class.est-actif]="tempsDansMesure() === i"
+    ></span>
+  }
+</div>
+
+@switch (phase()) {
+  @case ('pret') {
+    <button type="button" class="j6n-btn j6n-btn--lg commencer" (click)="commencer()">
+      Commencer
+    </button>
+    <p class="j6n-muted consigne">
+      Une mesure de clics pour te caler, puis frappe : touche la zone ou appuie sur Espace.
+    </p>
+  }
+  @case ('fini') {
+    <p class="consigne" role="status">Terminé : {{ frappes() }} frappes.</p>
+  }
+  @default {
+    <button
+      type="button"
+      class="zone"
+      [class.est-active]="phase() === 'frappe'"
+      (pointerdown)="toucher($event)"
+    >
+      {{ phase() === 'amorce' ? 'Écoute…' : 'Frappe !' }}
+      <span class="j6n-muted compte">{{ frappes() }} frappes</span>
+    </button>
+  }
+}
+@if (message(); as m) {
+  <p class="consigne" role="alert">{{ m }}</p>
+}

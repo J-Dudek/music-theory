@@ -1,0 +1,31 @@
+<div class="cadre">
+  <div #zone class="dessin" aria-hidden="true"></div>
+  <div class="bandes" role="group" aria-label="Lignes et interlignes de la portée">
+    @for (p of positions(); track p.position) {
+      <button
+        type="button"
+        class="bande"
+        [attr.data-position]="p.position"
+        [class.est-choisie]="choisie() === p.position"
+        [class.est-correcte]="correcte() === p.position"
+        [style.top.px]="p.yPx - bande() / 2"
+        [style.height.px]="bande()"
+        [attr.tabindex]="tabulable() === p.position ? 0 : -1"
+        [attr.aria-pressed]="choisie() === p.position"
+        [attr.aria-disabled]="verrouillee()"
+        (pointerdown)="toucher($event, p.position)"
+        (keydown)="clavier($event, p.position)"
+      >
+        <span class="j6n-sr-only">{{ nomPosition(p.position) }}</span>
+        @if (correcte() === p.position) {
+          <span class="marque" aria-hidden="true">✓</span>
+        } @else if (choisie() === p.position && correcte() !== null) {
+          <span class="marque" aria-hidden="true">✗</span>
+        }
+      </button>
+    }
+  </div>
+</div>
+@if (erreur()) {
+  <p role="alert">La portée n’a pas pu s’afficher. Recharge la page pour réessayer.</p>
+}
