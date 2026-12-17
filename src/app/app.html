@@ -1,0 +1,62 @@
+<a class="j6n-skiplink" href="#contenu">Aller au contenu</a>
+<header class="j6n-header entete">
+  <a class="j6n-brand" routerLink="/">
+    <span class="j6n-brand__mark" aria-hidden="true"></span>
+    solfa
+  </a>
+  <nav class="navigation" aria-label="Bancs d’essai">
+    <a
+      class="j6n-nav__link"
+      routerLink="/essai/rythme"
+      routerLinkActive="is-active"
+      ariaCurrentWhenActive="page"
+      >Rythme</a
+    >
+    <a
+      class="j6n-nav__link"
+      routerLink="/essai/portee"
+      routerLinkActive="is-active"
+      ariaCurrentWhenActive="page"
+      >Portée</a
+    >
+  </nav>
+  <div class="apparence">
+    <div class="j6n-field">
+      <label class="j6n-label" for="ambiance">Ambiance</label>
+      <select
+        id="ambiance"
+        class="j6n-select"
+        [ngModel]="ambiance.ambiance()"
+        (ngModelChange)="choisirAmbiance($event)"
+      >
+        @for (a of ambiances; track a.id) {
+          <option [ngValue]="a.id">{{ a.libelle }}</option>
+        }
+      </select>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="mode">Couleurs</label>
+      <select
+        id="mode"
+        class="j6n-select"
+        [ngModel]="ambiance.mode()"
+        (ngModelChange)="choisirMode($event)"
+      >
+        @for (m of modes; track m.valeur) {
+          <option [ngValue]="m.valeur">{{ m.libelle }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="j6n-container contenu" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="j6n-footer pied">
+  <div class="j6n-container pied__contenu">
+    <span class="j6n-muted">solfa · apprendre le solfège, cinq minutes à la fois</span>
+    <a class="j6n-link" href="https://me.byj6n.fr" rel="author">me.byj6n.fr</a>
+  </div>
+</footer>

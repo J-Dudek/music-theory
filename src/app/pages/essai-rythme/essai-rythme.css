@@ -1,0 +1,181 @@
+:host {
+  display: block;
+}
+
+.page {
+  gap: var(--j6n-space-5);
+}
+
+.page__intro {
+  gap: var(--j6n-space-2);
+}
+
+.page__intro h1,
+.page__intro p {
+  margin: 0;
+}
+
+.reglages {
+  display: grid;
+  gap: var(--j6n-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.reglages .j6n-select {
+  width: 100%;
+}
+
+.etat-calibration {
+  display: flex;
+  flex-direction: column;
+  gap: var(--j6n-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--j6n-space-3);
+}
+
+.actions .j6n-btn {
+  width: 100%;
+  min-height: var(--solfa-cible-tactile);
+}
+
+.zone-frappe {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--j6n-space-4);
+  min-height: clamp(220px, 40vh, 360px);
+  padding: var(--j6n-space-5);
+  border: 2px dashed var(--j6n-border-interactive);
+  border-radius: var(--j6n-radius-lg);
+  background: var(--j6n-surface-2);
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.zone-frappe.est-active {
+  border-style: solid;
+  border-color: var(--j6n-accent-strong);
+  background: var(--j6n-surface);
+}
+
+.zone-frappe p {
+  margin: 0;
+}
+
+.zone-frappe__consigne {
+  font-size: var(--j6n-text-lg);
+  font-weight: 600;
+}
+
+.zone-frappe__compteur {
+  font-size: var(--j6n-text-xl);
+}
+
+.metronome {
+  display: flex;
+  gap: var(--j6n-space-4);
+}
+
+.metronome__point {
+  width: var(--j6n-space-6);
+  height: var(--j6n-space-6);
+  border-radius: var(--j6n-radius-pill);
+  border: 2px solid var(--j6n-border-interactive);
+  background: transparent;
+}
+
+.metronome__point.est-accent {
+  border-width: 4px;
+}
+
+/* Allumé : remplissage plein, perceptible même sans distinguer les couleurs. */
+.metronome__point.est-allume {
+  background: var(--j6n-accent);
+  border-color: var(--j6n-accent-strong);
+}
+
+.resultat {
+  gap: var(--j6n-space-4);
+}
+
+.resultat__titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--j6n-space-3);
+  margin: 0;
+  font-size: var(--j6n-text-lg);
+}
+
+.resultat p {
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--j6n-space-4);
+}
+
+.cumul {
+  margin: 0;
+}
+
+.historique {
+  display: flex;
+  flex-direction: column;
+  gap: var(--j6n-space-3);
+  margin: 0;
+  padding-left: var(--j6n-space-6);
+}
+
+.historique__ligne {
+  padding-left: var(--j6n-space-2);
+}
+
+.historique__ligne span {
+  display: block;
+}
+
+.historique__ligne .j6n-muted {
+  font-size: var(--j6n-text-sm);
+}
+
+.diagnostic summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding-block: var(--j6n-space-3);
+}
+
+.diagnostic dl {
+  display: grid;
+  gap: var(--j6n-space-2);
+  margin: var(--j6n-space-3) 0 0;
+}
+
+.diagnostic dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--j6n-space-2);
+}
+
+.diagnostic dd {
+  margin: 0;
+}

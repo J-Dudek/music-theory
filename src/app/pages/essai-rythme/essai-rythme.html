@@ -1,0 +1,266 @@
+<section class="page j6n-stack">
+  <header class="j6n-stack page__intro">
+    <p class="j6n-eyebrow">Phase 0 · banc d’essai</p>
+    <h1>Rythme : calibration et test</h1>
+    <p class="j6n-muted">
+      Calibre d’abord la sortie audio, puis lance un test : 4 clics pour écouter, puis
+      {{ frappesAttendues }} frappes en même temps que les clics, au doigt ou avec la barre
+      d’espace.
+    </p>
+  </header>
+
+  <fieldset class="reglages" [disabled]="enCours()">
+    <legend class="j6n-sr-only">Réglages</legend>
+    <div class="j6n-field">
+      <label class="j6n-label" for="tempo">Tempo</label>
+      <select id="tempo" class="j6n-select" [ngModel]="bpm()" (ngModelChange)="bpm.set(+$event)">
+        @for (t of tempos; track t) {
+          <option [ngValue]="t">{{ t }} battements par minute</option>
+        }
+      </select>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="sortie">Sortie audio</label>
+      <select
+        id="sortie"
+        class="j6n-select"
+        [ngModel]="sortie()"
+        (ngModelChange)="sortie.set($event)"
+      >
+        @for (s of sorties; track s.valeur) {
+          <option [ngValue]="s.valeur">{{ s.libelle }}</option>
+        }
+      </select>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="niveau">Tolérance</label>
+      <select
+        id="niveau"
+        class="j6n-select"
+        [ngModel]="niveau()"
+        (ngModelChange)="niveau.set(+$event)"
+      >
+        @for (n of niveaux; track n.niveau) {
+          <option [ngValue]="n.niveau">
+            Niveau {{ n.niveau === 0 ? '0-1' : n.niveau === 2 ? '2-4' : '5 et plus' }} ({{
+              n.toleranceMs
+            }}
+            ms)
+          </option>
+        }
+      </select>
+    </div>
+  </fieldset>
+
+  <ul class="etat-calibration" aria-live="polite">
+    <li>
+      @if (compensation() !== null) {
+        Compensation pour cette sortie : <strong class="j6n-mono">{{ compensation() }} ms</strong>
+      } @else {
+        Sortie pas encore calibrée : le test jugera sans compensation.
+      }
+    </li>
+    <li>
+      Fenêtre de jugement : <strong class="j6n-mono">{{ toleranceMs() }} ms</strong>
+      @if (bonusAmbiance() > 0) {
+        <span class="j6n-muted"> (dont +{{ bonusAmbiance() }} ms d’ambiance)</span>
+      }
+    </li>
+  </ul>
+
+  @if (sortie() === 'bluetooth') {
+    <div class="j6n-alert j6n-alert--warning" role="note">
+      <div>
+        <p class="j6n-alert__title">Bluetooth : retard important et variable</p>
+        <p class="j6n-alert__body">
+          Calibre avant chaque série et fie-toi plutôt aux points lumineux qu’au son.
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="actions">
+    @if (enCours()) {
+      <button type="button" class="j6n-btn j6n-btn--secondary j6n-btn--lg" (click)="arreter()">
+        Arrêter
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary j6n-btn--lg"
+        (click)="lancer('calibration')"
+      >
+        Calibrer
+      </button>
+      <button type="button" class="j6n-btn j6n-btn--lg" (click)="lancer('test')">Tester</button>
+    }
+  </div>
+
+  <div
+    class="zone-frappe"
+    [class.est-active]="enCours()"
+    [attr.data-temps]="tempsCourant()"
+    (pointerdown)="frapper($event)"
+    role="application"
+    aria-roledescription="zone de frappe"
+    aria-label="Zone de frappe : touche-la ou appuie sur Espace en même temps que chaque clic"
+  >
+    <div class="metronome" aria-hidden="true">
+      @for (t of [0, 1, 2, 3]; track t) {
+        <span
+          class="metronome__point"
+          [class.est-allume]="tempsDansMesure() === t"
+          [class.est-accent]="t === 0"
+        ></span>
+      }
+    </div>
+    <p class="zone-frappe__consigne" aria-live="polite">
+      @switch (phase()) {
+        @case ('amorce') {
+          Écoute…
+        }
+        @case ('frappe') {
+          Frappe avec les clics
+        }
+        @default {
+          Lance une calibration ou un test
+        }
+      }
+    </p>
+    @if (enCours()) {
+      <p class="zone-frappe__compteur j6n-mono">{{ nombreFrappes() }} / {{ frappesAttendues }}</p>
+    } @else {
+      <p class="j6n-hint">Ici : toucher. Au clavier : barre d’espace.</p>
+    }
+  </div>
+
+  @if (message()) {
+    <div class="j6n-alert j6n-alert--warning" role="status">
+      <p class="j6n-alert__body">{{ message() }}</p>
+    </div>
+  }
+
+  @if (resultat(); as r) {
+    <section class="j6n-card resultat j6n-stack" aria-labelledby="titre-resultat">
+      @if (r.mode === 'calibration') {
+        <h2 id="titre-resultat" class="resultat__titre">
+          {{ r.enregistree ? 'Calibration enregistrée' : 'Calibration trop irrégulière' }}
+        </h2>
+        <div class="stats">
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Compensation</span>
+            <span class="j6n-stat__value"
+              >{{ arrondi(r.calibration.compensationMs) }}
+              <span class="j6n-stat__unit">ms</span></span
+            >
+          </div>
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Dispersion</span>
+            <span class="j6n-stat__value"
+              >{{ arrondi(r.calibration.dispersionMs) }}
+              <span class="j6n-stat__unit">ms</span></span
+            >
+          </div>
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Frappes</span>
+            <span class="j6n-stat__value">{{ r.calibration.nombre }}</span>
+          </div>
+        </div>
+        @if (r.enregistree) {
+          <p class="j6n-muted">
+            Écart médian entre tes frappes et les clics, pour la sortie «
+            {{ libelleSortie(sortie()) }} ». Il sera retiré de chaque frappe pendant les tests.
+          </p>
+        } @else {
+          <p>
+            Tes frappes sont trop dispersées ({{ arrondi(r.calibration.dispersionMs) }} ms, au-delà
+            de {{ dispersionMax }} ms) pour en tirer une compensation fiable : elle n’est pas
+            enregistrée{{ compensation() !== null ? ', l’ancienne reste en place' : '' }}.
+            Recommence en suivant les clics le plus régulièrement possible.
+          </p>
+        }
+        <app-histogramme-ecarts [ecarts]="r.calibration.ecarts" />
+      } @else {
+        <h2 id="titre-resultat" class="resultat__titre">
+          {{ arrondi(r.jugement.taux * 100) }} % de frappes justes
+          @if (r.jugement.taux >= objectif) {
+            <span class="j6n-badge j6n-badge--success">Objectif atteint</span>
+          } @else {
+            <span class="j6n-badge">Objectif : {{ objectif * 100 }} %</span>
+          }
+        </h2>
+        <p>{{ libelleTendance(r.tendance) }}</p>
+        <div class="stats">
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Parfaites</span>
+            <span class="j6n-stat__value">{{ r.parfaites }}</span>
+          </div>
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Bonnes</span>
+            <span class="j6n-stat__value">{{ r.jugement.reussies - r.parfaites }}</span>
+          </div>
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">Oubliées</span>
+            <span class="j6n-stat__value">{{ r.jugement.oubliees }}</span>
+          </div>
+          <div class="j6n-stat">
+            <span class="j6n-stat__label">En trop</span>
+            <span class="j6n-stat__value">{{ r.jugement.enTrop.length }}</span>
+          </div>
+        </div>
+        <p class="j6n-muted">
+          Médiane des écarts :
+          <strong class="j6n-mono">{{
+            r.tendance.medianeMs === null ? '—' : arrondi(r.tendance.medianeMs) + ' ms'
+          }}</strong>, dispersion :
+          <strong class="j6n-mono">{{
+            r.tendance.dispersionMs === null ? '—' : arrondi(r.tendance.dispersionMs) + ' ms'
+          }}</strong>, compensation appliquée :
+          <strong class="j6n-mono">{{ arrondi(r.compensationMs) }} ms</strong>, fenêtre :
+          <strong class="j6n-mono">{{ arrondi(r.jugement.fenetreMs) }} ms</strong>.
+        </p>
+        <app-histogramme-ecarts [ecarts]="r.ecarts" [fenetreMs]="arrondi(r.jugement.fenetreMs)" />
+      }
+    </section>
+  }
+
+  @if (historique().length > 0) {
+    <section class="j6n-stack" aria-labelledby="titre-historique">
+      <h2 id="titre-historique" class="resultat__titre">Essais de cette séance</h2>
+      @if (cumul(); as c) {
+        <p class="cumul">
+          Cumul des tests faits après calibration sur « {{ libelleSortie(sortie()) }} » :
+          <strong class="j6n-mono">{{ c.reussies }} / {{ c.notes }}</strong> frappes justes (<strong
+            class="j6n-mono"
+            >{{ arrondi(c.taux * 100) }} %</strong
+          >) en {{ c.series }} série{{ c.series > 1 ? 's' : '' }}.
+        </p>
+      }
+      <ol class="historique" reversed>
+        @for (ligne of historique(); track ligne.numero) {
+          <li class="historique__ligne">
+            <span class="j6n-muted">
+              {{ ligne.mode === 'test' ? 'Test' : 'Calibration' }} · {{ ligne.bpm }} bpm ·
+              {{ libelleSortie(ligne.sortie) }}
+            </span>
+            <span>{{ ligne.resume }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (diagnostic().length > 0) {
+    <details class="diagnostic">
+      <summary>Diagnostic audio de cet appareil</summary>
+      <dl>
+        @for (ligne of diagnostic(); track ligne.libelle) {
+          <div>
+            <dt>{{ ligne.libelle }}</dt>
+            <dd class="j6n-mono">{{ ligne.valeur }}</dd>
+          </div>
+        }
+      </dl>
+    </details>
+  }
+</section>

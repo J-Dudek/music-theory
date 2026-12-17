@@ -1,0 +1,53 @@
+{
+  "name": "solfa",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "polices": "node scripts/polices-vexflow.mjs",
+    "prestart": "npm run polices",
+    "start": "ng serve",
+    "prebuild": "npm run polices",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false --coverage",
+    "lint": "eslint . && tsc -p tsconfig.domaine.json",
+    "check:content": "node scripts/check-content.mjs",
+    "e2e": "playwright test",
+    "android": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "dependencies": {
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "design-j6n": "0.3.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "vexflow": "5.11.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.3",
+    "@capacitor/cli": "9.2.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  }
+}

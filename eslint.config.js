@@ -1,0 +1,114 @@
+// @ts-check
+const eslint = require('@eslint/js');
+const { defineConfig } = require('eslint/config');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
+
+const VEXFLOW = {
+  regex: '^vexflow(/|$)',
+  message: 'VexFlow ne s’importe que dans src/app/infra/partition/.',
+};
+const DEXIE = {
+  regex: '^dexie(/|$)',
+  message: 'Dexie ne s’importe que dans src/app/infra/stockage/.',
+};
+
+module.exports = defineConfig([
+  {
+    ignores: [
+      'dist/',
+      'coverage/',
+      '.angular/',
+      'android/',
+      'public/polices/',
+      'test-results/',
+      'playwright-report/',
+    ],
+  },
+  {
+    files: ['**/*.ts'],
+    extends: [
+      eslint.configs.recommended,
+      tseslint.configs.strict,
+      tseslint.configs.stylistic,
+      angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' },
+      ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/ban-ts-comment': 'error',
+      'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE] }],
+    },
+  },
+  {
+    files: ['src/app/infra/partition/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [DEXIE] }] },
+  },
+  {
+    files: ['src/app/infra/stockage/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW] }] },
+  },
+  {
+    // Le domaine est du TypeScript pur : testable sans navigateur, sans Angular et sans hasard caché.
+    files: ['src/app/domaine/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\.\\.?/|vitest$)',
+              message: 'domaine/ n’importe aucun paquet : seulement des fichiers de domaine/.',
+            },
+            {
+              regex: '(^|/)(infra|ui|pages)(/|$)',
+              message: 'domaine/ n’importe rien de infra/, ui/ ni pages/.',
+            },
+            {
+              regex: '^(\\.\\./)+app(\\.|/|$)',
+              message: 'domaine/ n’importe rien de l’application Angular.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'performance',
+          'AudioContext',
+          'setTimeout',
+          'setInterval',
+          'requestAnimationFrame',
+          'fetch',
+        ].map((name) => ({ name, message: 'Pas d’API du navigateur dans domaine/.' })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Hasard injecté par une graine.' },
+        { object: 'Date', property: 'now', message: 'Temps injecté par une horloge.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: "NewExpression[callee.name='Date']", message: 'Temps injecté par une horloge.' },
+      ],
+    },
+  },
+  {
+    files: ['**/*.html'],
+    extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+    rules: {},
+  },
+]);

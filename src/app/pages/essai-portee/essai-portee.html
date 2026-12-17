@@ -1,0 +1,20 @@
+<section class="page j6n-stack">
+  <header class="j6n-stack page__intro">
+    <p class="j6n-eyebrow">Phase 0 · banc d’essai</p>
+    <h1>Portée : affichage et toucher</h1>
+    <p class="j6n-muted">
+      Touche une note pour la mettre en valeur. Au clavier : Tab pour entrer dans la portée, flèches
+      pour se déplacer, Entrée pour choisir. Change d’ambiance dans l’en-tête pour comparer les
+      rendus.
+    </p>
+  </header>
+
+  <div class="j6n-card carte-portee">
+    <app-portee [hauteurs]="gamme" [(choisie)]="choisie" libelle="Gamme de do, de do3 à do4" />
+  </div>
+
+  <p class="choix" aria-live="polite">
+    <strong>{{ libelleChoix() }}</strong>
+    <span class="j6n-muted"> · ambiance {{ ambiance.config().libelle }}</span>
+  </p>
+</section>

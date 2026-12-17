@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.entete {
+  gap: var(--j6n-space-4);
+  justify-content: space-between;
+}
+
+.navigation {
+  display: flex;
+  gap: var(--j6n-space-2);
+}
+
+.navigation .j6n-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--solfa-cible-tactile);
+  padding-inline: var(--j6n-space-3);
+}
+
+.apparence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
+}
+
+.apparence .j6n-field {
+  gap: var(--j6n-space-1);
+}
+
+.apparence .j6n-label {
+  font-size: var(--j6n-text-xs);
+}
+
+.contenu {
+  flex: 1;
+  padding-block: var(--j6n-space-6);
+  outline: none;
+}
+
+.pied {
+  margin-top: 0;
+  padding-block: var(--j6n-space-5);
+}
+
+.pied__contenu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--j6n-space-3);
+  font-size: var(--j6n-text-sm);
+}
+
+@media (max-width: 640px) {
+  /* Sur téléphone, un en-tête collant de deux lignes mangerait un quart de l'écran. */
+  .entete {
+    position: relative;
+    padding-inline: var(--j6n-space-4);
+  }
+
+  .apparence {
+    width: 100%;
+  }
+
+  .apparence .j6n-field {
+    flex: 1;
+  }
+
+  .apparence .j6n-select {
+    width: 100%;
+  }
+}
