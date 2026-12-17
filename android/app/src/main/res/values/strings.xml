@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">solfa</string>
+    <string name="title_activity_main">solfa</string>
+    <string name="package_name">fr.byj6n.solfa</string>
+    <string name="custom_url_scheme">fr.byj6n.solfa</string>
+</resources>
