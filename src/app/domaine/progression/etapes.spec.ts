@@ -48,4 +48,8 @@ describe('bilanNiveau', () => {
       dore: false,
     });
   });
+
+  it('ne juge pas le rythme d’un bilan sans frappe', () => {
+    expect(bilanNiveau({ ...reussi, rythme: null }, { vitesse: true }).valide).toBe(true);
+  });
 });
