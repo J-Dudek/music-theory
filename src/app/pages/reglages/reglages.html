@@ -73,6 +73,44 @@
   </div>
 </section>
 
+<section class="j6n-card bloc" aria-labelledby="titre-instrument">
+  <h2 id="titre-instrument">Instrument</h2>
+  <div class="ligne">
+    <div class="j6n-field">
+      <label class="j6n-label" for="instrument">Je joue</label>
+      <select
+        id="instrument"
+        class="j6n-select"
+        [ngModel]="journal.profil().instrument"
+        (ngModelChange)="choisirInstrument({ instrument: $event })"
+      >
+        <option ngValue="aucun">D’aucun instrument</option>
+        <option ngValue="trompette-sib">De la trompette en si♭</option>
+      </select>
+    </div>
+    @if (journal.profil().instrument === 'trompette-sib') {
+      <div class="j6n-field">
+        <label class="j6n-label" for="entendre">Je veux entendre</label>
+        <select
+          id="entendre"
+          class="j6n-select"
+          [ngModel]="journal.profil().entendre"
+          (ngModelChange)="choisirInstrument({ entendre: $event })"
+        >
+          <option ngValue="piano">Le piano</option>
+          <option ngValue="instrument">Mon instrument</option>
+        </select>
+      </div>
+    }
+  </div>
+  @if (journal.profil().instrument === 'trompette-sib') {
+    <p class="j6n-muted">
+      Un do écrit sonne si♭ sur ta trompette. Ce réglage ne change que le son : le nom attendu reste
+      celui de la note écrite.
+    </p>
+  }
+</section>
+
 <section class="j6n-card bloc" aria-labelledby="titre-son">
   <h2 id="titre-son">Son et rythme</h2>
   <div class="j6n-field">

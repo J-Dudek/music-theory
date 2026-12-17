@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
+import { Entendre, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
 import { SORTIES } from '../essai-rythme/essai-rythme';
@@ -53,6 +54,13 @@ export class Reglages {
     void this.journal.modifierProfil({
       objectif: { ...this.journal.profil().objectif, ...modification },
     });
+  }
+
+  protected choisirInstrument(modification: {
+    instrument?: Instrument;
+    entendre?: Entendre;
+  }): void {
+    void this.journal.modifierProfil(modification);
   }
 
   protected choisirSortie(sortie: SortieAudio): void {

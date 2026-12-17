@@ -11,6 +11,8 @@ export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe'> = {
   mode: 'auto',
   grandConfort: false,
   objectif: { minutesParJour: 5, joursParSemaine: 5 },
+  instrument: 'aucun',
+  entendre: 'piano',
 };
 
 /**

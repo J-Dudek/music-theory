@@ -3,12 +3,18 @@ import type { ObjectifHebdo } from '../../domaine/progression/serie';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Ambiance, ModeCouleur } from '../../ui/ambiances/ambiance';
 
+export type Instrument = 'aucun' | 'trompette-sib';
+/** Le réglage n'agit que sur le son, jamais sur le nom attendu. */
+export type Entendre = 'piano' | 'instrument';
+
 export interface Profil {
   id: string;
   ambiance: Ambiance;
   mode: ModeCouleur;
   grandConfort: boolean;
   objectif: ObjectifHebdo;
+  instrument: Instrument;
+  entendre: Entendre;
   creeLe: number;
 }
 
