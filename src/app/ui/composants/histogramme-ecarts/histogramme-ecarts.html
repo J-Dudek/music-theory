@@ -1,0 +1,27 @@
+<figure class="histo">
+  <div class="histo__trace" role="img" [attr.aria-label]="description()">
+    @if (bande(); as b) {
+      <div class="histo__bande" [style.left.%]="b.gauche" [style.width.%]="b.largeur"></div>
+    }
+    <div class="histo__zero"></div>
+    @for (classe of donnees().classes; track classe.debutMs) {
+      <div class="histo__colonne">
+        <div class="histo__barre" [style.height.%]="(classe.effectif / maximum()) * 100"></div>
+      </div>
+    }
+  </div>
+  <div class="histo__axe" aria-hidden="true">
+    <span>−{{ limiteMs }} ms</span>
+    <span>0</span>
+    <span>+{{ limiteMs }} ms</span>
+  </div>
+  <figcaption class="j6n-hint">
+    À gauche : en avance. À droite : en retard.
+    @if (fenetreMs() !== null) {
+      Bande claire : fenêtre acceptée (± {{ fenetreMs() }} ms).
+    }
+    @if (donnees().enDessous + donnees().auDessus > 0) {
+      Hors graphique : {{ donnees().enDessous }} en avance, {{ donnees().auDessus }} en retard.
+    }
+  </figcaption>
+</figure>

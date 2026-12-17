@@ -1,0 +1,27 @@
+/* design-j6n (polices + thème) est chargé avant ce fichier, voir angular.json. */
+@import './styles/ambiances.css';
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* design-j6n le place à -50px : avec un texte agrandi, il dépasserait en haut de l'écran. */
+.j6n-skiplink:not(:focus) {
+  top: auto;
+  bottom: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

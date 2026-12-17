@@ -1,0 +1,8 @@
+<div #zone class="portee"></div>
+@if (etat() === 'chargement') {
+  <p class="j6n-muted portee__etat">Chargement de la portée…</p>
+} @else if (etat() === 'erreur') {
+  <p class="portee__etat" role="alert">
+    La portée n’a pas pu s’afficher. Recharge la page pour réessayer.
+  </p>
+}

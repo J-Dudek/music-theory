@@ -1,0 +1,55 @@
+/* Sans encapsulation : le SVG est produit par VexFlow, hors du gabarit Angular. */
+app-portee {
+  display: block;
+}
+
+app-portee .portee {
+  width: 100%;
+  color: var(--j6n-text);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+app-portee .portee svg {
+  display: block;
+  overflow: visible;
+}
+
+/* VexFlow pose pointer-events="none" sur le SVG : seules les notes reçoivent le toucher. */
+app-portee .vf-stavenote {
+  cursor: pointer;
+  outline: none;
+  pointer-events: visiblePainted;
+}
+
+app-portee .cible {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+/* Posé à la racine du SVG : il hériterait sinon du trait de VexFlow. */
+app-portee .fond {
+  fill: transparent;
+  stroke: none;
+}
+
+app-portee .vf-stavenote:focus-visible .cible {
+  stroke: var(--j6n-accent-strong);
+  stroke-width: 2px;
+}
+
+/* Choix signalé par la couleur et par le fond de colonne, jamais par la couleur seule. */
+app-portee .vf-stavenote.est-choisie {
+  color: var(--j6n-accent-strong);
+}
+
+app-portee .fond.est-choisie {
+  fill: var(--j6n-accent-soft);
+}
+
+app-portee .portee__etat {
+  margin: 0;
+  font-size: var(--j6n-text-sm);
+}
