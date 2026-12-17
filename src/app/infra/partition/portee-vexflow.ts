@@ -1,11 +1,11 @@
 import { Hauteur, NomNote, octaveScientifique } from '../../domaine/notes/hauteur';
 
-type ModuleVexflow = typeof import('vexflow/core');
+export type ModuleVexflow = typeof import('vexflow/core');
 
 let chargement: Promise<ModuleVexflow> | null = null;
 
 /** VexFlow (≈ 185 Ko compressés) et sa police ne sont chargés qu'au premier affichage d'une portée. */
-function chargerVexflow(): Promise<ModuleVexflow> {
+export function chargerVexflow(): Promise<ModuleVexflow> {
   chargement ??= (async () => {
     const vf = await import('vexflow/core');
     const url = new URL('polices/bravura.woff2', document.baseURI).href;
@@ -121,7 +121,7 @@ export async function dessinerPortee(
   return dessinees;
 }
 
-function cleVexflow(h: Hauteur): string {
+export function cleVexflow(h: Hauteur): string {
   const alteration = h.alteration === 1 ? '#' : h.alteration === -1 ? 'b' : '';
   return `${LETTRE[h.nom]}${alteration}/${octaveScientifique(h)}`;
 }
