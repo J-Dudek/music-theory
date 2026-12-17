@@ -3,7 +3,7 @@ import { lireNote } from '../notes/hauteur';
 import { NOIRE } from '../rythme/duree';
 import { evenementDe } from '../rythme/figures';
 import { chiffrage } from '../rythme/mesure';
-import { exerciceDe, illustrationDe, lireChiffrage } from './convertir';
+import { etapesDe, exerciceDe, illustrationDe, lireChiffrage } from './convertir';
 
 describe('lireChiffrage', () => {
   it('lit « 3/4 »', () => {
@@ -66,6 +66,31 @@ describe('illustrationDe', () => {
       type: 'rythme',
       chiffrage: chiffrage(2, 4),
       evenements: [evenementDe('noire'), { type: 'silence', duree: NOIRE }],
+    });
+  });
+});
+
+describe('etapesDe', () => {
+  it('garde l’ordre des leçons, bilans et défi d’un niveau', () => {
+    const niveau = {
+      id: 'n0',
+      unites: [
+        {
+          id: 'n0-u1',
+          lecons: [{ id: 'n0-u1-l1' }, { id: 'n0-u1-l2' }],
+          bilan: { id: 'n0-u1-bilan' },
+        },
+        { id: 'n0-u2', lecons: [{ id: 'n0-u2-l1' }], bilan: { id: 'n0-u2-bilan' } },
+      ],
+      defi: { id: 'n0-defi' },
+    };
+    expect(etapesDe(niveau)).toEqual({
+      id: 'n0',
+      unites: [
+        { id: 'n0-u1', lecons: ['n0-u1-l1', 'n0-u1-l2'], bilan: 'n0-u1-bilan' },
+        { id: 'n0-u2', lecons: ['n0-u2-l1'], bilan: 'n0-u2-bilan' },
+      ],
+      defi: 'n0-defi',
     });
   });
 });
