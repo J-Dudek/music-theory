@@ -1,0 +1,369 @@
+{
+  "id": "n0",
+  "titre": "Premiers sons",
+  "unites": [
+    {
+      "id": "n0-u1",
+      "titre": "La portée",
+      "lecons": [
+        {
+          "id": "n0-u1-l1",
+          "titre": "Les cinq lignes",
+          "nouveaute": "portee:lignes",
+          "intro": [
+            {
+              "titre": "La portée",
+              "texte": [
+                "La musique s’écrit sur une portée : cinq lignes bien parallèles.",
+                "On les compte de bas en haut : la 1re ligne est celle du bas, la 5e celle du haut."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "sol3", "si3", "ré4", "fa4"]
+              }
+            },
+            {
+              "titre": "À toi",
+              "texte": [
+                "Touche la ligne demandée. Prends ton temps : la vitesse viendra toute seule."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "toucher-ligne",
+              "nombre": 10,
+              "params": {
+                "genres": ["ligne"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u1-l2",
+          "titre": "Les interlignes",
+          "nouveaute": "portee:interlignes",
+          "intro": [
+            {
+              "titre": "Entre les lignes",
+              "texte": [
+                "Entre deux lignes se trouve un interligne. La portée en compte quatre, eux aussi comptés de bas en haut."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa3", "la3", "do4", "mi4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "toucher-ligne",
+              "nombre": 6,
+              "params": {
+                "genres": ["interligne"]
+              }
+            },
+            {
+              "type": "toucher-ligne",
+              "nombre": 4,
+              "params": {
+                "genres": ["ligne"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u1-l3",
+          "titre": "Lignes et interlignes",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Sur ou entre",
+              "texte": [
+                "Une note se pose soit sur une ligne, qui la traverse, soit dans un interligne, entre deux lignes."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3", "la3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "toucher-ligne",
+              "nombre": 10,
+              "params": {
+                "genres": ["ligne", "interligne"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n0-u1-bilan",
+        "titre": "Bilan : la portée",
+        "intro": [
+          {
+            "titre": "Bilan",
+            "texte": [
+              "Lignes et interlignes, tout mélangé. Huit bonnes réponses sur dix suffisent pour valider l’unité."
+            ]
+          }
+        ],
+        "exercices": [
+          {
+            "type": "toucher-ligne",
+            "nombre": 12,
+            "params": {
+              "genres": ["ligne", "interligne"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n0-u2",
+      "titre": "Monter et descendre",
+      "lecons": [
+        {
+          "id": "n0-u2-l1",
+          "titre": "Ça monte ou ça descend ?",
+          "nouveaute": "portee:sens",
+          "intro": [
+            {
+              "titre": "Haut et bas",
+              "texte": [
+                "Plus une note est haute sur la portée, plus elle sonne aigu.",
+                "Si la note suivante est plus haute, la mélodie monte. Plus basse, elle descend. À la même place, c’est la même note."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "si3", "fa4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "monte-descend",
+              "nombre": 10,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "sol3", "si3", "ré4", "fa4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u2-l2",
+          "titre": "Des petits pas",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Un cran plus loin",
+              "texte": [
+                "Parfois, la note suivante n’est qu’un cran plus haut ou plus bas : de la ligne à l’interligne voisin. Regarde bien !"
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "monte-descend",
+              "nombre": 10,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3", "la3", "si3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u2-l3",
+          "titre": "Tout ensemble",
+          "nouveaute": null,
+          "intro": [],
+          "exercices": [
+            {
+              "type": "monte-descend",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4"]
+              }
+            },
+            {
+              "type": "toucher-ligne",
+              "nombre": 4,
+              "params": {
+                "genres": ["ligne", "interligne"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n0-u2-bilan",
+        "titre": "Bilan : monter et descendre",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "monte-descend",
+            "nombre": 8,
+            "params": {
+              "cle": "sol",
+              "notes": ["mi3", "fa3", "sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4"]
+            }
+          },
+          {
+            "type": "toucher-ligne",
+            "nombre": 4,
+            "params": {
+              "genres": ["ligne", "interligne"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n0-u3",
+      "titre": "La pulsation",
+      "lecons": [
+        {
+          "id": "n0-u3-l1",
+          "titre": "Sentir la pulsation",
+          "nouveaute": "rythme:pulsation",
+          "intro": [
+            {
+              "titre": "La pulsation",
+              "texte": [
+                "La pulsation, c’est le battement régulier de la musique : celui qui donne envie de taper du pied."
+              ]
+            },
+            {
+              "titre": "À toi",
+              "texte": [
+                "Écoute quatre clics, puis frappe en même temps que chaque clic : du doigt sur l’écran, ou avec la barre d’espace."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "pulsation",
+              "nombre": 8,
+              "params": {
+                "tempos": [60],
+                "temps": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u3-l2",
+          "titre": "Garder le tempo",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Le tempo",
+              "texte": [
+                "Le tempo, c’est la vitesse de la pulsation. Cette fois, frappe seize temps sans t’arrêter."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "pulsation",
+              "nombre": 8,
+              "params": {
+                "tempos": [60, 72],
+                "temps": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "n0-u3-l3",
+          "titre": "Plus vite, plus lent",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Lent ou rapide",
+              "texte": [
+                "La pulsation peut être lente ou rapide. Les quatre clics du début donnent le tempo : écoute-les bien avant de frapper."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "pulsation",
+              "nombre": 8,
+              "params": {
+                "tempos": [60, 80, 96],
+                "temps": 16
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n0-u3-bilan",
+        "titre": "Bilan : la pulsation",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "pulsation",
+            "nombre": 8,
+            "params": {
+              "tempos": [60, 72, 80],
+              "temps": 16
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n0-defi",
+    "titre": "Défi : seize temps réguliers",
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "Dernière étape du niveau : seize temps réguliers, puis un peu de portée. Respire, écoute l’amorce, et lance-toi."
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "pulsation",
+        "nombre": 4,
+        "params": {
+          "tempos": [72],
+          "temps": 16
+        }
+      },
+      {
+        "type": "toucher-ligne",
+        "nombre": 4,
+        "params": {
+          "genres": ["ligne", "interligne"]
+        }
+      },
+      {
+        "type": "monte-descend",
+        "nombre": 4,
+        "params": {
+          "cle": "sol",
+          "notes": ["mi3", "fa3", "sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4"]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,603 @@
+{
+  "id": "n1",
+  "titre": "Cinq notes",
+  "unites": [
+    {
+      "id": "n1-u1",
+      "titre": "Le sol, note repère",
+      "lecons": [
+        {
+          "id": "n1-u1-l1",
+          "titre": "La clé de sol",
+          "nouveaute": "note:sol:67",
+          "intro": [
+            {
+              "titre": "La clé de sol",
+              "texte": [
+                "Ce signe, au début de la portée, est la clé de sol. Elle s’enroule autour de la 2e ligne : la note posée sur cette ligne s’appelle sol."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol3"]
+              }
+            },
+            {
+              "titre": "Un repère",
+              "texte": [
+                "Le sol sera ton repère : les autres notes se trouvent en comptant à partir de lui."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "placer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            },
+            {
+              "type": "toucher-ligne",
+              "nombre": 2,
+              "params": {
+                "genres": ["ligne", "interligne"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u1-l2",
+          "titre": "Le mi",
+          "nouveaute": "note:mi:64",
+          "intro": [
+            {
+              "titre": "Le mi",
+              "texte": [
+                "En descendant d’une ligne sous le sol, on trouve le mi, sur la 1re ligne."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "mi3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u1-l3",
+          "titre": "Le fa",
+          "nouveaute": "note:fa:65",
+          "intro": [
+            {
+              "titre": "Le fa",
+              "texte": [
+                "Entre le mi et le sol, dans le 1er interligne : le fa. Mi, fa, sol se suivent, comme quand on les chante."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u1-l4",
+          "titre": "Mi, fa, sol",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Révision",
+              "texte": ["Trois notes : une ligne, un interligne, une ligne. Tu les connais déjà !"],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "monte-descend",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "sol3"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n1-u1-bilan",
+        "titre": "Bilan : mi, fa, sol",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 8,
+            "params": {
+              "cle": "sol",
+              "notes": ["mi3", "fa3", "sol3"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["mi3", "fa3", "sol3"],
+              "positions": {
+                "min": -2,
+                "max": 4
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n1-u2",
+      "titre": "Do et ré",
+      "lecons": [
+        {
+          "id": "n1-u2-l1",
+          "titre": "Le do",
+          "nouveaute": "note:do:60",
+          "intro": [
+            {
+              "titre": "Sous la portée",
+              "texte": [
+                "Pour écrire plus bas que la portée, on ajoute un petit trait : une ligne supplémentaire. Le do s’écrit dessus, sous le mi."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "mi3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "mi3", "fa3", "sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u2-l2",
+          "titre": "Le ré",
+          "nouveaute": "note:re:62",
+          "intro": [
+            {
+              "titre": "Le ré",
+              "texte": [
+                "Entre le do et le mi, juste sous la 1re ligne : le ré.",
+                "Voici les cinq notes dans l’ordre : do, ré, mi, fa, sol."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u2-l3",
+          "titre": "Les cinq notes",
+          "nouveaute": null,
+          "intro": [],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            },
+            {
+              "type": "monte-descend",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n1-u2-bilan",
+        "titre": "Bilan : les cinq notes",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 8,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3"],
+              "positions": {
+                "min": -2,
+                "max": 4
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n1-u3",
+      "titre": "Noire, blanche, ronde, soupir",
+      "lecons": [
+        {
+          "id": "n1-u3-l1",
+          "titre": "La noire",
+          "nouveaute": "rythme:noire",
+          "intro": [
+            {
+              "titre": "La noire",
+              "texte": [
+                "Une noire dure un temps. Une mesure à 4/4 compte quatre temps : quatre noires la remplissent."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["noire", "noire", "noire", "noire"]
+              }
+            },
+            {
+              "titre": "À toi",
+              "texte": ["Frappe chaque noire au moment où elle tombe, avec le métronome."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "pulsation",
+              "nombre": 4,
+              "params": {
+                "tempos": [72],
+                "temps": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u3-l2",
+          "titre": "La blanche",
+          "nouveaute": "rythme:blanche",
+          "intro": [
+            {
+              "titre": "La blanche",
+              "texte": [
+                "La blanche dure deux temps : on la frappe une fois, puis on la laisse sonner pendant le temps suivant.",
+                "Court, long : écoute bien la différence."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["blanche", "noire", "noire"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "blanche"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "blanche"],
+                "tempos": [72],
+                "choix": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u3-l3",
+          "titre": "La ronde",
+          "nouveaute": "rythme:ronde",
+          "intro": [
+            {
+              "titre": "La ronde",
+              "texte": [
+                "La ronde dure quatre temps : à elle seule, elle remplit une mesure à 4/4. Frappe-la, puis laisse-la sonner."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["ronde"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["ronde", "blanche", "noire"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["ronde", "blanche", "noire"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n1-u3-l4",
+          "titre": "Le soupir",
+          "nouveaute": "rythme:soupir",
+          "intro": [
+            {
+              "titre": "Le soupir",
+              "texte": [
+                "Le soupir est un silence d’un temps : on ne frappe pas, mais on continue de compter. Le silence fait partie de la musique."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["noire", "soupir", "noire", "soupir"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "blanche", "soupir"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "blanche", "soupir"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n1-u3-bilan",
+        "titre": "Bilan : les quatre figures",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 6,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 2,
+              "figures": ["ronde", "blanche", "noire", "soupir"],
+              "tempos": [60, 72]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 1,
+              "figures": ["ronde", "blanche", "noire", "soupir"],
+              "tempos": [72],
+              "choix": 3
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n1-defi",
+    "titre": "Défi : cinq notes, quatre figures",
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "Les cinq notes et les quatre figures, tout mélangé. Tu as tout ce qu’il faut : à toi de jouer !"
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "nommer-note",
+        "nombre": 8,
+        "params": {
+          "cle": "sol",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+        }
+      },
+      {
+        "type": "placer-note",
+        "nombre": 4,
+        "params": {
+          "cle": "sol",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3"],
+          "positions": {
+            "min": -2,
+            "max": 4
+          }
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 4,
+        "params": {
+          "chiffrage": "4/4",
+          "mesures": 2,
+          "figures": ["ronde", "blanche", "noire", "soupir"],
+          "tempos": [60, 72]
+        }
+      },
+      {
+        "type": "choisir-rythme",
+        "nombre": 4,
+        "params": {
+          "chiffrage": "4/4",
+          "mesures": 1,
+          "figures": ["ronde", "blanche", "noire", "soupir"],
+          "tempos": [72],
+          "choix": 3
+        }
+      }
+    ]
+  }
+}
