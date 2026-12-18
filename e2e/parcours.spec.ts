@@ -52,6 +52,22 @@ test.describe('parcours et séance', () => {
     await expect(page.getByRole('heading', { name: /sur 6 !/ })).toBeVisible();
   });
 
+  test('le parcours prend la forme de l’ambiance : îles, paliers ou liste', async ({ page }) => {
+    await page.goto('/reglages');
+    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.getByRole('link', { name: 'Parcours', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Île 1/ })).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toHaveAccessibleName(
+      /Les cinq lignes, À faire/,
+    );
+
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    await page.getByLabel('Ambiance').selectOption({ label: 'Ado' });
+    await page.getByRole('link', { name: 'Parcours', exact: true }).click();
+    await expect(page.getByRole('progressbar', { name: 'Paliers faits, niveau 0' })).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toContainText('À toi');
+  });
+
   test('refuse un fichier qui n’est pas une sauvegarde', async ({ page }) => {
     await page.goto('/reglages');
     await page.getByLabel('Importer une sauvegarde').setInputFiles({

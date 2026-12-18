@@ -19,6 +19,8 @@ export interface AmbianceConfig {
   questionsMax: number | null;
   /** Temps restant : caché (Enfant), barre seule (Adulte), barre et secondes (Ado). */
   chrono: 'masque' | 'discret' | 'visible';
+  /** Seul écran qui change de forme : carte d'îles, paliers ou liste. */
+  vueParcours: 'carte' | 'paliers' | 'liste';
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -31,6 +33,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: false,
     questionsMax: 6,
     chrono: 'masque',
+    vueParcours: 'carte',
   },
   ado: {
     id: 'ado',
@@ -41,6 +44,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: false,
     questionsMax: null,
     chrono: 'visible',
+    vueParcours: 'paliers',
   },
   adulte: {
     id: 'adulte',
@@ -51,6 +55,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: true,
     questionsMax: null,
     chrono: 'discret',
+    vueParcours: 'liste',
   },
 };
 
