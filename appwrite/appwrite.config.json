@@ -1,0 +1,83 @@
+{
+  "projectId": "6b253a8d0011253eee30",
+  "endpoint": "https://appwrite.byj6n.fr/v1",
+  "projectName": "solfa",
+  "tablesDB": [{ "$id": "solfa", "name": "solfa", "enabled": true }],
+  "tables": [
+    {
+      "$id": "seances",
+      "$permissions": ["create(\"users\")"],
+      "databaseId": "solfa",
+      "name": "seances",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "proprietaire",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "leconId",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 64,
+          "default": null
+        },
+        { "key": "debutMs", "type": "bigint", "required": true, "array": false, "default": null },
+        { "key": "dureeS", "type": "double", "required": true, "array": false, "default": null },
+        {
+          "key": "versionContenu",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "resultats",
+          "type": "mediumtext",
+          "required": true,
+          "array": false,
+          "default": null
+        }
+      ],
+      "indexes": [
+        { "key": "par_proprietaire", "type": "key", "columns": ["proprietaire"], "orders": ["ASC"] }
+      ]
+    },
+    {
+      "$id": "profils",
+      "$permissions": ["create(\"users\")"],
+      "databaseId": "solfa",
+      "name": "profils",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        { "key": "modifieLe", "type": "bigint", "required": true, "array": false, "default": null },
+        { "key": "donnees", "type": "text", "required": true, "array": false, "default": null }
+      ],
+      "indexes": []
+    }
+  ],
+  "functions": [
+    {
+      "$id": "supprimer-compte",
+      "name": "supprimer-compte",
+      "runtime": "node-22",
+      "execute": ["users"],
+      "events": [],
+      "scopes": ["users.write", "rows.read", "rows.write"],
+      "schedule": "",
+      "timeout": 30,
+      "enabled": true,
+      "logging": false,
+      "entrypoint": "src/main.js",
+      "commands": "npm install --omit=dev",
+      "path": "functions/supprimer-compte"
+    }
+  ]
+}
