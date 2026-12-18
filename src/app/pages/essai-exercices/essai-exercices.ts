@@ -10,6 +10,13 @@ const notes = (...n: string[]) => n.map(lireNote);
 /** Un exemple de chaque exercice de la phase 2, pour les essayer hors du parcours. */
 const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
   {
+    libelle: 'E1 · Armure et bécarre',
+    exercice: {
+      type: 'nommer-note',
+      params: { cle: 'sol', notes: notes('fa3', 'fa♯3', 'sol3', 'mi3'), armure: 1 },
+    },
+  },
+  {
     libelle: 'E4 · Croches et liaison',
     exercice: {
       type: 'frapper-rythme',

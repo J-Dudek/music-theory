@@ -1,3 +1,4 @@
+import { Armure, signeAffiche, Signe } from '../../domaine/notes/armure';
 import { Cle, hauteurAPosition } from '../../domaine/notes/cle';
 import { Hauteur } from '../../domaine/notes/hauteur';
 import {
@@ -49,9 +50,13 @@ async function preparer(
   return { vf, contexte, svg };
 }
 
-function noteDe(vf: ModuleVexflow, h: Hauteur, cle: Cle, duree: string) {
+const SIGNE_VEXFLOW: Record<Signe, string> = { diese: '#', bemol: 'b', becarre: 'n' };
+const ARMURE_VEXFLOW: Record<Armure, string> = { [-1]: 'F', 0: 'C', 1: 'G' };
+
+function noteDe(vf: ModuleVexflow, h: Hauteur, cle: Cle, duree: string, armure: Armure = 0) {
   const note = new vf.StaveNote({ keys: [cleVexflow(h)], duration: duree, clef: CLE_VEXFLOW[cle] });
-  if (h.alteration !== 0) note.addModifier(new vf.Accidental(h.alteration > 0 ? '#' : 'b'), 0);
+  const signe = signeAffiche(h, armure);
+  if (signe) note.addModifier(new vf.Accidental(SIGNE_VEXFLOW[signe]), 0);
   return note;
 }
 
@@ -67,7 +72,12 @@ const CHIFFRAGE_LARGEUR = 25;
 export async function dessinerNotes(
   conteneur: HTMLElement,
   hauteurs: readonly Hauteur[],
-  { cle, largeurPx, echelle }: { cle: Cle; largeurPx: number; echelle: number },
+  {
+    cle,
+    largeurPx,
+    echelle,
+    armure = 0,
+  }: { cle: Cle; largeurPx: number; echelle: number; armure?: Armure },
 ): Promise<(SVGElement | null)[]> {
   const largeur = largeurPx / echelle;
   const parLigne = Math.max(
@@ -87,10 +97,11 @@ export async function dessinerNotes(
     const portee = new vf.Stave(MARGE, 15 + ligne * hauteurLigne, largeur - 2 * MARGE).addClef(
       CLE_VEXFLOW[cle],
     );
+    if (armure !== 0) portee.addKeySignature(ARMURE_VEXFLOW[armure]);
     portee.setContext(contexte).draw();
     const notes = hauteurs
       .slice(ligne * parLigne, (ligne + 1) * parLigne)
-      .map((h) => noteDe(vf, h, cle, 'w'));
+      .map((h) => noteDe(vf, h, cle, 'w', armure));
     if (notes.length === 0) continue;
     vf.Formatter.FormatAndDraw(contexte, portee, notes);
     elements.push(...notes.map((n) => n.getSVGElement() ?? null));

@@ -1,5 +1,5 @@
 import { NOM_AFFICHE } from '../exercices/question';
-import { NomNote } from '../../domaine/notes/hauteur';
+import { hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
 
 const FIGURES: Record<string, string> = {
@@ -37,10 +37,21 @@ function libelleDoigte(nom: string): string {
   return `${NOM_AFFICHE[lu[1] as NomNote]}${signe}`;
 }
 
+/** « fa », « fa♯ » : l'altération se déduit du numéro MIDI. */
+function nomDeNote(nom: string, midi: number): string {
+  if (!(nom in NOM_AFFICHE)) return nom;
+  const naturel = hauteur(nom as NomNote, 0).midi % 12;
+  const ecart = (((midi - naturel) % 12) + 12) % 12;
+  const signe = ecart === 1 ? '♯' : ecart === 11 ? '♭' : '';
+  return `${NOM_AFFICHE[nom as NomNote]}${signe}`;
+}
+
 /** « le fa », « la noire »… pour dire ce qui reste à consolider. */
 export function libelleCompetence(id: string): string {
   const [famille, nom] = id.split(':');
-  if (famille === 'note') return `le ${NOM_AFFICHE[nom as NomNote] ?? nom}`;
+  if (famille === 'note') return `le ${nomDeNote(nom ?? '', Number(id.split(':')[2]))}`;
+  if (famille === 'armure') return `l’armure de ${NOM_AFFICHE[nom as NomNote] ?? nom} majeur`;
+  if (id === 'alteration:becarre') return 'le bécarre';
   if (famille === 'rythme') return FIGURES[nom ?? ''] ?? nom ?? id;
   if (famille === 'portee') return PORTEE[nom ?? ''] ?? nom ?? id;
   if (famille === 'oreille') return OREILLE[nom ?? ''] ?? id;

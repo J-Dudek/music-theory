@@ -1,6 +1,29 @@
 @if (nommer(); as q) {
   <p class="consigne">Quelle est cette note ?</p>
-  <app-portee-notes [hauteurs]="[q.note]" [cle]="q.cle" libelle="Une note sur la portée" />
+  <app-portee-notes
+    [hauteurs]="[q.note]"
+    [cle]="q.cle"
+    [armure]="q.armure"
+    libelle="Une note sur la portée"
+  />
+  @if (q.alterations) {
+    <div class="alterations" role="group" aria-label="Altération, avant de choisir le nom">
+      @for (a of alterationsProposees; track a.valeur) {
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--sm alteration"
+          [class.j6n-btn--secondary]="alteration() !== a.valeur"
+          [attr.aria-pressed]="alteration() === a.valeur"
+          [attr.aria-label]="a.libelle"
+          [attr.aria-disabled]="verrouillee()"
+          (click)="choisirAlteration(a.valeur)"
+        >
+          <span aria-hidden="true">{{ a.signe }}</span>
+          <span class="alteration__touche" aria-hidden="true">{{ a.touche }}</span>
+        </button>
+      }
+    </div>
+  }
   <div class="choix" role="group" aria-label="Noms de notes">
     @for (nom of q.choix; track nom; let i = $index) {
       <button
@@ -12,7 +35,7 @@
         (click)="repondreChoix(i)"
       >
         <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ nomAffiche[nom] }}
+        {{ nomAffiche[nom] }}{{ q.alterations ? signeChoisi() : '' }}
         @if (verrouillee() && nom === q.note.nom) {
           <span aria-hidden="true">✓</span>
         }
@@ -21,7 +44,7 @@
   </div>
 } @else if (placer(); as q) {
   <p class="consigne">
-    Place le <strong>{{ nomAffiche[q.note.nom] }}</strong> sur la portée.
+    Place le <strong>{{ nomComplet(q.note) }}</strong> sur la portée.
   </p>
   <app-portee-positions
     [cle]="q.cle"

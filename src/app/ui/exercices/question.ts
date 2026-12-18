@@ -27,7 +27,7 @@ import { Question } from '../../domaine/exercices/registre';
 import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/toucher-ligne';
 import { Resultat } from '../../domaine/exercices/types';
 import { positionSurPortee } from '../../domaine/notes/cle';
-import { NomNote } from '../../domaine/notes/hauteur';
+import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { duree } from '../../domaine/rythme/duree';
 import { attaques, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
 import { periodeMs } from '../../domaine/rythme/pulsation';
@@ -101,6 +101,16 @@ export function libellePistons(pistons: Pistons): string {
   return pistons.length === 0 ? 'à vide' : pistons.join('-');
 }
 
+const SIGNE: Record<Alteration, string> = { [-1]: '♭', 0: '', 1: '♯' };
+
+/** « fa♯ », « si♭ », « ré ». */
+export function nomComplet(h: Hauteur): string {
+  return `${NOM_AFFICHE[h.nom]}${SIGNE[h.alteration]}`;
+}
+
+/** Touches : b pour bémol, n pour naturel (bécarre), d ou # pour dièse. */
+const TOUCHES_ALTERATION: Record<string, Alteration> = { b: -1, n: 0, d: 1, '#': 1 };
+
 const DELAI_ECOUTE_S = 0.3;
 const RAFRAICHISSEMENT_MS = 250;
 
@@ -154,6 +164,20 @@ export class QuestionExercice {
   protected readonly restantMs = signal(0);
   /** E9 : attaque en cours, d'après l'horloge des clics. */
   protected readonly attaqueCourante = signal<number | null>(null);
+  /** E1 : altération choisie avant le nom. */
+  protected readonly alteration = signal<Alteration>(0);
+  protected readonly signeChoisi = computed(() => SIGNE[this.alteration()]);
+  protected readonly nomComplet = nomComplet;
+  protected readonly alterationsProposees: {
+    valeur: Alteration;
+    signe: string;
+    libelle: string;
+    touche: string;
+  }[] = [
+    { valeur: -1, signe: '♭', libelle: 'Bémol', touche: 'B' },
+    { valeur: 0, signe: '♮', libelle: 'Sans altération', touche: 'N' },
+    { valeur: 1, signe: '♯', libelle: 'Dièse', touche: 'D' },
+  ];
   /** E10 : pistons enfoncés. */
   protected readonly pistons = signal<Piston[]>([]);
 
@@ -250,6 +274,12 @@ export class QuestionExercice {
       evenement.altKey
     )
       return;
+    const altere = TOUCHES_ALTERATION[evenement.key.toLowerCase()];
+    if (this.nommer()?.alterations && altere !== undefined) {
+      evenement.preventDefault();
+      this.choisirAlteration(altere);
+      return;
+    }
     if (this.doigter()) {
       const piston = TOUCHES_PISTONS[evenement.key.toLowerCase()];
       if (piston) {
@@ -275,8 +305,9 @@ export class QuestionExercice {
     const n = this.nommer();
     if (n) {
       const nom = n.choix[indice] as NomNote;
-      const resultat = nommerNote.corriger(n, { nom, tempsMs });
-      this.emettre(resultat, `C’était un ${NOM_AFFICHE[n.note.nom]}.`);
+      const alteration = n.alterations ? this.alteration() : 0;
+      const resultat = nommerNote.corriger(n, { nom, alteration, tempsMs });
+      this.emettre(resultat, `C’était un ${nomComplet(n.note)}.`);
       return;
     }
     const s = this.sens();
@@ -346,6 +377,10 @@ export class QuestionExercice {
     );
   }
 
+  protected choisirAlteration(alteration: Alteration): void {
+    if (!this.verrouillee()) this.alteration.set(alteration);
+  }
+
   protected basculerPiston(piston: Piston): void {
     if (this.verrouillee()) return;
     this.pistons.update((p) =>
@@ -358,10 +393,7 @@ export class QuestionExercice {
     if (!q || this.verrouillee()) return;
     this.reponse.set(0);
     const resultat = doigte.corriger(q, { pistons: this.pistons(), tempsMs: this.temps() });
-    this.emettre(
-      resultat,
-      `Le ${NOM_AFFICHE[q.note.nom]}${q.note.alteration === 1 ? '♯' : q.note.alteration === -1 ? '♭' : ''} se joue ${libellePistons(q.pistons)}.`,
-    );
+    this.emettre(resultat, `Le ${nomComplet(q.note)} se joue ${libellePistons(q.pistons)}.`);
   }
 
   protected async ecouterNotes(): Promise<void> {

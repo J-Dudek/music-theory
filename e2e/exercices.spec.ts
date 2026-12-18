@@ -5,6 +5,19 @@ test.describe('banc d’essai des exercices de la phase 2', () => {
     await page.goto('/essai/exercices');
   });
 
+  test('E1 : D choisit le dièse, puis le chiffre donne le nom', async ({ page }) => {
+    await page.getByRole('button', { name: /E1 / }).click();
+    const alterations = page.getByRole('group', { name: /Altération/ }).getByRole('button');
+    await expect(alterations).toHaveCount(3);
+    await page.keyboard.press('d');
+    await expect(page.getByRole('button', { name: 'Dièse' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.keyboard.press('4');
+    await expect(page.getByRole('status')).toContainText(/Juste|C’était un/);
+  });
+
   test('E6 : on choisit une figure au clavier', async ({ page }) => {
     await page.getByRole('button', { name: /E6 / }).click();
     await expect(page.getByRole('group', { name: 'Figures proposées' })).toBeVisible();

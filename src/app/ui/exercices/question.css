@@ -126,3 +126,24 @@
   justify-self: center;
   min-height: var(--solfa-cible-tactile);
 }
+
+.alterations {
+  display: flex;
+  justify-content: center;
+  gap: var(--j6n-space-2);
+}
+
+.alteration {
+  position: relative;
+  min-width: var(--solfa-cible-tactile);
+  min-height: var(--solfa-cible-tactile);
+  font-size: var(--j6n-text-xl);
+}
+
+.alteration__touche {
+  position: absolute;
+  top: var(--j6n-space-1);
+  right: var(--j6n-space-2);
+  font-size: var(--j6n-text-xs);
+  opacity: 0.7;
+}

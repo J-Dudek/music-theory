@@ -9,6 +9,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';
 import { Hauteur } from '../../../domaine/notes/hauteur';
 import { dessinerNotes } from '../../../infra/partition/dessins';
@@ -34,6 +35,7 @@ const LARGEUR_SUITE_MAX_PX = 720;
 export class PorteeNotes {
   readonly hauteurs = input.required<readonly Hauteur[]>();
   readonly cle = input<Cle>('sol');
+  readonly armure = input<Armure>(0);
   readonly libelle = input('Notes sur une portée');
   /** Note mise en valeur (E7), ou aucune. */
   readonly courante = input<number | null>(null);
@@ -52,6 +54,7 @@ export class PorteeNotes {
         hauteurs.length > 4 ? LARGEUR_SUITE_MAX_PX : LARGEUR_MAX_PX,
       );
       const cle = this.cle();
+      const armure = this.armure();
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
@@ -59,7 +62,7 @@ export class PorteeNotes {
       // Une longue suite se lit plus petit, sur une ou deux lignes.
       const echelle =
         (hauteurs.length > 4 ? 1.2 : 1.6) * variableCss(zone, '--solfa-portee-echelle', 1);
-      dessinerNotes(zone, hauteurs, { cle, largeurPx: largeur, echelle }).then(
+      dessinerNotes(zone, hauteurs, { cle, largeurPx: largeur, echelle, armure }).then(
         (elements) => {
           this.erreur.set(false);
           this.elements.set(elements);
