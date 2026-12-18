@@ -1,0 +1,51 @@
+.bloc {
+  display: grid;
+  gap: var(--j6n-space-3);
+  justify-items: start;
+}
+
+.bloc h2,
+.bloc p {
+  margin: 0;
+}
+
+.bloc h2 {
+  font-size: var(--j6n-text-xl);
+}
+
+.bloc .j6n-btn,
+.bloc .j6n-input {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.formulaire {
+  display: grid;
+  gap: var(--j6n-space-3);
+  justify-items: start;
+  inline-size: 100%;
+}
+
+.formulaire .j6n-field {
+  inline-size: min(100%, 24rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
+}
+
+.suppression {
+  display: grid;
+  gap: var(--j6n-space-3);
+  justify-items: start;
+  padding-block-start: var(--j6n-space-3);
+  border-block-start: var(--j6n-border-width) solid var(--j6n-border);
+  inline-size: 100%;
+}
+
+.danger {
+  background: var(--j6n-danger);
+  border-color: var(--j6n-danger);
+  color: var(--j6n-text-invert);
+}

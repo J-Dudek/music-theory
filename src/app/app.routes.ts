@@ -23,6 +23,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reglages/reglages').then((m) => m.Reglages),
   },
   {
+    path: 'connexion',
+    title: 'Connexion · solfa',
+    loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: 'vie-privee',
+    title: 'Vie privée · solfa',
+    loadComponent: () => import('./pages/vie-privee/vie-privee').then((m) => m.ViePrivee),
+  },
+  {
     path: 'essai/rythme',
     title: 'Calibrer le rythme · solfa',
     loadComponent: () => import('./pages/essai-rythme/essai-rythme').then((m) => m.EssaiRythme),

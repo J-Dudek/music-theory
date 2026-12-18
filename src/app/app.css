@@ -40,6 +40,12 @@
   font-size: var(--j6n-text-sm);
 }
 
+.pied__liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-4);
+}
+
 @media (max-width: 640px) {
   /* Sur téléphone, un en-tête collant de deux lignes mangerait un quart de l'écran. */
   .entete {
