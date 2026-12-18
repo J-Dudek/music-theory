@@ -25,7 +25,12 @@ import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
 type Phase = 'intro' | 'question' | 'fin';
 
-const TITRE_GENRE = { lecon: 'Leçon', bilan: 'Bilan d’unité', defi: 'Défi du niveau' } as const;
+const TITRE_GENRE = {
+  lecon: 'Leçon',
+  bilan: 'Bilan d’unité',
+  defi: 'Défi du niveau',
+  revision: 'Points faibles et acquis',
+} as const;
 
 @Component({
   selector: 'app-seance',
@@ -41,7 +46,10 @@ export class Seance {
   private readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
 
-  protected readonly etape = computed(() => this.parcours.etape(this.id()));
+  // Une révision est figée à l'ouverture : le journal qui change en fin de séance ne la relance pas.
+  protected readonly etape = computed(() => this.parcours.etape(this.id()), {
+    equal: (a, b) => a?.id === b?.id,
+  });
   protected readonly accessible = computed(() => this.parcours.etat(this.id()) !== 'verrouillee');
   protected readonly titreGenre = TITRE_GENRE;
   protected readonly illustrationDe = illustrationDe;
@@ -103,7 +111,12 @@ export class Seance {
   protected recommencer(): void {
     const etape = this.etape();
     if (!etape) return;
-    this.questions.set(composerSeance(etape.exercices, graineAuHasard()));
+    const exercices =
+      etape.genre === 'revision'
+        ? this.parcours.exercicesRevision(graineAuHasard())
+        : etape.exercices;
+    if (exercices.length === 0) return;
+    this.questions.set(composerSeance(exercices, graineAuHasard()));
     this.rang.set(0);
     this.corrections.set([]);
     this.correction.set(null);

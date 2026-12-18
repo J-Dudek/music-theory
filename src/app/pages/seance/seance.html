@@ -94,7 +94,7 @@
               @if (xpGagne(); as xp) {
                 <p class="xp">+{{ xp }} XP</p>
               }
-              @if (etape.genre !== 'lecon') {
+              @if (etape.genre === 'bilan' || etape.genre === 'defi') {
                 <p>
                   @switch (etatFinal()) {
                     @case ('doree') {

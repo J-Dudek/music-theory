@@ -123,3 +123,24 @@ a.etape:focus-visible {
 .etape[data-etat='terminee'] .etat {
   color: var(--j6n-text);
 }
+
+.revision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--j6n-space-3);
+}
+
+.revision__titre {
+  margin: 0;
+  font-size: var(--j6n-text-lg);
+}
+
+.revision p {
+  margin: 0;
+}
+
+.revision .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}

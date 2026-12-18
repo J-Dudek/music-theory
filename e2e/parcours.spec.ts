@@ -61,3 +61,65 @@ test.describe('parcours et séance', () => {
     });
   }
 });
+
+test.describe('révision', () => {
+  const seance = (
+    id: string,
+    leconId: string,
+    resultats: [string, boolean][],
+    debutMs: number,
+  ) => ({
+    id,
+    leconId,
+    debutMs,
+    dureeS: 120,
+    versionContenu: 1,
+    resultats: resultats.map(([competence, reussi]) => ({
+      type: 'toucher-ligne',
+      resultat: { score: reussi ? 1 : 0, competences: [{ id: competence, reussi }] },
+    })),
+  });
+
+  test('propose surtout ce qui a été raté', async ({ page }) => {
+    const justes = (id: string): [string, boolean][] => Array(10).fill([id, true]);
+    const sauvegarde = {
+      format: 'solfa',
+      version: 1,
+      exporteeLe: 0,
+      profil: {},
+      seances: [
+        seance('a', 'n0-u1-l1', justes('portee:lignes'), 1_000),
+        // Les interlignes sont ratés à chaque fois.
+        seance('b', 'n0-u1-l2', Array(10).fill(['portee:interlignes', false]), 2_000),
+        seance('c', 'n0-u1-l3', justes('portee:lignes'), 3_000),
+        seance('d', 'n0-u1-bilan', justes('portee:lignes'), 4_000),
+        seance('e', 'n0-u2-l1', justes('portee:sens'), 5_000),
+      ],
+    };
+    await page.goto('/reglages');
+    await page.getByLabel('Importer une sauvegarde').setInputFiles({
+      name: 'sauvegarde.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(sauvegarde)),
+    });
+    await expect(page.getByRole('status')).toContainText('5');
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Réviser' }).click();
+    let interlignes = 0;
+    for (let i = 0; i < 10; i++) {
+      await expect(page.getByText(`Question ${i + 1} sur 10`)).toBeVisible();
+      const consigne = page.locator('app-question .consigne').first();
+      if (/interligne/.test(await consigne.innerText())) interlignes++;
+      const portee = page.getByRole('group', { name: 'Lignes et interlignes de la portée' });
+      const choix = page.locator('app-question .choix__bouton');
+      await expect(portee.or(choix.first())).toBeVisible();
+      if (await portee.isVisible()) await portee.getByRole('button').nth(2).click();
+      else await page.keyboard.press('1');
+      await expect(page.getByRole('status')).toBeVisible();
+      await page.getByRole('button', { name: /Continuer|Voir le bilan/ }).click();
+    }
+    await expect(page.getByText(/sur 10/)).toBeVisible();
+    expect(interlignes).toBe(7);
+  });
+});

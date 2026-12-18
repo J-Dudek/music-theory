@@ -4,11 +4,17 @@ import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
 import { bilanJournal, seancesFaites } from '../../domaine/seance/journal';
+import { catalogueRevision, composerRevision } from '../../domaine/seance/revision';
 import { Journal } from '../../infra/stockage/journal';
 import { NIVEAUX } from '../../../content/parcours';
 import { AmbianceService } from '../ambiances/ambiance';
+import { jourLocal } from './libelles';
 
-export type GenreEtape = 'lecon' | 'bilan' | 'defi';
+export type GenreEtape = 'lecon' | 'bilan' | 'defi' | 'revision';
+
+export const REVISION = 'revision';
+/** Une révision n'a de sens qu'avec quelques compétences déjà travaillées ⚙️ */
+const COMPETENCES_POUR_REVISER = 3;
 
 export interface Etape {
   id: string;
@@ -68,11 +74,57 @@ export class Parcours {
     return this.etapes.find((e) => ['ouverte', 'ratee'].includes(etats.get(e.id) ?? '')) ?? null;
   });
 
+  /** Exercices des étapes déjà ouvertes : la révision ne montre rien de neuf. */
+  private readonly catalogue = computed(() =>
+    catalogueRevision(
+      this.etapes
+        .filter((e) => this.etat(e.id) !== 'verrouillee')
+        .flatMap((e) => e.exercices.map((x) => x.exercice)),
+    ),
+  );
+
+  private readonly etatsCompetences = computed(() => {
+    const { maitrises, derniereVue } = this.bilan();
+    const aujourdhui = jourLocal(Date.now());
+    return new Map(
+      [...maitrises].map(([id, maitrise]) => [
+        id,
+        {
+          maitrise,
+          joursDepuisDerniereVue: Math.max(0, aujourdhui - jourLocal(derniereVue.get(id) ?? 0)),
+        },
+      ]),
+    );
+  });
+
+  readonly revisionPossible = computed(
+    () =>
+      [...this.etatsCompetences().keys()].filter((id) => this.catalogue().has(id)).length >=
+      COMPETENCES_POUR_REVISER,
+  );
+
+  /** Questions d'une révision, recomposées à chaque fois d'après le journal. */
+  exercicesRevision(graine: number): ExerciceDeLecon[] {
+    return composerRevision(this.etatsCompetences(), this.catalogue(), { graine });
+  }
+
   etape(id: string): Etape | null {
+    if (id === REVISION) {
+      const niveau = this.prochaine()?.niveau ?? NIVEAUX.length - 1;
+      return {
+        id,
+        genre: 'revision',
+        titre: 'Révision, 5 minutes',
+        niveau,
+        intro: [],
+        exercices: [],
+      };
+    }
     return this.etapes.find((e) => e.id === id) ?? null;
   }
 
   etat(id: string): EtatEtape {
+    if (id === REVISION) return this.revisionPossible() ? 'ouverte' : 'verrouillee';
     return this.etats().get(id) ?? 'verrouillee';
   }
 }
