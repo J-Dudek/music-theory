@@ -102,6 +102,12 @@ a.etape:focus-visible {
   border-width: 2px;
 }
 
+/* Le défi est ouvert dès le début du niveau : seul le chemin conseillé est mis en avant. */
+.etapes--defi .etape[data-etat='ouverte'] {
+  border-color: var(--j6n-border);
+  border-width: var(--j6n-border-width);
+}
+
 .etape.est-verrouillee {
   color: var(--j6n-text-muted);
   background: transparent;
@@ -120,7 +126,8 @@ a.etape:focus-visible {
 
 .etape[data-etat='validee'] .etat,
 .etape[data-etat='doree'] .etat,
-.etape[data-etat='terminee'] .etat {
+.etape[data-etat='terminee'] .etat,
+.etape[data-etat='passee'] .etat {
   color: var(--j6n-text);
 }
 

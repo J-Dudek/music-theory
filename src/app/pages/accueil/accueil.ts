@@ -19,6 +19,16 @@ export class Accueil {
   protected readonly etatAffiche = ETAT_AFFICHE;
 
   protected readonly prochaine = this.parcours.prochaine;
+  /** Au début d'un niveau, celui qui lit déjà peut le passer en réussissant son défi. */
+  protected readonly defiPourPasser = computed(() => {
+    const p = this.prochaine();
+    if (!p || p.genre !== 'lecon') return null;
+    const premiere = this.parcours.etapes.find((e) => e.niveau === p.niveau);
+    const defi = this.parcours.etapes.find((e) => e.niveau === p.niveau && e.genre === 'defi');
+    return premiere?.id === p.id && defi && this.parcours.etat(defi.id) === 'ouverte'
+      ? { ...defi, niveau: p.niveau }
+      : null;
+  });
   protected readonly xp = computed(() => this.parcours.bilan().xp);
   protected readonly semaines = computed(() => {
     const activites = this.journal.seances().map((s) => ({

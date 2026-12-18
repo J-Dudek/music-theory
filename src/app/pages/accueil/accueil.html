@@ -5,6 +5,13 @@
     <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
       {{ debut() ? 'Commencer' : 'Continuer' }}
     </a>
+    @if (defiPourPasser(); as d) {
+      <p class="j6n-muted passer">
+        Tu lis déjà un peu ?
+        <a [routerLink]="['/etape', d.id]">Tente le défi du niveau {{ d.niveau }}</a> : réussi, il
+        te fait passer tout le niveau.
+      </p>
+    }
   } @else {
     <h1 class="reprise__titre">Tout le parcours disponible est fait.</h1>
     <p>Les niveaux suivants arrivent. En attendant, refais les leçons de ton choix.</p>

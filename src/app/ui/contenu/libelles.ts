@@ -66,6 +66,7 @@ export const ETAT_AFFICHE: Record<EtatEtape, { libelle: string; icone: string }>
   ratee: { libelle: 'À retenter', icone: '↻' },
   validee: { libelle: 'Validée', icone: '✓' },
   doree: { libelle: 'Dorée', icone: '★' },
+  passee: { libelle: 'Passée', icone: '»' },
 };
 
 /** UUID v4 : crypto.randomUUID n'existe qu'en contexte sécurisé (pas sur http://192.168…). */
