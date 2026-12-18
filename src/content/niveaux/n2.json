@@ -1,0 +1,697 @@
+{
+  "id": "n2",
+  "titre": "L’octave",
+  "unites": [
+    {
+      "id": "n2-u1",
+      "titre": "La, si, do",
+      "lecons": [
+        {
+          "id": "n2-u1-l1",
+          "titre": "Le la",
+          "nouveaute": "note:la:69",
+          "intro": [
+            {
+              "titre": "Le la",
+              "texte": ["Juste au-dessus du sol, dans le 2e interligne : le la."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol3", "la3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u1-l2",
+          "titre": "Le si",
+          "nouveaute": "note:si:71",
+          "intro": [
+            {
+              "titre": "Le si",
+              "texte": [
+                "Sur la 3e ligne, celle du milieu : le si. C’est aussi là que s’écrivent tes rythmes."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["la3", "si3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u1-l3",
+          "titre": "Le do aigu",
+          "nouveaute": "note:do:72",
+          "intro": [
+            {
+              "titre": "Un autre do",
+              "texte": [
+                "Dans le 3e interligne, on retrouve un do, plus aigu que le premier. Du do au do, il y a huit notes : c’est une octave."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "do4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "positions": {
+                  "min": -1,
+                  "max": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u1-l4",
+          "titre": "Lire plus vite",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Une suite de notes",
+              "texte": [
+                "Cette fois, plusieurs notes à la suite, contre la montre. Pas de panique : le temps est large, et la vitesse viendra."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-suite",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 6,
+                "limiteMs": 18000
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n2-u1-bilan",
+        "titre": "Bilan : l’octave",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 6,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+              "positions": {
+                "min": -1,
+                "max": 5
+              }
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+              "longueur": 6,
+              "limiteMs": 15000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n2-u2",
+      "titre": "Trois temps, deux temps",
+      "lecons": [
+        {
+          "id": "n2-u2-l1",
+          "titre": "La blanche pointée",
+          "nouveaute": "rythme:blanche-pointee",
+          "intro": [
+            {
+              "titre": "Le point",
+              "texte": [
+                "Un point après une note l’allonge de moitié. La blanche pointée dure donc trois temps."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "3/4",
+                "figures": ["blanche-pointee"]
+              }
+            },
+            {
+              "titre": "La mesure à 3/4",
+              "texte": [
+                "À 3/4, une mesure compte trois temps : une blanche pointée la remplit. C’est la mesure de la valse."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "3/4",
+                "mesures": 2,
+                "figures": ["blanche-pointee", "blanche", "noire"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "3/4",
+                "mesures": 1,
+                "figures": ["blanche-pointee", "blanche", "noire", "soupir"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u2-l2",
+          "titre": "La demi-pause",
+          "nouveaute": "rythme:demi-pause",
+          "intro": [
+            {
+              "titre": "La demi-pause",
+              "texte": [
+                "La demi-pause est un silence de deux temps. Elle est posée sur la 3e ligne, comme un petit chapeau."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["noire", "noire", "demi-pause"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["blanche", "noire", "demi-pause", "soupir"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "completer-mesure",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "figures": ["blanche", "noire", "demi-pause", "ronde"],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u2-l3",
+          "titre": "La pause",
+          "nouveaute": "rythme:pause",
+          "intro": [
+            {
+              "titre": "La pause",
+              "texte": [
+                "La pause fait taire toute une mesure. Elle pend sous la 4e ligne. Compte les temps sans frapper, puis repars."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["pause"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["blanche", "noire", "soupir", "pause"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["blanche", "noire", "pause"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u2-l4",
+          "titre": "À deux temps",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "La mesure à 2/4",
+              "texte": [
+                "À 2/4, une mesure ne compte que deux temps : une blanche la remplit. C’est la mesure des marches."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["noire", "noire"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["blanche", "noire", "soupir"],
+                "tempos": [60, 72]
+              }
+            },
+            {
+              "type": "completer-mesure",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "3/4",
+                "figures": ["blanche-pointee", "blanche", "noire", "soupir"],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u2-l5",
+          "titre": "La liaison",
+          "nouveaute": "rythme:liaison",
+          "intro": [
+            {
+              "titre": "La liaison",
+              "texte": [
+                "Un petit arc relie deux notes de même hauteur : on frappe la première, et on la tient jusqu’au bout de la seconde, sans refrapper."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["blanche", "noire"],
+                "tempos": [60, 72],
+                "liaisons": true
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["blanche", "noire"],
+                "tempos": [72],
+                "choix": 2,
+                "liaisons": true
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n2-u2-bilan",
+        "titre": "Bilan : silences et mesures",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "3/4",
+              "mesures": 2,
+              "figures": ["blanche-pointee", "blanche", "noire", "soupir"],
+              "tempos": [60, 72]
+            }
+          },
+          {
+            "type": "frapper-rythme",
+            "nombre": 2,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 2,
+              "figures": ["blanche", "noire", "demi-pause", "pause"],
+              "tempos": [60, 72],
+              "liaisons": true
+            }
+          },
+          {
+            "type": "completer-mesure",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "4/4",
+              "figures": ["ronde", "blanche", "noire", "demi-pause"],
+              "choix": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n2-u3",
+      "titre": "Écouter et lire",
+      "lecons": [
+        {
+          "id": "n2-u3-l1",
+          "titre": "Grave ou aigu",
+          "nouveaute": "oreille:hauteur",
+          "intro": [
+            {
+              "titre": "Grave, aigu",
+              "texte": [
+                "Une note grave sonne bas, comme une grosse voix ; une note aiguë sonne haut. Sur la portée, l’aigu est en haut."
+              ]
+            },
+            {
+              "titre": "Écoute",
+              "texte": [
+                "Touche « Écouter » : deux notes vont sonner. La deuxième est-elle plus grave, pareille ou plus aiguë ?"
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "oreille",
+              "nombre": 8,
+              "params": {
+                "variante": "hauteur",
+                "notes": ["do3", "mi3", "sol3", "do4"]
+              }
+            },
+            {
+              "type": "monte-descend",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u3-l2",
+          "titre": "Voisine ou saut",
+          "nouveaute": "oreille:mouvement",
+          "intro": [
+            {
+              "titre": "Pas ou saut",
+              "texte": [
+                "Quand la mélodie passe à la note voisine (do-ré, mi-fa…), on dit qu’elle avance par mouvement conjoint. Sinon, elle saute."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "oreille",
+              "nombre": 8,
+              "params": {
+                "variante": "mouvement",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 6,
+                "limiteMs": 15000
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u3-l3",
+          "titre": "Lire en rythme",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Note et rythme ensemble",
+              "texte": [
+                "Après une mesure de clics, touche le nom de chaque note au moment où elle tombe. Tu lis la hauteur et la durée d’un même regard."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/4 mi3:1/4 sol3:1/4 mi3:1/4 do3:1/2 sol3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "sol3:1/4 la3:1/4 si3:1/4 do4:1/4 do4:1/2 sol3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do4:1/4 si3:1/4 la3:1/4 sol3:1/4 fa3:1/2 mi3:1/2 ré3:1/4 mi3:1/4 fa3:1/4 ré3:1/4 do3:1/1",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n2-u3-l4",
+          "titre": "Au clair de la lune",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Ta première chanson",
+              "texte": [
+                "Une chanson que tu connais sûrement. Lis-la note après note, au rythme du métronome."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/2 ré3:1/2 do3:1/4 mi3:1/4 ré3:1/4 ré3:1/4 do3:1/1 do3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/2 ré3:1/2 do3:1/4 mi3:1/4 ré3:1/4 ré3:1/4 do3:1/1",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n2-u3-bilan",
+        "titre": "Bilan : écouter et lire",
+        "exercices": [
+          {
+            "type": "oreille",
+            "nombre": 3,
+            "params": {
+              "variante": "hauteur",
+              "notes": ["do3", "sol3", "do4"]
+            }
+          },
+          {
+            "type": "oreille",
+            "nombre": 3,
+            "params": {
+              "variante": "mouvement",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do4:1/4 si3:1/4 la3:1/4 sol3:1/4 fa3:1/2 mi3:1/2 ré3:1/4 mi3:1/4 fa3:1/4 ré3:1/4 do3:1/1",
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/2 ré3:1/2 do3:1/4 mi3:1/4 ré3:1/4 ré3:1/4 do3:1/1 do3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/2 ré3:1/2 do3:1/4 mi3:1/4 ré3:1/4 ré3:1/4 do3:1/1",
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n2-defi",
+    "titre": "Défi : une valse de huit mesures",
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "3/4",
+          "melodie": "do3:1/4 mi3:1/4 sol3:1/4 do4:1/2 si3:1/4 la3:1/4 sol3:1/4 fa3:1/4 mi3:3/4 fa3:1/4 la3:1/4 do4:1/4 si3:1/2 la3:1/4 sol3:1/4 fa3:1/4 ré3:1/4 do3:3/4",
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 3,
+        "params": {
+          "chiffrage": "3/4",
+          "mesures": 2,
+          "figures": ["blanche-pointee", "blanche", "noire", "soupir"],
+          "tempos": [60, 72],
+          "liaisons": true
+        }
+      },
+      {
+        "type": "nommer-note",
+        "nombre": 3,
+        "params": {
+          "cle": "sol",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+        }
+      }
+    ],
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "Une valse de huit mesures, à trois temps. Toutes les notes de l’octave sont là : prends ton temps, puis lance-toi."
+        ]
+      }
+    ]
+  }
+}

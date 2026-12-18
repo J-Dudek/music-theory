@@ -1,0 +1,636 @@
+{
+  "id": "n3",
+  "titre": "Ça s’accélère",
+  "unites": [
+    {
+      "id": "n3-u1",
+      "titre": "Sous la portée",
+      "lecons": [
+        {
+          "id": "n3-u1-l1",
+          "titre": "Le si grave",
+          "nouveaute": "note:si:59",
+          "intro": [
+            {
+              "titre": "Sous le do",
+              "texte": ["Sous le do, juste sous sa ligne supplémentaire : le si grave."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["si2", "do3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["si2", "do3", "ré3", "mi3", "fa3", "sol3"],
+                "positions": {
+                  "min": -3,
+                  "max": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u1-l2",
+          "titre": "Le la grave",
+          "nouveaute": "note:la:57",
+          "intro": [
+            {
+              "titre": "Deux lignes en dessous",
+              "texte": [
+                "Le la grave s’écrit sur une deuxième ligne supplémentaire. Compte les lignes depuis la portée."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["la2", "si2", "do3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["la2", "si2", "do3", "ré3", "mi3", "fa3"],
+                "positions": {
+                  "min": -4,
+                  "max": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u1-l3",
+          "titre": "Le sol grave",
+          "nouveaute": "note:sol:55",
+          "intro": [
+            {
+              "titre": "Le sol grave",
+              "texte": [
+                "Sous la deuxième ligne supplémentaire : le sol grave, une octave sous ton sol repère."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol2", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3"],
+                "positions": {
+                  "min": -5,
+                  "max": 1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n3-u1-bilan",
+        "titre": "Bilan : sous la portée",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 6,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3"],
+              "positions": {
+                "min": -5,
+                "max": 1
+              }
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"],
+              "longueur": 6,
+              "limiteMs": 15000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n3-u2",
+      "titre": "Au-dessus de la portée",
+      "lecons": [
+        {
+          "id": "n3-u2-l1",
+          "titre": "Le ré aigu",
+          "nouveaute": "note:re:74",
+          "intro": [
+            {
+              "titre": "Sur la 4e ligne",
+              "texte": ["Au-dessus du do aigu, sur la 4e ligne : le ré."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do4", "ré4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4", "ré4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si3", "do4", "ré4"],
+                "positions": {
+                  "min": 3,
+                  "max": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u2-l2",
+          "titre": "Le mi aigu",
+          "nouveaute": "note:mi:76",
+          "intro": [
+            {
+              "titre": "Le 4e interligne",
+              "texte": ["Dans le 4e interligne, le dernier : le mi aigu."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["ré4", "mi4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la3", "si3", "do4", "ré4", "mi4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la3", "si3", "do4", "ré4", "mi4"],
+                "positions": {
+                  "min": 1,
+                  "max": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u2-l3",
+          "titre": "Le fa aigu",
+          "nouveaute": "note:fa:77",
+          "intro": [
+            {
+              "titre": "La 5e ligne",
+              "texte": ["Sur la 5e ligne, tout en haut de la portée : le fa aigu."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi4", "fa4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4"],
+                "positions": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u2-l4",
+          "titre": "Le sol aigu",
+          "nouveaute": "note:sol:79",
+          "intro": [
+            {
+              "titre": "Au-dessus de la portée",
+              "texte": [
+                "Posé sur la 5e ligne, juste au-dessus : le sol aigu. Tu connais maintenant trois sol."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol2", "sol3", "sol4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"],
+                "positions": {
+                  "min": 3,
+                  "max": 9
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n3-u2-bilan",
+        "titre": "Bilan : au-dessus de la portée",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 6,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"],
+              "positions": {
+                "min": 3,
+                "max": 9
+              }
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"],
+              "longueur": 6,
+              "limiteMs": 15000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n3-u3",
+      "titre": "Les croches",
+      "lecons": [
+        {
+          "id": "n3-u3-l1",
+          "titre": "Deux croches",
+          "nouveaute": "rythme:deux-croches",
+          "intro": [
+            {
+              "titre": "La croche",
+              "texte": [
+                "Une croche dure un demi-temps. On les écrit souvent par deux, reliées par une barre : deux croches dans un temps."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["deux-croches", "noire"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": [
+                "Dis « un-et » sur un temps de deux croches : une frappe sur « un », une sur « et »."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "deux-croches"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "blanche"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u3-l2",
+          "titre": "Le demi-soupir",
+          "nouveaute": "rythme:demi-soupir",
+          "intro": [
+            {
+              "titre": "Le demi-soupir",
+              "texte": [
+                "Le demi-soupir est un silence d’un demi-temps. Suivi d’une croche, il fait tomber la note sur le « et » : on se tait sur « un »."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["noire", "demi-soupir"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "deux-croches", "demi-soupir"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "completer-mesure",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "figures": ["blanche", "noire", "demi-soupir", "ronde"],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n3-u3-l3",
+          "titre": "Lire avec des croches",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Plus vite",
+              "texte": [
+                "Les mêmes notes, mais avec des croches : le regard doit déjà chercher la suivante."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/8 ré3:1/8 mi3:1/4 sol3:1/2 la3:1/8 sol3:1/8 fa3:1/4 mi3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/4 -:1/8 mi3:1/8 sol3:1/2 sol3:1/4 -:1/8 fa3:1/8 mi3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": [
+                  "sol2",
+                  "la2",
+                  "si2",
+                  "do3",
+                  "ré3",
+                  "mi3",
+                  "fa3",
+                  "sol3",
+                  "la3",
+                  "si3",
+                  "do4",
+                  "ré4",
+                  "mi4",
+                  "fa4",
+                  "sol4"
+                ],
+                "longueur": 8,
+                "limiteMs": 20000
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": [
+                  "sol2",
+                  "la2",
+                  "si2",
+                  "do3",
+                  "ré3",
+                  "mi3",
+                  "fa3",
+                  "sol3",
+                  "la3",
+                  "si3",
+                  "do4",
+                  "ré4",
+                  "mi4",
+                  "fa4",
+                  "sol4"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n3-u3-bilan",
+        "titre": "Bilan : les croches",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 2,
+              "figures": ["noire", "deux-croches", "demi-soupir", "soupir"],
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 3,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 1,
+              "figures": ["noire", "deux-croches", "demi-soupir", "blanche"],
+              "tempos": [72],
+              "choix": 3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do3:1/8 ré3:1/8 mi3:1/4 sol3:1/2 la3:1/8 sol3:1/8 fa3:1/4 mi3:1/2",
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n3-defi",
+    "titre": "Défi : Frère Jacques",
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "melodie": "do3:1/4 ré3:1/4 mi3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/4 do3:1/4 mi3:1/4 fa3:1/4 sol3:1/2 mi3:1/4 fa3:1/4 sol3:1/2 sol3:1/8 la3:1/8 sol3:1/8 fa3:1/8 mi3:1/4 do3:1/4 sol3:1/8 la3:1/8 sol3:1/8 fa3:1/8 mi3:1/4 do3:1/4 do3:1/4 sol2:1/4 do3:1/2 do3:1/4 sol2:1/4 do3:1/2",
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 3,
+        "params": {
+          "chiffrage": "4/4",
+          "mesures": 2,
+          "figures": ["noire", "deux-croches", "demi-soupir", "blanche"],
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "lire-suite",
+        "nombre": 3,
+        "params": {
+          "cle": "sol",
+          "notes": [
+            "sol2",
+            "la2",
+            "si2",
+            "do3",
+            "ré3",
+            "mi3",
+            "fa3",
+            "sol3",
+            "la3",
+            "si3",
+            "do4",
+            "ré4",
+            "mi4",
+            "fa4",
+            "sol4"
+          ],
+          "longueur": 8,
+          "limiteMs": 18000
+        }
+      }
+    ],
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "Frère Jacques en entier : croches, sol grave et tout le reste. Tu as fait tout le chemin pour y arriver."
+        ]
+      }
+    ]
+  }
+}
