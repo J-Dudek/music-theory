@@ -69,3 +69,51 @@ describe('memeRythme', () => {
     expect(memeRythme(genererRythme(h, p), autre)).toBe(false);
   });
 });
+
+describe('genererRythme avec liaisons et cellules', () => {
+  it('lie exactement une barre de mesure, entre deux notes, sur 300 graines', () => {
+    const figures: Figure[] = ['blanche', 'noire', 'soupir', 'deux-croches'];
+    for (let graine = 0; graine < 300; graine++) {
+      const rythme = genererRythme(creerHasard(graine), {
+        chiffrage: QUATRE,
+        mesures: 2,
+        figures,
+        liaisons: true,
+      });
+      const liees = rythme.filter((e) => e.type === 'note' && e.lieeASuivante);
+      expect(liees).toHaveLength(1);
+      const decoupage = decouperEnMesures(rythme, QUATRE);
+      expect(decoupage.ok && decoupage.mesures[0]?.at(-1)).toEqual(liees[0]);
+    }
+  });
+
+  it('refuse une liaison impossible', () => {
+    const essayer = (mesures: number, figures: Figure[]) => () =>
+      genererRythme(creerHasard(1), { chiffrage: QUATRE, mesures, figures, liaisons: true });
+    expect(essayer(1, ['noire'])).toThrow(RangeError);
+    // Chaque mesure commence par un silence : rien ne peut s'y lier.
+    expect(essayer(2, ['demi-soupir'])).toThrow(RangeError);
+  });
+});
+
+describe('genererRythme avec la pause', () => {
+  it('place parfois une pause sur une mesure entière, jamais la première', () => {
+    let vues = 0;
+    for (let graine = 0; graine < 200; graine++) {
+      const rythme = genererRythme(creerHasard(graine), {
+        chiffrage: QUATRE,
+        mesures: 2,
+        figures: ['noire', 'blanche', 'pause'],
+      });
+      const decoupage = decouperEnMesures(rythme, QUATRE);
+      if (!decoupage.ok) throw new Error('rythme incomplet');
+      expect(decoupage.mesures[0]?.some((e) => e.type === 'note')).toBe(true);
+      if (decoupage.mesures[1]?.[0]?.type === 'silence' && decoupage.mesures[1].length === 1)
+        vues++;
+    }
+    expect(vues).toBeGreaterThan(50);
+    expect(() =>
+      genererRythme(creerHasard(1), { chiffrage: QUATRE, mesures: 2, figures: ['pause'] }),
+    ).toThrow(RangeError);
+  });
+});

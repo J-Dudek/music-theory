@@ -1,6 +1,6 @@
 import { creerHasard } from '../../hasard/hasard';
 import { additionner, duree, dureeEnMs } from '../../rythme/duree';
-import { Figure, figureDe, FIGURES } from '../../rythme/figures';
+import { Figure, FIGURES, lireFigures } from '../../rythme/figures';
 import { attaques, Chiffrage, Evenement } from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { jugerFrappes, ReponseFrappes, SEUIL_REUSSITE_RYTHME, verifierTempos } from '../frappes';
@@ -49,34 +49,45 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
       const tempo = { bpm: question.bpm, unite: duree(1, question.chiffrage.unite) };
       const debutMs = question.chiffrage.temps * periodeMs(question.bpm);
       const enTrop = jugement.enTrop.map((f) => f - reponse.compensationMs);
+      const lues = lireFigures(question.evenements);
+      if (!lues) throw new RangeError('Ce rythme ne se lit pas figure par figure.');
+      const figureDe = lues.flatMap(({ figure, longueur }) => Array<Figure>(longueur).fill(figure));
 
-      const bilan = new Map<
-        Figure,
-        { justes: number; total: number; frappeeDansSilence: boolean }
-      >();
+      const bilan = new Map<Figure, { justes: number; total: number; frappeEnTrop: boolean }>();
+      const liaison = { vue: false, reussie: true };
       let ecoule = duree(0, 1);
       let attaque = 0;
-      for (const evenement of question.evenements) {
-        const figure = figureDe(evenement) as Figure;
-        const ligne = bilan.get(figure) ?? { justes: 0, total: 0, frappeeDansSilence: false };
+      let prolongee = false;
+      question.evenements.forEach((evenement, i) => {
+        const figure = figureDe[i] as Figure;
+        const ligne = bilan.get(figure) ?? { justes: 0, total: 0, frappeEnTrop: false };
         bilan.set(figure, ligne);
-        if (evenement.type === 'note') {
+        const debut = debutMs + dureeEnMs(ecoule, tempo);
+        const fin = debut + dureeEnMs(evenement.duree, tempo);
+        const frappeDedans = enTrop.some((f) => f >= debut && f < fin);
+        if (evenement.type === 'note' && !prolongee) {
           ligne.total++;
-          if (jugement.notes[attaque++]?.verdict !== 'oubliee') ligne.justes++;
-        } else {
-          const debut = debutMs + dureeEnMs(ecoule, tempo);
-          const fin = debut + dureeEnMs(evenement.duree, tempo);
-          if (enTrop.some((f) => f >= debut && f < fin)) ligne.frappeeDansSilence = true;
+          const juste = jugement.notes[attaque++]?.verdict !== 'oubliee';
+          if (juste) ligne.justes++;
+          if (evenement.lieeASuivante && !juste) liaison.reussie = false;
+        } else if (prolongee) {
+          // Une note liée se tient sans être refrappée.
+          liaison.vue = true;
+          if (frappeDedans) liaison.reussie = false;
+        } else if (frappeDedans) {
+          ligne.frappeEnTrop = true;
         }
+        prolongee = evenement.type === 'note' && evenement.lieeASuivante === true;
         ecoule = additionner(ecoule, evenement.duree);
-      }
+      });
 
       const competences: ResultatCompetence[] = [...bilan].map(([figure, ligne]) => ({
         id: `rythme:${figure}`,
-        reussi: FIGURES[figure].silence
-          ? !ligne.frappeeDansSilence
-          : ligne.justes / ligne.total >= SEUIL_REUSSITE_RYTHME,
+        reussi:
+          !ligne.frappeEnTrop &&
+          (FIGURES[figure].silence || ligne.justes / ligne.total >= SEUIL_REUSSITE_RYTHME),
       }));
+      if (liaison.vue) competences.push({ id: 'rythme:liaison', reussi: liaison.reussie });
       return { score, competences };
     },
   };

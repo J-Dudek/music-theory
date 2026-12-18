@@ -2,7 +2,7 @@ import { ExerciceParametre } from '../exercices/registre';
 import { Cle } from '../notes/cle';
 import { Hauteur, lireNote } from '../notes/hauteur';
 import { EtapesNiveau } from '../progression/parcours';
-import { evenementDe } from '../rythme/figures';
+import { evenementsDe } from '../rythme/figures';
 import { lireMelodie } from '../rythme/melodie';
 import { Chiffrage, chiffrage, decouperEnMesures, Evenement } from '../rythme/mesure';
 import type { ExerciceJson, IllustrationJson } from './schemas';
@@ -74,7 +74,7 @@ export function illustrationDe(json: IllustrationJson): Illustration {
     : {
         type: 'rythme',
         chiffrage: lireChiffrage(json.chiffrage),
-        evenements: json.figures.map((f) => evenementDe(f)),
+        evenements: json.figures.flatMap((f) => evenementsDe(f)),
       };
 }
 

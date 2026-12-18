@@ -81,6 +81,10 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       return ['rythme:pulsation'];
     case 'frapper-rythme':
     case 'choisir-rythme':
+      return sansDoublon([
+        ...exercice.params.figures.map((f) => `rythme:${f}`),
+        ...(exercice.params.liaisons ? ['rythme:liaison'] : []),
+      ]);
     case 'completer-mesure':
       return sansDoublon(exercice.params.figures.map((f) => `rythme:${f}`));
     case 'lire-suite':

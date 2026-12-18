@@ -1,6 +1,6 @@
 import { creerHasard } from '../../hasard/hasard';
 import { egales } from '../../rythme/duree';
-import { Figure, figureDe, FIGURES } from '../../rythme/figures';
+import { Figure, FIGURES, lireFigures } from '../../rythme/figures';
 import { Chiffrage, Evenement } from '../../rythme/mesure';
 import { genererRythme } from '../rythmes';
 import { Generateur } from '../types';
@@ -15,9 +15,10 @@ export interface ParamsCompleterMesure {
 export interface QuestionCompleterMesure {
   type: 'completer-mesure';
   chiffrage: Chiffrage;
-  /** La mesure entière ; l'événement d'indice `trou` est caché à l'écran. */
+  /** La mesure entière ; les `taille` événements dès `trou` sont cachés à l'écran. */
   evenements: Evenement[];
   trou: number;
+  taille: number;
   choix: Figure[];
   bonne: number;
 }
@@ -42,8 +43,8 @@ export const completerMesure: Generateur<
     const hasard = creerHasard(graine);
     for (let essai = 0; essai < ESSAIS; essai++) {
       const evenements = genererRythme(hasard, { ...params, mesures: 1 });
-      const trou = hasard.entier(0, evenements.length - 1);
-      const manquante = figureDe(evenements[trou] as Evenement) as Figure;
+      const lue = hasard.choisir(lireFigures(evenements) ?? []);
+      const manquante = lue.figure;
       // Une seule figure proposée doit pouvoir combler le trou : les autres durent autre chose.
       const autres = hasard
         .melanger(params.figures.filter((f) => !egales(FIGURES[f].duree, FIGURES[manquante].duree)))
@@ -58,7 +59,8 @@ export const completerMesure: Generateur<
         type: 'completer-mesure',
         chiffrage: params.chiffrage,
         evenements,
-        trou,
+        trou: lue.debut,
+        taille: lue.longueur,
         choix: autres,
         bonne,
       };

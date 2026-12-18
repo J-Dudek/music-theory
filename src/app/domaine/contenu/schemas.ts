@@ -13,6 +13,9 @@ const figure = z.enum([
   'pause',
   'demi-pause',
   'soupir',
+  'deux-croches',
+  'demi-soupir',
+  'noire-pointee-croche',
 ]);
 const notes = z.array(z.string()).min(1);
 const tempos = z.array(z.number()).min(1);
@@ -21,6 +24,7 @@ const rythme = {
   chiffrage: z.string(),
   mesures: z.number().int().min(1),
   figures: z.array(figure).min(1),
+  liaisons: z.boolean().optional(),
   tempos,
 };
 
