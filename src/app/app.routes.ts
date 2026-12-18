@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/seance/seance').then((m) => m.Seance),
   },
   {
+    path: 'progres',
+    title: 'Progrès · solfa',
+    loadComponent: () => import('./pages/progres/progres').then((m) => m.Progres),
+  },
+  {
     path: 'reglages',
     title: 'Réglages · solfa',
     loadComponent: () => import('./pages/reglages/reglages').then((m) => m.Reglages),

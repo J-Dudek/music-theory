@@ -1,0 +1,100 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-6);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.titre {
+  margin: 0;
+  font-size: var(--j6n-text-2xl);
+}
+
+.bloc {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.bloc h2,
+.bloc p {
+  margin: 0;
+}
+
+.bloc h2 {
+  font-size: var(--j6n-text-lg);
+}
+
+.barres {
+  display: grid;
+  gap: var(--j6n-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barre {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) 1fr minmax(4rem, auto);
+  align-items: center;
+  gap: var(--j6n-space-3);
+}
+
+.barre__valeur {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.barre__piste,
+.jours__piste {
+  display: block;
+  block-size: var(--j6n-space-2);
+  border-radius: var(--j6n-radius-sm);
+  background: var(--j6n-surface-2);
+}
+
+.barre__trait,
+.jours__trait {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--j6n-radius-sm);
+  background: var(--j6n-accent);
+}
+
+.semaines td,
+.semaines th[scope='row'] {
+  font-variant-numeric: tabular-nums;
+}
+
+.jours {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--j6n-space-2);
+}
+
+.jours__piste {
+  inline-size: 3.5rem;
+}
+
+abbr {
+  text-decoration: none;
+}
+
+/* Sur téléphone, les cinq colonnes doivent tenir sans défilement. */
+@media (max-width: 40rem) {
+  .bloc {
+    padding: var(--j6n-space-4);
+  }
+
+  .jours__piste {
+    display: none;
+  }
+
+  .semaines th,
+  .semaines td {
+    padding-inline: var(--j6n-space-1);
+  }
+
+  .semaines :is(th, td):first-child {
+    padding-inline-start: var(--j6n-space-3);
+  }
+}
