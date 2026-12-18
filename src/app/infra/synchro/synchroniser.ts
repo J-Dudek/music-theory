@@ -13,8 +13,11 @@ export interface Distant {
   seancesDepuis(
     curseur: string | null,
   ): Promise<{ seances: SeanceEnregistree[]; curseur: string | null }>;
-  /** Sans effet si la séance y est déjà. */
-  envoyer(seance: SeanceEnregistree): Promise<void>;
+  /**
+   * Sans effet si la séance y est déjà. « refusee » : le serveur n'en voudra jamais
+   * (identifiant invalide, par exemple) ; une coupure réseau, elle, lève une erreur.
+   */
+  envoyer(seance: SeanceEnregistree): Promise<'envoyee' | 'refusee'>;
   profil(): Promise<ProfilEnLigne | null>;
   ecrireProfil(profil: ProfilEnLigne): Promise<void>;
 }
@@ -51,7 +54,8 @@ export async function synchroniser(local: Local, distant: Distant): Promise<Bila
 
   let envoyees = 0;
   for (const seance of aEnvoyer(local.seances(), await local.envoyees())) {
-    await distant.envoyer(seance);
+    // Une séance refusée reste sur l'appareil, sans empêcher les suivantes de partir.
+    if ((await distant.envoyer(seance)) === 'refusee') continue;
     await local.marquerEnvoyees([seance.id]);
     envoyees++;
   }

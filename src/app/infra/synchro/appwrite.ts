@@ -33,6 +33,7 @@ interface LigneProfil extends Models.Row {
 
 const existeDeja = (e: unknown) => e instanceof AppwriteException && e.code === 409;
 const introuvable = (e: unknown) => e instanceof AppwriteException && e.code === 404;
+const invalide = (e: unknown) => e instanceof AppwriteException && e.code === 400;
 
 /** Seul point de contact avec Appwrite : compte, lignes et fonction de suppression. */
 export class ServeurAppwrite {
@@ -41,13 +42,17 @@ export class ServeurAppwrite {
   private readonly tables = new TablesDB(this.client);
   private readonly fonctions = new Functions(this.client);
 
-  /** Le compte connecté, ou null (pas de session, ou serveur injoignable). */
-  async utilisateur(): Promise<{ id: string; email: string } | null> {
+  /**
+   * Le compte connecté. Seul un refus du serveur dit que la session n'est plus valable :
+   * une coupure du réseau ne doit pas la faire passer pour expirée.
+   */
+  async utilisateur(): Promise<{ id: string; email: string } | 'sans-session' | 'injoignable'> {
     try {
       const { $id, email } = await this.compte.get();
       return { id: $id, email };
-    } catch {
-      return null;
+    } catch (e) {
+      const refus = e instanceof AppwriteException && (e.code === 401 || e.code === 403);
+      return refus ? 'sans-session' : 'injoignable';
     }
   }
 
@@ -122,8 +127,14 @@ export class ServeurAppwrite {
             // Pas de droit de modification : le journal ne fait que grandir.
             permissions: [Permission.read(proprietaire), Permission.delete(proprietaire)],
           });
+          return 'envoyee';
         } catch (e) {
-          if (!existeDeja(e)) throw e;
+          if (existeDeja(e)) return 'envoyee';
+          if (invalide(e)) {
+            console.warn('Séance refusée par le serveur', s.id, e);
+            return 'refusee';
+          }
+          throw e;
         }
       },
       profil: async (): Promise<ProfilEnLigne | null> => {

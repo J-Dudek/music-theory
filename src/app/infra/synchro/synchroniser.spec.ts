@@ -29,7 +29,9 @@ class FauxServeur {
       },
       envoyer: async (s) => {
         verifier();
+        if (s.id.length > 36) return 'refusee';
         if (!this.seances.some((t) => t.id === s.id)) this.seances.push(s);
+        return 'envoyee';
       },
       profil: async () => (verifier(), this.profil),
       ecrireProfil: async (p) => {
@@ -96,5 +98,13 @@ describe('synchroniser', () => {
     await synchroniser(pc, serveur.pour());
     expect(pc.profilLocal).toEqual(telephone.profilLocal);
     expect(pc.profilLocal.donnees).toBe('{"ambiance":"adulte"}');
+  });
+
+  it('une séance refusée par le serveur ne bloque pas les suivantes', async () => {
+    const serveur = new FauxServeur();
+    const pc = new FauxAppareil();
+    pc.journal.push(seance('x'.repeat(40)), seance('pc-1'));
+    expect(await synchroniser(pc, serveur.pour())).toEqual({ recues: 0, envoyees: 1 });
+    expect(serveur.seances.map((s) => s.id)).toEqual(['pc-1']);
   });
 });

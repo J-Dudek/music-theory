@@ -56,10 +56,15 @@ export class Synchro {
     const [id, email] = JSON.parse(compte) as [string, string];
     this.connecter({ id, email });
     const utilisateur = await (await this.serveur()).utilisateur();
-    // Session expirée ou révoquée : on le dit. Serveur injoignable : on garde le compte.
-    if (utilisateur === null && navigator.onLine) {
-      const etat = this.courant();
-      if (etat.etat === 'connecte') this.courant.set({ ...etat, sessionPerdue: true });
+    const etat = this.courant();
+    if (etat.etat !== 'connecte') return;
+    if (utilisateur === 'sans-session') {
+      this.courant.set({ ...etat, sessionPerdue: true });
+      return;
+    }
+    if (utilisateur === 'injoignable') {
+      // Le compte reste : la synchro repartira au retour du réseau.
+      this.courant.set({ ...etat, erreur: true });
       return;
     }
     await this.synchroniser();
@@ -72,7 +77,7 @@ export class Synchro {
   async terminerConnexion(tokenId: string, secret: string): Promise<void> {
     await (await this.serveur()).ouvrirSession(tokenId, secret);
     const utilisateur = await (await this.serveur()).utilisateur();
-    if (!utilisateur) throw new Error('Session introuvable après connexion.');
+    if (typeof utilisateur === 'string') throw new Error('Session introuvable après connexion.');
     this.connecter(utilisateur);
     await this.journal.ecrireEtatSynchro(
       COMPTE,
