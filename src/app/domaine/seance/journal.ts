@@ -19,6 +19,8 @@ export interface BilanJournal {
   xp: number;
   xpParSeance: Map<string, number>;
   maitrises: Map<string, number>;
+  /** Début de la dernière séance où chaque compétence a été vue (ms). */
+  derniereVue: Map<string, number>;
 }
 
 function maitriseDe(essais: readonly Essai[], vitesse: boolean): number {
@@ -34,6 +36,7 @@ export function bilanJournal(
 ): BilanJournal {
   const essais = new Map<string, Essai[]>();
   const xpParSeance = new Map<string, number>();
+  const derniereVue = new Map<string, number>();
   let xp = 0;
   for (const s of [...seances].sort((a, b) => a.debutMs - b.debutMs)) {
     const touchees = new Set<string>();
@@ -46,6 +49,7 @@ export function bilanJournal(
           avant.set(id, estMaitrisee(maitriseDe(liste, vitesse)));
         }
         liste.push(tempsMs === undefined ? { reussi } : { reussi, tempsMs });
+        derniereVue.set(id, s.debutMs);
         essais.set(id, liste);
       }
     }
@@ -57,7 +61,7 @@ export function bilanJournal(
     xp += gagne;
   }
   const maitrises = new Map([...essais].map(([id, e]) => [id, maitriseDe(e, vitesse)]));
-  return { xp, xpParSeance, maitrises };
+  return { xp, xpParSeance, maitrises, derniereVue };
 }
 
 export function seancesFaites(seances: readonly SeanceEnregistree[]): SeanceFaite[] {
