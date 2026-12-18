@@ -21,7 +21,8 @@ export type EtatSynchro =
 
 /**
  * Compte facultatif : sans lui, ou serveur éteint, l'application marche pareil.
- * La synchro part au démarrage, après chaque séance et au retour du réseau.
+ * La synchro part au démarrage, après chaque séance, au retour du réseau et quand
+ * l'application revient au premier plan.
  */
 @Injectable({ providedIn: 'root' })
 export class Synchro {
@@ -46,6 +47,11 @@ export class Synchro {
       untracked(() => void this.synchroniser());
     });
     addEventListener('online', () => void this.synchroniser());
+    // Revenir sur l'application (téléphone rouvert, onglet repris) va chercher ce que
+    // l'autre appareil a envoyé entre-temps.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.synchroniser();
+    });
   }
 
   /** Retrouve une session ouverte, sans bloquer le démarrage. */
