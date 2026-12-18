@@ -1,10 +1,30 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'essai/rythme' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Parcours · solfa',
+    loadComponent: () => import('./pages/accueil/accueil').then((m) => m.Accueil),
+  },
+  {
+    path: 'etape/:id',
+    title: 'Séance · solfa',
+    loadComponent: () => import('./pages/seance/seance').then((m) => m.Seance),
+  },
+  {
+    path: 'progres',
+    title: 'Progrès · solfa',
+    loadComponent: () => import('./pages/progres/progres').then((m) => m.Progres),
+  },
+  {
+    path: 'reglages',
+    title: 'Réglages · solfa',
+    loadComponent: () => import('./pages/reglages/reglages').then((m) => m.Reglages),
+  },
   {
     path: 'essai/rythme',
-    title: 'Rythme · banc d’essai · solfa',
+    title: 'Calibrer le rythme · solfa',
     loadComponent: () => import('./pages/essai-rythme/essai-rythme').then((m) => m.EssaiRythme),
   },
   {
@@ -12,5 +32,11 @@ export const routes: Routes = [
     title: 'Portée · banc d’essai · solfa',
     loadComponent: () => import('./pages/essai-portee/essai-portee').then((m) => m.EssaiPortee),
   },
-  { path: '**', redirectTo: 'essai/rythme' },
+  {
+    path: 'essai/exercices',
+    title: 'Exercices · banc d’essai · solfa',
+    loadComponent: () =>
+      import('./pages/essai-exercices/essai-exercices').then((m) => m.EssaiExercices),
+  },
+  { path: '**', redirectTo: '' },
 ];

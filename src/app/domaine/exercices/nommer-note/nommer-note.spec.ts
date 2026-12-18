@@ -21,11 +21,34 @@ describe('nommerNote.generer', () => {
     expect(nommerNote.generer(params, 12)).toEqual(nommerNote.generer(params, 12));
   });
 
-  it('refuse une liste vide ou une note altérée', () => {
+  it('refuse une liste vide', () => {
     expect(() => nommerNote.generer({ cle: 'sol', notes: [] }, 1)).toThrow(RangeError);
-    expect(() => nommerNote.generer({ cle: 'sol', notes: [lireNote('fa♯3')] }, 1)).toThrow(
-      RangeError,
-    );
+  });
+
+  // Depuis le niveau 4, une note altérée se nomme avec son altération (avant : refusée).
+  it('demande l’altération dès qu’une note altérée ou une armure est en jeu', () => {
+    expect(nommerNote.generer(params, 1).alterations).toBe(false);
+    expect(nommerNote.generer({ cle: 'sol', notes: [lireNote('fa♯3')] }, 1).alterations).toBe(true);
+    expect(nommerNote.generer({ ...params, armure: 1 }, 1).alterations).toBe(true);
+  });
+});
+
+describe('nommerNote.corriger avec altérations', () => {
+  it('exige l’altération, et compte l’armure ou le bécarre lus', () => {
+    const fadiese = nommerNote.generer({ cle: 'sol', notes: [lireNote('fa♯3')], armure: 1 }, 1);
+    expect(nommerNote.corriger(fadiese, { nom: 'fa' }).score).toBe(0);
+    expect(nommerNote.corriger(fadiese, { nom: 'fa', alteration: 1, tempsMs: 900 })).toEqual({
+      score: 1,
+      competences: [
+        { id: 'note:fa:66', reussi: true, tempsMs: 900 },
+        { id: 'armure:sol', reussi: true, tempsMs: 900 },
+      ],
+    });
+    const becarre = nommerNote.generer({ cle: 'sol', notes: [lireNote('fa3')], armure: 1 }, 1);
+    expect(nommerNote.corriger(becarre, { nom: 'fa' }).competences[1]).toEqual({
+      id: 'alteration:becarre',
+      reussi: true,
+    });
   });
 });
 

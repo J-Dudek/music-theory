@@ -1,7 +1,7 @@
 import { creerHasard } from '../../hasard/hasard';
 import { Cle, positionSurPortee } from '../../notes/cle';
 import { Hauteur } from '../../notes/hauteur';
-import { competenceNote, resultatCompetence, verifierNotesNaturelles } from '../competences';
+import { competenceNote, resultatCompetence } from '../competences';
 import { Generateur } from '../types';
 
 export interface PlagePositions {
@@ -31,7 +31,7 @@ export interface ReponsePlacerNote {
 /** E2 : on lit le nom d'une note et on la place sur la portée. */
 export const placerNote: Generateur<ParamsPlacerNote, QuestionPlacerNote, ReponsePlacerNote> = {
   generer({ cle, notes, positions }, graine) {
-    verifierNotesNaturelles(notes);
+    if (notes.length === 0) throw new RangeError('Il faut au moins une note.');
     const { min, max } = positions;
     if (!Number.isInteger(min) || !Number.isInteger(max) || max < min || max - min > 6) {
       throw new RangeError('La plage doit compter de 1 à 7 positions.');

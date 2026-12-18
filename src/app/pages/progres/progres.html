@@ -1,0 +1,113 @@
+<h1 class="titre">Tes progrès</h1>
+
+@if (vide()) {
+  <section class="j6n-card">
+    <p>Rien à montrer pour l'instant : fais une première séance, tes progrès s'afficheront ici.</p>
+    <a class="j6n-btn" routerLink="/">Aller au parcours</a>
+  </section>
+} @else {
+  <section class="j6n-card bloc" aria-labelledby="titre-semaine">
+    <h2 id="titre-semaine">Cette semaine</h2>
+    @if (but(); as b) {
+      <p class="j6n-muted">Ton but : {{ b.toLowerCase() }}.</p>
+    }
+    <p>
+      <strong class="compte"
+        >{{ semaineEnCours().jours }} jour{{ semaineEnCours().jours > 1 ? 's' : '' }}</strong
+      >
+      sur {{ semaineEnCours().joursParSemaine }} avec au moins
+      {{ semaineEnCours().minutesParJour }} min.
+    </p>
+    <div
+      class="j6n-progress"
+      role="progressbar"
+      aria-label="Objectif de la semaine"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="semaineEnCours().joursParSemaine"
+      [attr.aria-valuenow]="semaineEnCours().jours"
+    >
+      <span class="j6n-progress__bar" [style.--j6n-value]="semaineEnCours().part"></span>
+    </div>
+  </section>
+
+  <section class="j6n-card bloc" aria-labelledby="titre-jalons">
+    <h2 id="titre-jalons">Jalons</h2>
+    <ul class="jalons">
+      @for (j of jalons(); track j.id) {
+        <li class="jalon" [class.est-atteint]="j.atteint">
+          <span class="jalon__marque" aria-hidden="true">{{ j.atteint ? '✓' : '○' }}</span>
+          <span class="jalon__libelle">{{ j.libelle }}</span>
+          <span class="jalon__etat">{{ j.atteint ? 'Atteint' : (j.avancee ?? 'À venir') }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="j6n-card bloc" aria-labelledby="titre-lentes">
+    <h2 id="titre-lentes">Notes à lire plus vite</h2>
+    @if (lentes().length === 0) {
+      <p class="j6n-muted">
+        Il faut avoir lu chaque note juste au moins trois fois pour mesurer ton temps.
+      </p>
+    } @else {
+      <p class="j6n-muted">
+        Temps médian de tes réponses justes. Le but : moins de {{ seuil }} par note.
+      </p>
+      <ul class="barres">
+        @for (n of lentes(); track n.nom) {
+          <li class="barre">
+            <span class="barre__nom">{{ n.nom }}</span>
+            <span class="barre__piste" aria-hidden="true">
+              <span class="barre__trait" [style.inline-size.%]="n.part * 100"></span>
+            </span>
+            <span class="barre__valeur">
+              {{ n.temps }}
+              @if (!n.lente) {
+                <span class="j6n-sr-only">, objectif atteint</span>
+                <span aria-hidden="true"> ✓</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="j6n-card bloc" aria-labelledby="titre-semaines">
+    <h2 id="titre-semaines">Tes huit dernières semaines</h2>
+    <div class="j6n-table-wrap">
+      <table class="j6n-table semaines">
+        <thead>
+          <tr>
+            <th scope="col">Semaine</th>
+            <th scope="col">Jours</th>
+            <th scope="col"><abbr title="Minutes">Min.</abbr></th>
+            <th scope="col">Justes</th>
+            <th scope="col">Par note</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of semaines(); track s.lundi) {
+            <tr>
+              <th scope="row">{{ s.libelle }}</th>
+              <td>
+                <span class="jours">
+                  <span class="jours__piste" aria-hidden="true">
+                    <span
+                      class="jours__trait"
+                      [style.inline-size.%]="(s.joursActifs / 7) * 100"
+                    ></span>
+                  </span>
+                  {{ s.joursActifs }}
+                </span>
+              </td>
+              <td>{{ s.minutes }}</td>
+              <td>{{ s.justes }}</td>
+              <td>{{ s.temps }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

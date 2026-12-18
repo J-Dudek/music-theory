@@ -15,3 +15,21 @@
   --j6n-radius-md: 4px;
   --j6n-radius-lg: 6px;
 }
+
+/* Grand confort : indépendant de l'ambiance, c'est un besoin de lisibilité. */
+:root[data-grand-confort] {
+  --solfa-portee-echelle: 1.5;
+  --j6n-text-muted: var(--j6n-text);
+  font-size: 118.75%;
+}
+
+:root[data-ambiance='enfant'][data-grand-confort] {
+  --solfa-portee-echelle: 2.1;
+}
+
+:root[data-grand-confort] *,
+:root[data-grand-confort] *::before,
+:root[data-grand-confort] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

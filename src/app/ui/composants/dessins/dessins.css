@@ -1,0 +1,22 @@
+app-portee-notes,
+app-rythme-ecrit {
+  display: block;
+  color: var(--j6n-text);
+}
+
+:is(app-portee-notes, app-rythme-ecrit) .dessin {
+  max-width: 100%;
+  min-height: var(--solfa-cible-tactile);
+  margin-inline: auto;
+}
+
+:is(app-portee-notes, app-rythme-ecrit) .dessin svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+:is(app-portee-notes, app-rythme-ecrit) .est-courante {
+  color: var(--j6n-accent);
+}

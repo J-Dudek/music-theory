@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('banc d’essai des exercices de la phase 2', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/essai/exercices');
+  });
+
+  test('E1 : D choisit le dièse, puis le chiffre donne le nom', async ({ page }) => {
+    await page.getByRole('button', { name: /E1 / }).click();
+    const alterations = page.getByRole('group', { name: /Altération/ }).getByRole('button');
+    await expect(alterations).toHaveCount(3);
+    await page.keyboard.press('d');
+    await expect(page.getByRole('button', { name: 'Dièse' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.keyboard.press('4');
+    await expect(page.getByRole('status')).toContainText(/Juste|C’était un/);
+  });
+
+  test('E6 : on choisit une figure au clavier', async ({ page }) => {
+    await page.getByRole('button', { name: /E6 / }).click();
+    await expect(page.getByRole('group', { name: 'Figures proposées' })).toBeVisible();
+    await page.keyboard.press('1');
+    await expect(page.getByRole('status')).toContainText(/Juste|Pas cette fois/);
+  });
+
+  test('E7 : chaque touche nomme la note suivante, puis la suite est corrigée', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: /E7 / }).click();
+    await expect(page.locator('app-portee-notes .vf-stavenote')).toHaveCount(8);
+    await expect(page.getByText('0 / 8')).toBeVisible();
+    for (let i = 0; i < 8; i++) await page.keyboard.press('3');
+    await expect(page.getByRole('status')).toContainText(/sur 8/);
+    await expect(page.getByText('Il fallait lire')).toBeVisible();
+  });
+
+  test('E10 : J et L enfoncent les pistons 1 et 3, Entrée valide', async ({ page }) => {
+    await page.getByRole('button', { name: /E10 / }).click();
+    const pistons = page.getByRole('group', { name: 'Pistons' }).getByRole('button');
+    await expect(pistons).toHaveCount(3);
+    await page.keyboard.press('j');
+    await page.keyboard.press('l');
+    await expect(pistons.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(pistons.nth(1)).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Pistons 1-3.')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toContainText(/se joue|Juste/);
+  });
+});

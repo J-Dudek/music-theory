@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NOIRE } from '../../rythme/duree';
-import { evenementDe, Figure } from '../../rythme/figures';
+import { evenementDe, evenementsDe, Figure } from '../../rythme/figures';
 import { attaques, chiffrage, decouperEnMesures } from '../../rythme/mesure';
 import { frapperRythme, ParamsFrapperRythme, QuestionFrapperRythme } from './frapper-rythme';
 
@@ -81,5 +81,36 @@ describe('frapperRythme.corriger', () => {
       toleranceMs: 150,
     });
     expect(resultat.score).toBe(1);
+  });
+});
+
+describe('frapperRythme.corriger, cellules et liaisons', () => {
+  // 2/4 à 60 : | demi-soupir croche, noire~ | noire, soupir |, amorce de 2 temps.
+  const evenements = [
+    ...evenementsDe('demi-soupir'),
+    { ...evenementDe('noire'), lieeASuivante: true },
+    evenementDe('noire'),
+    evenementDe('soupir'),
+  ];
+  const q = frapperRythme.generer(
+    { chiffrage: chiffrage(2, 4), mesures: 2, figures: ['noire'], tempos: [60] },
+    1,
+  );
+  const question: QuestionFrapperRythme = { ...q, evenements, attendusMs: [2500, 3000] };
+  const reponse = (frappesMs: number[]) => ({ frappesMs, compensationMs: 0, toleranceMs: 150 });
+
+  it('réussit la liaison quand la note liée n’est pas refrappée', () => {
+    expect(frapperRythme.corriger(question, reponse([2500, 3000])).competences).toEqual([
+      { id: 'rythme:demi-soupir', reussi: true },
+      { id: 'rythme:noire', reussi: true },
+      { id: 'rythme:soupir', reussi: true },
+      { id: 'rythme:liaison', reussi: true },
+    ]);
+  });
+
+  it('fait échouer la liaison refrappée et le demi-soupir frappé sur le temps', () => {
+    const resultat = frapperRythme.corriger(question, reponse([2000, 2500, 3000, 4000]));
+    expect(resultat.competences).toContainEqual({ id: 'rythme:liaison', reussi: false });
+    expect(resultat.competences).toContainEqual({ id: 'rythme:demi-soupir', reussi: false });
   });
 });

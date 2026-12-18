@@ -1,0 +1,479 @@
+{
+  "id": "n4",
+  "titre": "Dièses et bémols",
+  "unites": [
+    {
+      "id": "n4-u1",
+      "titre": "Dièse, bémol, bécarre",
+      "lecons": [
+        {
+          "id": "n4-u1-l1",
+          "titre": "Le dièse",
+          "nouveaute": "note:fa:66",
+          "intro": [
+            {
+              "titre": "Le dièse",
+              "texte": [
+                "Le dièse ♯ hausse une note d’un demi-ton, le plus petit pas entre deux notes. Il s’écrit juste avant la note, sur sa ligne ou dans son interligne."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa3", "fa♯3"]
+              }
+            },
+            {
+              "titre": "Le nommer",
+              "texte": [
+                "Pour nommer un fa dièse, choisis d’abord ♯ (ou la touche D), puis fa. Sans signe, choisis ♮ (touche N)."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "fa♯3", "sol3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa♯3", "sol3", "la3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u1-l2",
+          "titre": "Le bémol",
+          "nouveaute": "note:si:70",
+          "intro": [
+            {
+              "titre": "Le bémol",
+              "texte": [
+                "Le bémol ♭ baisse une note d’un demi-ton. Le si bémol est un peu plus grave que le si. Pour le nommer : ♭ (touche B), puis si."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["si3", "si♭3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si3", "si♭3", "do4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si♭3", "do4", "sol3"],
+                "positions": {
+                  "min": -1,
+                  "max": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u1-l3",
+          "titre": "L’armure de sol majeur",
+          "nouveaute": "armure:sol",
+          "intro": [
+            {
+              "titre": "L’armure",
+              "texte": [
+                "Un dièse placé juste après la clé s’appelle l’armure. Il vaut pour tout le morceau : ici, chaque fa devient fa dièse, même sans signe devant."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa♯3", "sol3"],
+                "armure": 1
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3"],
+                "armure": 1
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa♯3", "sol3", "la3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u1-l4",
+          "titre": "L’armure de fa majeur",
+          "nouveaute": "armure:fa",
+          "intro": [
+            {
+              "titre": "Un bémol à la clé",
+              "texte": ["Avec un bémol à la clé, sur la ligne du si, chaque si devient si bémol."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["la3", "si♭3"],
+                "armure": -1
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la3", "si♭3", "do4", "ré3"],
+                "armure": -1
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si♭3", "do4"],
+                "positions": {
+                  "min": -1,
+                  "max": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u1-l5",
+          "titre": "Le bécarre",
+          "nouveaute": "alteration:becarre",
+          "intro": [
+            {
+              "titre": "Le bécarre",
+              "texte": [
+                "Le bécarre ♮ annule un dièse ou un bémol : avec un fa dièse à la clé, un fa précédé de ♮ redevient un fa tout simple."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa♯3", "fa3"],
+                "armure": 1
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "fa♯3", "sol3"],
+                "armure": 1
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["la3", "si3", "si♭3", "do4"],
+                "armure": -1
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n4-u1-bilan",
+        "titre": "Bilan : dièse, bémol, bécarre",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["fa3", "fa♯3", "si3", "si♭3", "sol3"]
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3", "fa3"],
+              "armure": 1
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["fa3", "sol3", "la3", "si♭3", "do4", "ré3", "si3"],
+              "armure": -1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n4-u2",
+      "titre": "Ton, demi-ton et noire pointée",
+      "lecons": [
+        {
+          "id": "n4-u2-l1",
+          "titre": "Ton ou demi-ton",
+          "nouveaute": "oreille:ton",
+          "intro": [
+            {
+              "titre": "Le plus petit pas",
+              "texte": [
+                "Entre mi et fa, et entre si et do, il n’y a qu’un demi-ton. Entre les autres notes voisines, il y a un ton : deux demi-tons."
+              ]
+            },
+            {
+              "titre": "Écoute",
+              "texte": [
+                "Deux notes voisines vont sonner. Le pas est-il tout petit (un demi-ton) ou un peu plus grand (un ton) ?"
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "oreille",
+              "nombre": 8,
+              "params": {
+                "variante": "ton",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "nommer-note",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa♯3", "si♭3", "mi3", "fa3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u2-l2",
+          "titre": "La noire pointée",
+          "nouveaute": "rythme:noire-pointee-croche",
+          "intro": [
+            {
+              "titre": "La noire pointée",
+              "texte": [
+                "Le point allonge la noire de moitié : elle dure un temps et demi. Une croche complète souvent le second temps."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["noire-pointee-croche", "blanche"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « un — deux-et » : frappe sur « un », tiens, puis frappe sur « et »."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["noire", "noire-pointee-croche", "blanche"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "noire-pointee-croche", "deux-croches", "blanche"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n4-u2-l3",
+          "titre": "Lire avec la noire pointée",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Dans une mélodie",
+              "texte": [
+                "La noire pointée donne un petit élan à la mélodie. Garde bien le temps et demi avant la croche."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:3/8 ré3:1/8 mi3:1/4 do3:1/4 mi3:3/8 fa3:1/8 sol3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "completer-mesure",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "figures": ["noire-pointee-croche", "noire", "ronde", "deux-croches"],
+                "choix": 3
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "noire-pointee-croche", "soupir"],
+                "tempos": [60]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n4-u2-bilan",
+        "titre": "Bilan : ton, demi-ton et noire pointée",
+        "exercices": [
+          {
+            "type": "oreille",
+            "nombre": 4,
+            "params": {
+              "variante": "ton",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+            }
+          },
+          {
+            "type": "frapper-rythme",
+            "nombre": 3,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 2,
+              "figures": ["noire", "noire-pointee-croche", "blanche", "deux-croches"],
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do3:3/8 ré3:1/8 mi3:1/4 do3:1/4 mi3:3/8 fa3:1/8 sol3:1/2",
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 2,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 1,
+              "figures": ["noire", "noire-pointee-croche", "blanche"],
+              "tempos": [72],
+              "choix": 3
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n4-defi",
+    "titre": "Défi : l’Ode à la joie",
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "melodie": "mi3:1/4 mi3:1/4 fa3:1/4 sol3:1/4 sol3:1/4 fa3:1/4 mi3:1/4 ré3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/4 mi3:3/8 ré3:1/8 ré3:1/2 mi3:1/4 mi3:1/4 fa3:1/4 sol3:1/4 sol3:1/4 fa3:1/4 mi3:1/4 ré3:1/4 do3:1/4 do3:1/4 ré3:1/4 mi3:1/4 ré3:3/8 do3:1/8 do3:1/2",
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "oreille",
+        "nombre": 2,
+        "params": {
+          "variante": "ton",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
+        }
+      },
+      {
+        "type": "nommer-note",
+        "nombre": 3,
+        "params": {
+          "cle": "sol",
+          "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3", "fa3"],
+          "armure": 1
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 3,
+        "params": {
+          "chiffrage": "4/4",
+          "mesures": 2,
+          "figures": ["noire", "noire-pointee-croche", "blanche"],
+          "tempos": [60]
+        }
+      }
+    ],
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "L’Ode à la joie de Beethoven, en entier. Repère les deux noires pointées : elles donnent l’élan de la fin de chaque phrase."
+        ]
+      }
+    ]
+  }
+}

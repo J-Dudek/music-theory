@@ -1,13 +1,38 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { Capacitor } from '@capacitor/core';
 import { routes } from './app.routes';
+import { Journal } from './infra/stockage/journal';
+import { AmbianceService } from './ui/ambiances/ambiance';
+
+/** Le profil s'applique avant le premier affichage : pas de flash d'ambiance ou de couleurs. */
+async function chargerProfil(): Promise<void> {
+  const journal = inject(Journal);
+  const ambiance = inject(AmbianceService);
+  try {
+    await journal.charger();
+  } catch (erreur) {
+    // IndexedDB indisponible (navigation privée stricte) : l'application reste utilisable.
+    console.error(erreur);
+  }
+  const profil = journal.profil();
+  ambiance.choisirAmbiance(profil.ambiance);
+  ambiance.choisirMode(profil.mode);
+  ambiance.choisirGrandConfort(profil.grandConfort);
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
+    provideAppInitializer(chargerProfil),
     // Dans l'APK, les fichiers sont déjà sur l'appareil : le cache du service worker
     // ne ferait que retarder les mises à jour.
     provideServiceWorker('ngsw-worker.js', {

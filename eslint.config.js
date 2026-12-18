@@ -61,6 +61,8 @@ module.exports = defineConfig([
       ],
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': 'error',
+      // Un composant Angular peut n'avoir que son gabarit.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE] }],
     },
   },

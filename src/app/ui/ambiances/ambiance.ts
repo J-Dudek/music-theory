@@ -11,12 +11,26 @@ export interface AmbianceConfig {
   bonusToleranceMs: number;
   /** Thème visuel de design-j6n sur lequel s'appuie l'ambiance. */
   themeJ6n: 'nature' | 'moderne';
+  /** Faux pour Enfant : la vitesse de lecture n'entre ni dans la maîtrise ni dans les bilans. */
+  vitesseJugee: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
-  enfant: { id: 'enfant', libelle: 'Enfant', bonusToleranceMs: 30, themeJ6n: 'nature' },
-  ado: { id: 'ado', libelle: 'Ado', bonusToleranceMs: 0, themeJ6n: 'moderne' },
-  adulte: { id: 'adulte', libelle: 'Adulte', bonusToleranceMs: 0, themeJ6n: 'nature' },
+  enfant: {
+    id: 'enfant',
+    libelle: 'Enfant',
+    bonusToleranceMs: 30,
+    themeJ6n: 'nature',
+    vitesseJugee: false,
+  },
+  ado: { id: 'ado', libelle: 'Ado', bonusToleranceMs: 0, themeJ6n: 'moderne', vitesseJugee: true },
+  adulte: {
+    id: 'adulte',
+    libelle: 'Adulte',
+    bonusToleranceMs: 0,
+    themeJ6n: 'nature',
+    vitesseJugee: true,
+  },
 };
 
 const ATTRIBUT_THEME: Record<ModeCouleur, string | null> = {
@@ -30,9 +44,11 @@ export class AmbianceService {
   private readonly racine = document.documentElement;
   private readonly ambianceCourante = signal<Ambiance>('adulte');
   private readonly modeCourant = signal<ModeCouleur>('auto');
+  private readonly grandConfortActif = signal(false);
 
   readonly ambiance = this.ambianceCourante.asReadonly();
   readonly mode = this.modeCourant.asReadonly();
+  readonly grandConfort = this.grandConfortActif.asReadonly();
   readonly config = computed(() => AMBIANCES[this.ambianceCourante()]);
 
   constructor() {
@@ -47,6 +63,13 @@ export class AmbianceService {
     if (theme === 'nature') delete this.racine.dataset['j6nTheme'];
     else this.racine.dataset['j6nTheme'] = theme;
     this.ambianceCourante.set(ambiance);
+  }
+
+  /** Portée et texte agrandis, contraste renforcé, animations réduites. */
+  choisirGrandConfort(actif: boolean): void {
+    if (actif) this.racine.dataset['grandConfort'] = '';
+    else delete this.racine.dataset['grandConfort'];
+    this.grandConfortActif.set(actif);
   }
 
   choisirMode(mode: ModeCouleur): void {

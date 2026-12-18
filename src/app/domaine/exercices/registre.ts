@@ -3,7 +3,17 @@ import {
   ParamsChoisirRythme,
   QuestionChoisirRythme,
 } from './choisir-rythme/choisir-rythme';
+import { competenceDoigte } from '../instruments/trompette';
 import { competenceNote } from './competences';
+import {
+  completerMesure,
+  ParamsCompleterMesure,
+  QuestionCompleterMesure,
+} from './completer-mesure/completer-mesure';
+import { doigte, ParamsDoigte, QuestionDoigte } from './doigte/doigte';
+import { lireMelodie, ParamsLireMelodie, QuestionLireMelodie } from './lire-melodie/lire-melodie';
+import { lireSuite, ParamsLireSuite, QuestionLireSuite } from './lire-suite/lire-suite';
+import { oreille, ParamsOreille, QuestionOreille } from './oreille/oreille';
 import {
   frapperRythme,
   ParamsFrapperRythme,
@@ -14,7 +24,12 @@ import {
   ParamsMonteDescend,
   QuestionMonteDescend,
 } from './monte-descend/monte-descend';
-import { nommerNote, ParamsNommerNote, QuestionNommerNote } from './nommer-note/nommer-note';
+import {
+  competencesDeLecture,
+  nommerNote,
+  ParamsNommerNote,
+  QuestionNommerNote,
+} from './nommer-note/nommer-note';
 import { ParamsPlacerNote, placerNote, QuestionPlacerNote } from './placer-note/placer-note';
 import { ParamsPulsation, pulsation, QuestionPulsation } from './pulsation/pulsation';
 import {
@@ -30,7 +45,12 @@ export type ExerciceParametre =
   | { type: 'monte-descend'; params: ParamsMonteDescend }
   | { type: 'pulsation'; params: ParamsPulsation }
   | { type: 'frapper-rythme'; params: ParamsFrapperRythme }
-  | { type: 'choisir-rythme'; params: ParamsChoisirRythme };
+  | { type: 'choisir-rythme'; params: ParamsChoisirRythme }
+  | { type: 'completer-mesure'; params: ParamsCompleterMesure }
+  | { type: 'lire-suite'; params: ParamsLireSuite }
+  | { type: 'oreille'; params: ParamsOreille }
+  | { type: 'lire-melodie'; params: ParamsLireMelodie }
+  | { type: 'doigte'; params: ParamsDoigte };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -41,7 +61,12 @@ export type Question =
   | QuestionMonteDescend
   | QuestionPulsation
   | QuestionFrapperRythme
-  | QuestionChoisirRythme;
+  | QuestionChoisirRythme
+  | QuestionCompleterMesure
+  | QuestionLireSuite
+  | QuestionOreille
+  | QuestionLireMelodie
+  | QuestionDoigte;
 
 function sansDoublon(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -50,7 +75,15 @@ function sansDoublon(ids: readonly string[]): string[] {
 /** Compétences qu'un exercice peut entraîner : sert à vérifier l'ordre du parcours. */
 export function competencesDe(exercice: ExerciceParametre): string[] {
   switch (exercice.type) {
-    case 'nommer-note':
+    case 'nommer-note': {
+      const armure = exercice.params.armure ?? 0;
+      return sansDoublon(
+        exercice.params.notes.flatMap((n) => [
+          competenceNote(n),
+          ...competencesDeLecture(n, armure),
+        ]),
+      );
+    }
     case 'placer-note':
       return sansDoublon(exercice.params.notes.map(competenceNote));
     case 'toucher-ligne':
@@ -61,7 +94,24 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       return ['rythme:pulsation'];
     case 'frapper-rythme':
     case 'choisir-rythme':
+      return sansDoublon([
+        ...exercice.params.figures.map((f) => `rythme:${f}`),
+        ...(exercice.params.liaisons ? ['rythme:liaison'] : []),
+      ]);
+    case 'completer-mesure':
       return sansDoublon(exercice.params.figures.map((f) => `rythme:${f}`));
+    case 'lire-suite':
+      return sansDoublon(exercice.params.notes.map(competenceNote));
+    case 'oreille':
+      return [`oreille:${exercice.params.variante}`];
+    case 'lire-melodie':
+      return sansDoublon(
+        exercice.params.evenements.flatMap((e) =>
+          e.type === 'note' ? [competenceNote(e.hauteur)] : [],
+        ),
+      );
+    case 'doigte':
+      return sansDoublon(exercice.params.notes.map(competenceDoigte));
   }
 }
 
@@ -81,5 +131,15 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return frapperRythme.generer(exercice.params, graine);
     case 'choisir-rythme':
       return choisirRythme.generer(exercice.params, graine);
+    case 'completer-mesure':
+      return completerMesure.generer(exercice.params, graine);
+    case 'lire-suite':
+      return lireSuite.generer(exercice.params, graine);
+    case 'oreille':
+      return oreille.generer(exercice.params, graine);
+    case 'lire-melodie':
+      return lireMelodie.generer(exercice.params, graine);
+    case 'doigte':
+      return doigte.generer(exercice.params, graine);
   }
 }

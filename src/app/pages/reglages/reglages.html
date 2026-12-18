@@ -1,0 +1,175 @@
+<h1 class="titre">Réglages</h1>
+
+<section class="j6n-card bloc" aria-labelledby="titre-apparence">
+  <h2 id="titre-apparence">Apparence</h2>
+  <div class="j6n-field">
+    <label class="j6n-label" for="ambiance">Ambiance</label>
+    <select
+      id="ambiance"
+      class="j6n-select"
+      [ngModel]="ambiance.ambiance()"
+      (ngModelChange)="choisirAmbiance($event)"
+    >
+      @for (a of ambiances; track a.id) {
+        <option [ngValue]="a.id">{{ a.libelle }}</option>
+      }
+    </select>
+  </div>
+  <div class="j6n-field">
+    <label class="j6n-label" for="mode">Couleurs</label>
+    <select
+      id="mode"
+      class="j6n-select"
+      [ngModel]="ambiance.mode()"
+      (ngModelChange)="choisirMode($event)"
+    >
+      @for (m of modes; track m.valeur) {
+        <option [ngValue]="m.valeur">{{ m.libelle }}</option>
+      }
+    </select>
+  </div>
+  <label class="j6n-toggle bascule">
+    <input
+      type="checkbox"
+      role="switch"
+      [ngModel]="ambiance.grandConfort()"
+      (ngModelChange)="choisirGrandConfort($event)"
+    />
+    <span class="j6n-toggle__track" aria-hidden="true"></span>
+    Grand confort : portée et texte agrandis, contraste renforcé
+  </label>
+</section>
+
+<section class="j6n-card bloc" aria-labelledby="titre-objectif">
+  <h2 id="titre-objectif">Objectif</h2>
+  <p class="j6n-muted">La série compte les semaines où l’objectif est atteint.</p>
+  <div class="ligne">
+    <div class="j6n-field">
+      <label class="j6n-label" for="minutes">Minutes par jour</label>
+      <select
+        id="minutes"
+        class="j6n-select"
+        [ngModel]="journal.profil().objectif.minutesParJour"
+        (ngModelChange)="choisirObjectif({ minutesParJour: $event })"
+      >
+        @for (m of minutes; track m) {
+          <option [ngValue]="m">{{ m }} min</option>
+        }
+      </select>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="jours">Jours par semaine</label>
+      <select
+        id="jours"
+        class="j6n-select"
+        [ngModel]="journal.profil().objectif.joursParSemaine"
+        (ngModelChange)="choisirObjectif({ joursParSemaine: $event })"
+      >
+        @for (j of jours; track j) {
+          <option [ngValue]="j">{{ j }} jours</option>
+        }
+      </select>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="but">Ce qui me motive</label>
+      <select
+        id="but"
+        class="j6n-select"
+        [ngModel]="journal.profil().but"
+        (ngModelChange)="choisirBut($event)"
+      >
+        @for (b of buts; track b[0]) {
+          <option [ngValue]="b[0]">{{ b[1] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="j6n-card bloc" aria-labelledby="titre-instrument">
+  <h2 id="titre-instrument">Instrument</h2>
+  <div class="ligne">
+    <div class="j6n-field">
+      <label class="j6n-label" for="instrument">Je joue</label>
+      <select
+        id="instrument"
+        class="j6n-select"
+        [ngModel]="journal.profil().instrument"
+        (ngModelChange)="choisirInstrument({ instrument: $event })"
+      >
+        <option ngValue="aucun">D’aucun instrument</option>
+        <option ngValue="trompette-sib">De la trompette en si♭</option>
+      </select>
+    </div>
+    @if (journal.profil().instrument === 'trompette-sib') {
+      <div class="j6n-field">
+        <label class="j6n-label" for="entendre">Je veux entendre</label>
+        <select
+          id="entendre"
+          class="j6n-select"
+          [ngModel]="journal.profil().entendre"
+          (ngModelChange)="choisirInstrument({ entendre: $event })"
+        >
+          <option ngValue="piano">Le piano</option>
+          <option ngValue="instrument">Mon instrument</option>
+        </select>
+      </div>
+    }
+  </div>
+  @if (journal.profil().instrument === 'trompette-sib') {
+    <p class="j6n-muted">
+      Un do écrit sonne si♭ sur ta trompette. Ce réglage ne change que le son : le nom attendu reste
+      celui de la note écrite.
+    </p>
+  }
+</section>
+
+<section class="j6n-card bloc" aria-labelledby="titre-son">
+  <h2 id="titre-son">Son et rythme</h2>
+  <div class="j6n-field">
+    <label class="j6n-label" for="sortie">Sortie audio utilisée</label>
+    <select
+      id="sortie"
+      class="j6n-select"
+      [ngModel]="sortie()"
+      (ngModelChange)="choisirSortie($event)"
+    >
+      @for (s of sorties; track s.valeur) {
+        <option [ngValue]="s.valeur">{{ s.libelle }}</option>
+      }
+    </select>
+  </div>
+  <p>
+    @if (compensation() === null) {
+      Cette sortie n’est pas encore calibrée : tes frappes risquent d’être jugées en retard.
+    } @else {
+      Compensation mesurée : {{ compensation() }} ms.
+    }
+  </p>
+  <a class="j6n-btn j6n-btn--secondary" routerLink="/essai/rythme">Calibrer le rythme</a>
+</section>
+
+<section class="j6n-card bloc" aria-labelledby="titre-donnees">
+  <h2 id="titre-donnees">Mes données</h2>
+  <p class="j6n-muted">
+    Tout reste sur cet appareil. Une sauvegarde permet de passer d’un appareil à l’autre : l’import
+    ajoute les séances manquantes sans rien effacer.
+  </p>
+  <div class="actions">
+    <button type="button" class="j6n-btn j6n-btn--secondary" (click)="exporter()">
+      Exporter une sauvegarde
+    </button>
+    <label class="j6n-btn j6n-btn--secondary">
+      Importer une sauvegarde
+      <input
+        type="file"
+        accept="application/json,.json"
+        class="j6n-sr-only"
+        (change)="importer($event)"
+      />
+    </label>
+  </div>
+  @if (message(); as m) {
+    <p [attr.role]="m.erreur ? 'alert' : 'status'">{{ m.texte }}</p>
+  }
+</section>

@@ -69,3 +69,19 @@ export function serie(
   }
   return { semaines, pauses };
 }
+
+/** Jours de la semaine en cours où les minutes visées sont atteintes. */
+export function joursReussis(
+  activites: readonly Activite[],
+  { minutesParJour }: ObjectifHebdo,
+  aujourdhui: number,
+): number {
+  const courante = semaine(aujourdhui);
+  const minutesDuJour = new Map<number, number>();
+  for (const { jour, minutes } of activites) {
+    if (semaine(jour) === courante && jour <= aujourdhui) {
+      minutesDuJour.set(jour, (minutesDuJour.get(jour) ?? 0) + minutes);
+    }
+  }
+  return [...minutesDuJour.values()].filter((m) => m >= minutesParJour).length;
+}

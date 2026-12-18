@@ -1,5 +1,5 @@
 import { creerHasard } from '../../hasard/hasard';
-import { Figure, figureDe } from '../../rythme/figures';
+import { lireFigures } from '../../rythme/figures';
 import { Chiffrage, Evenement } from '../../rythme/mesure';
 import { verifierTempos } from '../frappes';
 import { genererRythme, memeRythme, ParamsRythme } from '../rythmes';
@@ -58,13 +58,12 @@ export const choisirRythme: Generateur<
     const joue = question.choix[question.bonne];
     if (!joue) throw new RangeError('La bonne réponse ne figure pas parmi les choix.');
     const reussi = choix === question.bonne;
-    const figures = new Set(joue.map((e) => figureDe(e) as Figure));
+    const ids = new Set((lireFigures(joue) ?? []).map((l) => `rythme:${l.figure}`));
+    if (joue.some((e) => e.type === 'note' && e.lieeASuivante)) ids.add('rythme:liaison');
     return {
       score: reussi ? 1 : 0,
-      competences: [...figures].map((figure) =>
-        tempsMs === undefined
-          ? { id: `rythme:${figure}`, reussi }
-          : { id: `rythme:${figure}`, reussi, tempsMs },
+      competences: [...ids].map((id) =>
+        tempsMs === undefined ? { id, reussi } : { id, reussi, tempsMs },
       ),
     };
   },

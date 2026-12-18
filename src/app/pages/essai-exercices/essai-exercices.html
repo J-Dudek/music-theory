@@ -1,0 +1,25 @@
+<h1>Exercices · banc d’essai</h1>
+<div class="exemples" role="group" aria-label="Exercices">
+  @for (e of exemples; track e.libelle; let i = $index) {
+    <button
+      type="button"
+      class="j6n-btn j6n-btn--sm"
+      [class.j6n-btn--secondary]="choisi() !== i"
+      [attr.aria-pressed]="choisi() === i"
+      (click)="choisir(i)"
+    >
+      {{ e.libelle }}
+    </button>
+  }
+</div>
+<section class="j6n-card carte">
+  @for (q of question(); track q) {
+    <app-question [question]="q" [niveau]="2" (corrigee)="correction.set($event)" />
+  }
+  @if (correction(); as c) {
+    <p role="status" class="retour" [class.est-juste]="c.juste">
+      {{ c.juste ? 'Juste.' : 'Pas cette fois.' }} {{ c.explication }}
+    </p>
+    <button type="button" class="j6n-btn suivante" (click)="suivante()">Une autre</button>
+  }
+</section>

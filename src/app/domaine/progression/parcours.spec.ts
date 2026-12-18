@@ -106,3 +106,30 @@ describe('etatParcours', () => {
     expect(etat([faite('n9-u1-l1')]).get('n0-u1-l1')).toBe('ouverte');
   });
 });
+
+describe('etatParcours, défi tenté d’emblée (positionnement)', () => {
+  it('ouvre le défi de tout niveau ouvert, même avant ses leçons', () => {
+    const e = etat([]);
+    expect(e.get('n0-defi')).toBe('ouverte');
+    expect(e.get('n1-defi')).toBe('verrouillee');
+  });
+
+  it('réussi, fait passer le niveau entier et ouvre le suivant', () => {
+    const e = etat([faite('n0-u1-l1'), faite('n0-defi', 0.95, 2000, 0.9)]);
+    expect(e.get('n0-u1-l1')).toBe('terminee');
+    expect(e.get('n0-u1-l2')).toBe('passee');
+    expect(e.get('n0-u2-bilan')).toBe('passee');
+    expect(e.get('n0-u2')).toBe('validee');
+    expect(e.get('n0')).toBe('validee');
+    expect(e.get('n1-u1-l1')).toBe('ouverte');
+    expect(e.get('n1-defi')).toBe('ouverte');
+  });
+
+  it('raté, ne change rien au reste du niveau', () => {
+    const e = etat([faite('n0-defi', 0.5, 2000, 0.9)]);
+    expect(e.get('n0-defi')).toBe('ratee');
+    expect(e.get('n0-u1-l1')).toBe('ouverte');
+    expect(e.get('n0-u1-l2')).toBe('verrouillee');
+    expect(e.get('n1-u1-l1')).toBe('verrouillee');
+  });
+});

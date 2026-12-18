@@ -25,7 +25,7 @@ test.describe('banc d’essai du rythme', () => {
 
   test('ajoute le bonus de l’ambiance Enfant à la tolérance', async ({ page }) => {
     await expect(page.locator('.etat-calibration')).toContainText('150 ms');
-    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await regler(page, 'Enfant', 'Clair');
     await expect(page.locator('.etat-calibration')).toContainText('180 ms');
   });
 

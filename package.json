@@ -28,6 +28,7 @@
     "@capacitor/android": "9.2.0",
     "@capacitor/core": "9.2.0",
     "design-j6n": "0.3.0",
+    "dexie": "4.4.7",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",
     "vexflow": "5.11.0"

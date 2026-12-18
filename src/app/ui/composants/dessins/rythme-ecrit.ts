@@ -1,0 +1,72 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core';
+import { Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
+import { dessinerRythme } from '../../../infra/partition/dessins';
+import { AmbianceService } from '../../ambiances/ambiance';
+import { Cle } from '../../../domaine/notes/cle';
+import { marquerCourant } from './courante';
+import { suivreLargeur, variableCss } from './largeur';
+
+const LARGEUR_PAR_MESURE_MAX_PX = 300;
+
+@Component({
+  selector: 'app-rythme-ecrit',
+  template: `<div #zone class="dessin" role="img" [attr.aria-label]="libelle()"></div>
+    @if (erreur()) {
+      <p role="alert">Le rythme n’a pas pu s’afficher. Recharge la page pour réessayer.</p>
+    }`,
+  styleUrl: './dessins.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Le SVG est créé par VexFlow, hors du gabarit : styles non encapsulés, préfixés par l'hôte.
+  encapsulation: ViewEncapsulation.None,
+})
+export class RythmeEcrit {
+  readonly chiffrage = input.required<Chiffrage>();
+  readonly evenements = input.required<readonly Evenement[]>();
+  readonly mesures = input(1);
+  readonly libelle = input('Rythme écrit');
+  /** Avec une clé, les notes sont à leur hauteur (mélodie). */
+  readonly cle = input<Cle | null>(null);
+  /** Événement caché derrière une case vide (E6). */
+  readonly trou = input<{ debut: number; taille: number } | null>(null);
+  /** Événement mis en valeur (E9). */
+  readonly courant = input<number | null>(null);
+
+  protected readonly erreur = signal(false);
+  private readonly zone = viewChild.required<ElementRef<HTMLDivElement>>('zone');
+  private readonly largeur = suivreLargeur();
+  private readonly ambiance = inject(AmbianceService);
+  private readonly elements = signal<(SVGElement | null)[]>([]);
+
+  constructor() {
+    effect(() => {
+      const largeur = Math.min(this.largeur(), LARGEUR_PAR_MESURE_MAX_PX * this.mesures());
+      const chiffrage = this.chiffrage();
+      const evenements = this.evenements();
+      const cle = this.cle() ?? undefined;
+      const trou = this.trou() ?? undefined;
+      this.ambiance.ambiance();
+      this.ambiance.grandConfort();
+      if (largeur === 0) return;
+      const zone = this.zone().nativeElement;
+      const echelle = (cle ? 1.1 : 1.3) * variableCss(zone, '--solfa-portee-echelle', 1);
+      dessinerRythme(zone, chiffrage, evenements, { largeurPx: largeur, echelle, cle, trou }).then(
+        (elements) => {
+          this.erreur.set(false);
+          this.elements.set(elements);
+        },
+        () => this.erreur.set(true),
+      );
+    });
+    effect(() => marquerCourant(this.elements(), this.courant()));
+  }
+}

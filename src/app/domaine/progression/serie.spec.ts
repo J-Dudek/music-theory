@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Activite, serie } from './serie';
+import { Activite, joursReussis, serie } from './serie';
 
 // Lundis de décembre et novembre 2026 ; « aujourd'hui » est le jeudi 17/12/2026.
 const AUJOURDHUI = 20804;
@@ -73,5 +73,18 @@ describe('serie', () => {
     expect(() => serie([], { minutesParJour: 5, joursParSemaine: 2.5 }, AUJOURDHUI)).toThrow(
       RangeError,
     );
+  });
+});
+
+describe('joursReussis', () => {
+  it('compte les jours de la semaine en cours où les minutes du jour sont atteintes', () => {
+    const activites = [
+      { jour: S0, minutes: 3 },
+      { jour: S0, minutes: 2 },
+      { jour: S0 + 1, minutes: 4 },
+      { jour: S0 + 3, minutes: 6 },
+      { jour: S(1), minutes: 10 },
+    ];
+    expect(joursReussis(activites, objectif, AUJOURDHUI)).toBe(2);
   });
 });

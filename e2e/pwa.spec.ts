@@ -1,6 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { capturer } from './outils';
+
+const NGSW = 'dist/solfa/browser/ngsw.json';
+
+/** Le service worker met tout en cache en arrière-plan : on attend qu'il ait fini. */
+async function attendreMiseEnCache(page: Page, attendues: number): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          if (!navigator.serviceWorker.controller) return 0;
+          let total = 0;
+          for (const nom of await caches.keys()) {
+            total += (await (await caches.open(nom)).keys()).length;
+          }
+          return total;
+        }),
+      { timeout: 45_000 },
+    )
+    .toBeGreaterThanOrEqual(attendues);
+}
 
 test.describe('application installable', () => {
+  // Le test de mise à jour modifie le build servi : les tests de ce fichier passent un par un.
+  test.describe.configure({ mode: 'serial' });
+
   test('déclare un manifeste dont les icônes existent', async ({ page, request }) => {
     await page.goto('/');
     const lien = await page.locator('link[rel="manifest"]').getAttribute('href');
@@ -27,21 +52,7 @@ test.describe('application installable', () => {
     );
 
     await page.goto('/essai/rythme');
-    // Le service worker met tout en cache en arrière-plan : on attend qu'il ait fini.
-    await expect
-      .poll(
-        () =>
-          page.evaluate(async () => {
-            if (!navigator.serviceWorker.controller) return 0;
-            let total = 0;
-            for (const nom of await caches.keys()) {
-              total += (await (await caches.open(nom)).keys()).length;
-            }
-            return total;
-          }),
-        { timeout: 45_000 },
-      )
-      .toBeGreaterThanOrEqual(attendues);
+    await attendreMiseEnCache(page, attendues);
 
     await context.setOffline(true);
     await page.reload();
@@ -53,5 +64,72 @@ test.describe('application installable', () => {
     await page.goto('/essai/portee');
     await expect(page.locator('.vf-stavenote')).toHaveCount(8);
     expect(await page.evaluate(() => document.fonts.check('30px Bravura'))).toBe(true);
+  });
+
+  test('annonce une nouvelle version sans recharger d’office', async ({ page, request }) => {
+    test.slow();
+    const ngsw = await (await request.get('/ngsw.json')).json();
+    const attendues = (ngsw.assetGroups as { urls: string[] }[]).reduce(
+      (total, groupe) => total + groupe.urls.length,
+      0,
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await attendreMiseEnCache(page, attendues);
+    // Deuxième ouverture : la page est alors servie par une version connue du service worker,
+    // la seule qu'il prévienne d'une mise à jour.
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
+    await expect(page.getByText('Une nouvelle version de solfa est prête.')).toHaveCount(0);
+
+    // Une nouvelle version publiée : seul le manifeste change, les fichiers restent valides.
+    const original = readFileSync(NGSW, 'utf8');
+    try {
+      writeFileSync(
+        NGSW,
+        JSON.stringify({ ...JSON.parse(original), appData: { essai: Date.now() } }),
+      );
+      // Comme une PWA qui revient au premier plan ; un rechargement, lui, prendrait déjà la
+      // nouvelle version sans rien annoncer.
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await expect(page.getByText('Une nouvelle version de solfa est prête.')).toBeVisible({
+        timeout: 30_000,
+      });
+      await capturer(page, 'mise-a-jour', 'pwa');
+      await page.getByRole('button', { name: 'Mettre à jour' }).click();
+      await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
+      await expect(page.getByText('Une nouvelle version de solfa est prête.')).toHaveCount(0);
+    } finally {
+      writeFileSync(NGSW, original);
+    }
+  });
+
+  test('tourne sous une CSP stricte, sans aucune violation', async ({ page }) => {
+    const violations: string[] = [];
+    await page.exposeFunction('signalerViolation', (v: string) => violations.push(v));
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) => {
+        (window as unknown as { signalerViolation: (v: string) => void }).signalerViolation(
+          `${e.violatedDirective} ${e.blockedURI}`,
+        );
+      });
+    });
+
+    const reponse = await page.goto('/');
+    expect(reponse?.headers()['content-security-policy']).toContain("script-src 'self'");
+    await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Commencer' }).click();
+    await page.getByRole('button', { name: 'Suite' }).click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await page.locator('.bande').nth(2).click();
+    await expect(page.getByRole('status')).toBeVisible();
+
+    await page.goto('/reglages');
+    await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
+    await page.goto('/essai/portee');
+    await expect(page.locator('.vf-stavenote')).toHaveCount(8);
+
+    expect(violations).toEqual([]);
   });
 });

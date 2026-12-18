@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 const texte = z.string().min(1);
 const cle = z.enum(['sol', 'fa']);
+const armure = z.union([z.literal(-1), z.literal(0), z.literal(1)]);
 const figure = z.enum([
   'ronde',
   'blanche',
@@ -13,6 +14,9 @@ const figure = z.enum([
   'pause',
   'demi-pause',
   'soupir',
+  'deux-croches',
+  'demi-soupir',
+  'noire-pointee-croche',
 ]);
 const notes = z.array(z.string()).min(1);
 const tempos = z.array(z.number()).min(1);
@@ -21,6 +25,7 @@ const rythme = {
   chiffrage: z.string(),
   mesures: z.number().int().min(1),
   figures: z.array(figure).min(1),
+  liaisons: z.boolean().optional(),
   tempos,
 };
 
@@ -28,7 +33,11 @@ export const schemaExercice = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('nommer-note'),
     nombre,
-    params: z.strictObject({ cle, notes }),
+    params: z.strictObject({
+      cle,
+      notes,
+      armure: armure.optional(),
+    }),
   }),
   z.strictObject({
     type: z.literal('placer-note'),
@@ -64,10 +73,49 @@ export const schemaExercice = z.discriminatedUnion('type', [
     nombre,
     params: z.strictObject({ ...rythme, choix: z.number().int().min(2).max(4) }),
   }),
+  z.strictObject({
+    type: z.literal('completer-mesure'),
+    nombre,
+    params: z.strictObject({
+      chiffrage: z.string(),
+      figures: z.array(figure).min(2),
+      choix: z.number().int().min(2).max(4),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal('lire-suite'),
+    nombre,
+    params: z.strictObject({
+      cle,
+      notes,
+      longueur: z.number().int().min(2),
+      limiteMs: z.number().int().min(1000),
+    }),
+  }),
+  z.strictObject({
+    type: z.literal('oreille'),
+    nombre,
+    params: z.strictObject({ variante: z.enum(['hauteur', 'mouvement', 'ton']), notes }),
+  }),
+  z.strictObject({
+    type: z.literal('lire-melodie'),
+    nombre,
+    params: z.strictObject({ cle, chiffrage: z.string(), melodie: texte, tempos }),
+  }),
+  z.strictObject({
+    type: z.literal('doigte'),
+    nombre,
+    params: z.strictObject({ notes }),
+  }),
 ]);
 
 export const schemaIllustration = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('notes'), cle, notes }),
+  z.strictObject({
+    type: z.literal('notes'),
+    cle,
+    notes,
+    armure: armure.optional(),
+  }),
   z.strictObject({
     type: z.literal('rythme'),
     chiffrage: z.string(),

@@ -18,7 +18,9 @@ export interface SeanceFaite {
   resume: ResumeSeance;
 }
 
-export type EtatEtape = 'verrouillee' | 'ouverte' | 'terminee' | 'ratee' | 'validee' | 'doree';
+/** `passee` : étape sautée parce que le défi du niveau a été réussi directement. */
+export type EtatEtape =
+  'verrouillee' | 'ouverte' | 'terminee' | 'ratee' | 'validee' | 'doree' | 'passee';
 
 type Verdict = 'ratee' | 'validee' | 'doree';
 
@@ -38,6 +40,8 @@ function meilleur(
 /**
  * Le parcours est linéaire : chaque leçon ouvre la suivante, quel que soit son score ;
  * le bilan d'unité ouvre l'unité suivante et le défi ouvre le niveau suivant.
+ * Le défi d'un niveau ouvert peut se tenter d'emblée : réussi, il fait passer tout le niveau
+ * (c'est le test de positionnement).
  */
 export function etatParcours(
   parcours: readonly EtapesNiveau[],
@@ -54,34 +58,46 @@ export function etatParcours(
   const poser = (id: string, etat: () => EtatEtape): EtatEtape => {
     const e = ouvert ? etat() : 'verrouillee';
     etats.set(id, e);
-    ouvert = e === 'terminee' || e === 'validee' || e === 'doree';
+    ouvert = e === 'terminee' || e === 'validee' || e === 'doree' || e === 'passee';
     return e;
   };
 
   for (const niveau of parcours) {
-    const niveauOuvert = ouvert;
+    const niveauOuvert: boolean = ouvert;
+    const verdictDefi: EtatEtape = niveauOuvert
+      ? meilleur(resumes(niveau.defi), (resume) => {
+          const { valide, dore } = bilanNiveau(resume, { vitesse });
+          return dore ? 'doree' : valide ? 'validee' : 'ratee';
+        })
+      : 'verrouillee';
+    const defiReussi: boolean = verdictDefi === 'validee' || verdictDefi === 'doree';
     for (const unite of niveau.unites) {
       const uniteOuverte = ouvert;
-      for (const lecon of unite.lecons)
-        poser(lecon, () => (resumes(lecon).length > 0 ? 'terminee' : 'ouverte'));
-      const bilan = poser(unite.bilan, () =>
-        meilleur(resumes(unite.bilan), ({ score }) => (uniteValidee(score) ? 'validee' : 'ratee')),
-      );
+      for (const lecon of unite.lecons) {
+        poser(lecon, () =>
+          resumes(lecon).length > 0 ? 'terminee' : defiReussi ? 'passee' : 'ouverte',
+        );
+        if (defiReussi) ouvert = true;
+      }
+      const bilan = poser(unite.bilan, () => {
+        const etat = meilleur(resumes(unite.bilan), ({ score }) =>
+          uniteValidee(score) ? 'validee' : 'ratee',
+        );
+        return defiReussi && etat !== 'validee' ? 'passee' : etat;
+      });
+      if (defiReussi) ouvert = true;
       etats.set(
         unite.id,
-        bilan === 'validee' ? 'validee' : uniteOuverte ? 'ouverte' : 'verrouillee',
+        bilan === 'validee' || bilan === 'passee'
+          ? 'validee'
+          : uniteOuverte
+            ? 'ouverte'
+            : 'verrouillee',
       );
     }
-    const defi = poser(niveau.defi, () =>
-      meilleur(resumes(niveau.defi), (resume) => {
-        const { valide, dore } = bilanNiveau(resume, { vitesse });
-        return dore ? 'doree' : valide ? 'validee' : 'ratee';
-      }),
-    );
-    etats.set(
-      niveau.id,
-      defi === 'validee' || defi === 'doree' ? defi : niveauOuvert ? 'ouverte' : 'verrouillee',
-    );
+    etats.set(niveau.defi, verdictDefi);
+    ouvert = defiReussi;
+    etats.set(niveau.id, defiReussi ? verdictDefi : niveauOuvert ? 'ouverte' : 'verrouillee');
   }
   return etats;
 }
