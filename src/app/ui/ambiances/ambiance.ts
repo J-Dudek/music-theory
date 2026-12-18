@@ -15,6 +15,10 @@ export interface AmbianceConfig {
   vitesseJugee: boolean;
   /** Pas de compte en ligne proposé aux mineurs : aucun e-mail ni consentement à recueillir. */
   comptePossible: boolean;
+  /** Questions au plus par séance ⚙️ ; null : le nombre prévu par la leçon. */
+  questionsMax: number | null;
+  /** Temps restant : caché (Enfant), barre seule (Adulte), barre et secondes (Ado). */
+  chrono: 'masque' | 'discret' | 'visible';
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -25,6 +29,8 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'nature',
     vitesseJugee: false,
     comptePossible: false,
+    questionsMax: 6,
+    chrono: 'masque',
   },
   ado: {
     id: 'ado',
@@ -33,6 +39,8 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'moderne',
     vitesseJugee: true,
     comptePossible: false,
+    questionsMax: null,
+    chrono: 'visible',
   },
   adulte: {
     id: 'adulte',
@@ -41,6 +49,8 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'nature',
     vitesseJugee: true,
     comptePossible: true,
+    questionsMax: null,
+    chrono: 'discret',
   },
 };
 

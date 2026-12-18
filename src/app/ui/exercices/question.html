@@ -183,14 +183,19 @@
     libelle="Une suite de notes sur la portée"
   />
   <div class="suite-etat">
-    <progress
-      class="temps-restant"
-      [max]="q.limiteMs"
-      [value]="restantMs()"
-      aria-label="Temps restant"
-    ></progress>
+    @if (chrono() !== 'masque') {
+      <progress
+        class="temps-restant"
+        [max]="q.limiteMs"
+        [value]="restantMs()"
+        aria-label="Temps restant"
+      ></progress>
+    }
     <span class="j6n-muted" aria-live="off">
-      {{ nomsSuite().length }} / {{ q.notes.length }} · {{ (restantMs() / 1000).toFixed(0) }} s
+      {{ nomsSuite().length }} / {{ q.notes.length }}
+      @if (chrono() === 'visible') {
+        · {{ (restantMs() / 1000).toFixed(0) }} s
+      }
     </span>
   </div>
   <div class="choix" role="group" aria-label="Noms de notes">

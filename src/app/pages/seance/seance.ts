@@ -21,6 +21,8 @@ import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { bilanSeance, verdict } from '../../ui/contenu/ton';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
 type Phase = 'intro' | 'question' | 'fin';
@@ -45,6 +47,7 @@ export class Seance {
 
   private readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
+  private readonly ambiance = inject(AmbianceService);
 
   // Une révision est figée à l'ouverture : le journal qui change en fin de séance ne la relance pas.
   protected readonly etape = computed(() => this.parcours.etape(this.id()), {
@@ -83,10 +86,26 @@ export class Seance {
       .slice(0, 2)
       .map(([id]) => libelleCompetence(id));
   });
-  protected readonly phraseConsolider = computed(() => {
-    const liste = this.aConsolider();
-    if (liste.length === 0) return null;
-    return `À consolider : ${liste.join(' et ')}.`;
+  protected readonly bilan = computed(() =>
+    bilanSeance(this.ambiance.ambiance(), {
+      justes: this.justes(),
+      total: this.questions().length,
+      aConsolider: this.aConsolider(),
+    }),
+  );
+  protected readonly verdict = computed(() => {
+    const c = this.correction();
+    if (!c) return '';
+    let serie = 0;
+    for (const prec of [...this.corrections()].reverse()) {
+      if (!prec.juste) break;
+      serie++;
+    }
+    const notes = new Set(
+      c.resultat.competences.filter(({ id }) => id.startsWith('note:')).map(({ id }) => id),
+    );
+    const note = notes.size === 1 ? libelleCompetence([...notes][0] ?? '') : null;
+    return verdict(this.ambiance.ambiance(), { juste: c.juste, note, serie });
   });
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
@@ -116,7 +135,9 @@ export class Seance {
         ? this.parcours.exercicesRevision(graineAuHasard())
         : etape.exercices;
     if (exercices.length === 0) return;
-    this.questions.set(composerSeance(exercices, graineAuHasard()));
+    const max = this.ambiance.config().questionsMax;
+    const prevues = composerSeance(exercices, graineAuHasard());
+    this.questions.set(max === null ? prevues : prevues.slice(0, max));
     this.rang.set(0);
     this.corrections.set([]);
     this.correction.set(null);

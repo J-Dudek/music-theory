@@ -37,6 +37,21 @@ test.describe('parcours et séance', () => {
     await expect(page.getByRole('link', { name: /Les cinq lignes.*Faite/ })).toBeVisible();
   });
 
+  test('en ambiance Enfant, la séance est plus courte et le ton s’adapte', async ({ page }) => {
+    await page.goto('/reglages');
+    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.goto('/etape/n0-u1-l1');
+    await page.getByRole('button', { name: 'Suite' }).click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    for (let i = 1; i <= 6; i++) {
+      await expect(page.getByText(`Question ${i} sur 6`)).toBeVisible();
+      await page.locator('.bande').nth(3).click();
+      await expect(page.getByRole('status')).toContainText(/Bravo|Presque/);
+      await page.getByRole('button', { name: /Continuer|Voir le bilan/ }).click();
+    }
+    await expect(page.getByRole('heading', { name: /sur 6 !/ })).toBeVisible();
+  });
+
   test('refuse un fichier qui n’est pas une sauvegarde', async ({ page }) => {
     await page.goto('/reglages');
     await page.getByLabel('Importer une sauvegarde').setInputFiles({

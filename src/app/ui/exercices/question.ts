@@ -139,6 +139,7 @@ export class QuestionExercice {
   private readonly metronome = inject(Metronome);
   private readonly compensations = inject(CompensationsAppareil);
   private readonly ambiance = inject(AmbianceService);
+  protected readonly chrono = computed(() => this.ambiance.config().chrono);
   private readonly ecoute = inject(Ecoute);
   private readonly debut = performance.now();
   private minuteur = 0;
