@@ -89,6 +89,9 @@ export const FIGURE_AFFICHE: Record<Figure, string> = {
   pause: 'Pause',
   'demi-pause': 'Demi-pause',
   soupir: 'Soupir',
+  'deux-croches': 'Deux croches',
+  'demi-soupir': 'Demi-soupir et croche',
+  'noire-pointee-croche': 'Noire pointée et croche',
 };
 
 /** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */

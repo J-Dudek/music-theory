@@ -37,7 +37,7 @@ export class RythmeEcrit {
   /** Avec une clé, les notes sont à leur hauteur (mélodie). */
   readonly cle = input<Cle | null>(null);
   /** Événement caché derrière une case vide (E6). */
-  readonly trou = input<number | null>(null);
+  readonly trou = input<{ debut: number; taille: number } | null>(null);
   /** Événement mis en valeur (E9). */
   readonly courant = input<number | null>(null);
 

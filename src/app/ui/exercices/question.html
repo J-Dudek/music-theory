@@ -129,7 +129,7 @@
   <app-rythme-ecrit
     [chiffrage]="q.chiffrage"
     [evenements]="q.evenements"
-    [trou]="verrouillee() ? null : q.trou"
+    [trou]="verrouillee() ? null : { debut: q.trou, taille: q.taille }"
     [courant]="verrouillee() ? q.trou : null"
     libelle="Une mesure à laquelle il manque une figure"
   />

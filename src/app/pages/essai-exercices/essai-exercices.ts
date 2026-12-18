@@ -10,12 +10,25 @@ const notes = (...n: string[]) => n.map(lireNote);
 /** Un exemple de chaque exercice de la phase 2, pour les essayer hors du parcours. */
 const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
   {
+    libelle: 'E4 · Croches et liaison',
+    exercice: {
+      type: 'frapper-rythme',
+      params: {
+        chiffrage: chiffrage(4, 4),
+        mesures: 2,
+        figures: ['noire', 'deux-croches', 'demi-soupir', 'blanche'],
+        liaisons: true,
+        tempos: [60],
+      },
+    },
+  },
+  {
     libelle: 'E6 · Compléter la mesure',
     exercice: {
       type: 'completer-mesure',
       params: {
-        chiffrage: chiffrage(3, 4),
-        figures: ['blanche-pointee', 'blanche', 'noire', 'soupir'],
+        chiffrage: chiffrage(4, 4),
+        figures: ['blanche', 'noire', 'demi-soupir', 'deux-croches', 'ronde'],
         choix: 3,
       },
     },
@@ -53,8 +66,10 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
       params: {
         cle: 'sol',
         chiffrage: chiffrage(4, 4),
+        // Frère Jacques, air traditionnel (domaine public).
         evenements: lireMelodie(
-          'do3:1/4 do3:1/4 do3:1/4 re3:1/4 mi3:1/2 re3:1/2 do3:1/4 mi3:1/4 re3:1/4 re3:1/4 do3:1/1',
+          'do3:1/4 ré3:1/4 mi3:1/4 do3:1/4 mi3:1/4 fa3:1/4 sol3:1/2 ' +
+            'sol3:1/8 la3:1/8 sol3:1/8 fa3:1/8 mi3:1/4 do3:1/4 do3:1/4 sol2:1/4 do3:1/2',
         ),
         tempos: [60],
       },

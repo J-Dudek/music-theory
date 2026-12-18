@@ -17,8 +17,9 @@ import { chargerVexflow, cleVexflow, ModuleVexflow } from './portee-vexflow';
 const INTERLIGNE = 10;
 const MARGE = 4;
 const MARQUES_PX = 36;
-/** Largeur minimale d'une mesure, en unités VexFlow. */
-const MESURE_MIN = 95;
+/** Place d'une mesure, en unités VexFlow : un socle, plus un peu par figure. */
+const MESURE_MIN = 30;
+const PAR_EVENEMENT = 24;
 
 const CLE_VEXFLOW: Record<Cle, string> = { sol: 'treble', fa: 'bass' };
 
@@ -187,8 +188,8 @@ export interface OptionsRythme {
   echelle: number;
   /** Avec une clé, les notes sont à leur hauteur ; sans, sur la ligne du milieu. */
   cle?: Cle;
-  /** Indice d'un événement remplacé par une case vide (E6). */
-  trou?: number;
+  /** Événements remplacés par une case vide (E6). */
+  trou?: { debut: number; taille: number };
 }
 
 /**
@@ -204,44 +205,61 @@ export async function dessinerRythme(
   const decoupage = decouperEnMesures(evenements, chiffrage);
   if (!decoupage.ok) throw new RangeError('Rythme incomplet.');
   const largeur = largeurPx / echelle;
-  const total = decoupage.mesures.length;
-  // Une mesure garde assez de place pour se lire : au-delà, on passe à la ligne.
-  const parLigne = Math.max(
-    1,
-    Math.min(total, Math.floor((largeur - 2 * MARGE - (cle ? CLE_LARGEUR : 0)) / MESURE_MIN)),
-  );
-  const lignes = Math.ceil(total / parLigne);
+  // La première mesure de chaque ligne porte la clé (et le chiffrage) : elle reçoit leur place.
+  const debutLigne = (ligne: number) =>
+    (cle ? CLE_LARGEUR : 0) + (ligne === 0 ? CHIFFRAGE_LARGEUR : 0);
+  const disponible = largeur - 2 * MARGE;
+  // Chaque mesure demande de la place selon son nombre de figures ; on passe à la ligne au-delà.
+  const besoin = (mesure: readonly Evenement[]) => MESURE_MIN + PAR_EVENEMENT * mesure.length;
+  const lignesDeMesures: number[][] = [[]];
+  decoupage.mesures.forEach((mesure, i) => {
+    const courante = lignesDeMesures[lignesDeMesures.length - 1] as number[];
+    const pris = courante.reduce((t, j) => t + besoin(decoupage.mesures[j] ?? []), 0);
+    const ligne = lignesDeMesures.length - 1;
+    if (courante.length > 0 && pris + besoin(mesure) > disponible - debutLigne(ligne)) {
+      lignesDeMesures.push([i]);
+    } else {
+      courante.push(i);
+    }
+  });
   const hauteurLigne = cle ? 120 : 100;
   const { vf, contexte } = await preparer(
     conteneur,
     largeurPx,
-    lignes * hauteurLigne + 10,
+    lignesDeMesures.length * hauteurLigne + 10,
     echelle,
   );
-  // La première mesure de chaque ligne porte la clé (et le chiffrage) : elle reçoit leur place.
-  const debutLigne = (ligne: number) =>
-    (cle ? CLE_LARGEUR : 0) + (ligne === 0 ? CHIFFRAGE_LARGEUR : 0);
-  const largeurMesure = (ligne: number) => (largeur - 2 * MARGE - debutLigne(ligne)) / parLigne;
+  const placement = lignesDeMesures.flatMap((indices, ligne) => {
+    const total = indices.reduce((t, j) => t + besoin(decoupage.mesures[j] ?? []), 0);
+    const facteur = (disponible - debutLigne(ligne)) / total;
+    let x = MARGE;
+    return indices.map((j, colonne) => {
+      const l =
+        besoin(decoupage.mesures[j] ?? []) * facteur + (colonne === 0 ? debutLigne(ligne) : 0);
+      const place = { ligne, colonne, x, l };
+      x += l;
+      return place;
+    });
+  });
+  const total = decoupage.mesures.length;
   const dessinees: unknown[] = [];
+  const lignesDesNotes: number[] = [];
   const elements: (SVGElement | null)[] = [];
   let rang = 0;
   decoupage.mesures.forEach((mesure, i) => {
-    const colonne = i % parLigne;
-    const y = Math.floor(i / parLigne) * hauteurLigne + (cle ? 15 : 5);
-    const ligne = Math.floor(i / parLigne);
-    const l = largeurMesure(ligne);
-    const portee = new vf.Stave(
-      MARGE + (colonne === 0 ? 0 : debutLigne(ligne) + colonne * l),
-      y,
-      l + (colonne === 0 ? debutLigne(ligne) : 0),
-    );
+    const { ligne, colonne, x, l } = placement[i] as (typeof placement)[number];
+    const y = ligne * hauteurLigne + (cle ? 15 : 5);
+    const portee = new vf.Stave(x, y, l);
     if (colonne === 0 && cle) portee.addClef(CLE_VEXFLOW[cle]);
     if (i === 0) portee.addTimeSignature(`${chiffrage.temps}/${chiffrage.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
     portee.setContext(contexte).draw();
     const notes = mesure.map((e) => {
       const code = dureeVexflow(e.duree, e.type === 'silence');
-      if (rang++ === trou) return new vf.GhostNote(code.replace('r', ''));
+      const index = rang++;
+      if (trou && index >= trou.debut && index < trou.debut + trou.taille) {
+        return new vf.GhostNote(code.replace('r', ''));
+      }
       const note =
         e.type === 'note' && cle
           ? noteDe(vf, e.hauteur, cle, code)
@@ -258,20 +276,21 @@ export async function dessinerRythme(
     );
     vf.Formatter.FormatAndDraw(contexte, portee, notes);
     for (const poutre of poutres) poutre.setContext(contexte).draw();
+    const fantomes = notes.filter((n) => !(n instanceof vf.StaveNote));
+    const [premier] = fantomes;
+    if (premier) {
+      dessinerTrou(
+        contexte,
+        premier.getAbsoluteX(),
+        (fantomes.at(-1) ?? premier).getAbsoluteX(),
+        portee.getYForLine(0),
+        portee.getYForLine(4),
+      );
+    }
     for (const note of notes) {
-      if (note instanceof vf.StaveNote) {
-        dessinees.push(note);
-        elements.push(note.getSVGElement() ?? null);
-      } else {
-        const marque = dessinerTrou(
-          contexte,
-          note.getAbsoluteX(),
-          portee.getYForLine(0),
-          portee.getYForLine(4),
-        );
-        dessinees.push(note);
-        elements.push(marque);
-      }
+      dessinees.push(note);
+      lignesDesNotes.push(ligne);
+      elements.push(note instanceof vf.StaveNote ? (note.getSVGElement() ?? null) : null);
     }
   });
   // Liaisons de prolongation, une fois toutes les notes placées.
@@ -279,31 +298,36 @@ export async function dessinerRythme(
     if (e.type !== 'note' || !e.lieeASuivante) return;
     const premiere = dessinees[i];
     const derniere = dessinees[i + 1];
-    if (premiere instanceof vf.StaveNote && derniere instanceof vf.StaveNote) {
-      new vf.StaveTie({
-        firstNote: premiere,
-        lastNote: derniere,
-        firstIndexes: [0],
-        lastIndexes: [0],
-      })
-        .setContext(contexte)
-        .draw();
-    }
+    if (!(premiere instanceof vf.StaveNote) || !(derniere instanceof vf.StaveNote)) return;
+    // D'une ligne à l'autre, la liaison se coupe : une moitié en fin de ligne, l'autre au début.
+    const parties =
+      lignesDesNotes[i] === lignesDesNotes[i + 1]
+        ? [{ firstNote: premiere, lastNote: derniere, firstIndexes: [0], lastIndexes: [0] }]
+        : [
+            { firstNote: premiere, firstIndexes: [0] },
+            { lastNote: derniere, lastIndexes: [0] },
+          ];
+    for (const partie of parties) new vf.StaveTie(partie).setContext(contexte).draw();
   });
   return elements;
 }
 
-function dessinerTrou(contexte: Surface['contexte'], x: number, haut: number, bas: number): null {
+function dessinerTrou(
+  contexte: Surface['contexte'],
+  debut: number,
+  fin: number,
+  haut: number,
+  bas: number,
+): void {
   // Une case en pointillés là où manque la figure ; le SVG est caché aux lecteurs d'écran.
   contexte.save();
   contexte.setLineDash([3, 2]);
   contexte.beginPath();
-  contexte.rect(x - 6, haut - 4, 26, bas - haut + 8);
+  contexte.rect(debut - 6, haut - 4, fin - debut + 26, bas - haut + 8);
   contexte.stroke();
   contexte.restore();
   contexte.save();
   contexte.setFont('sans-serif', 18, 'bold');
-  contexte.fillText('?', x + 2, (haut + bas) / 2 + 6);
+  contexte.fillText('?', (debut + fin) / 2 + 2, (haut + bas) / 2 + 6);
   contexte.restore();
-  return null;
 }
