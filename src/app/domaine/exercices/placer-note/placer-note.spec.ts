@@ -34,7 +34,7 @@ describe('placerNote.generer', () => {
     );
   });
 
-  it('refuse une plage inversée, une note hors plage, une note altérée ou aucune note', () => {
+  it('refuse une plage inversée, une note hors plage ou aucune note', () => {
     expect(() => placerNote.generer({ ...params, positions: { min: 2, max: 0 } }, 1)).toThrow(
       RangeError,
     );
@@ -44,9 +44,8 @@ describe('placerNote.generer', () => {
         1,
       ),
     ).toThrow(RangeError);
-    expect(() => placerNote.generer({ ...params, notes: [lireNote('fa♯3')] }, 1)).toThrow(
-      RangeError,
-    );
+    // Depuis le niveau 4, une note altérée se place comme sa note naturelle (avant : refusée).
+    expect(placerNote.generer({ ...params, notes: [lireNote('fa♯3')] }, 1).note.alteration).toBe(1);
     expect(() => placerNote.generer({ ...params, notes: [] }, 1)).toThrow(RangeError);
   });
 });

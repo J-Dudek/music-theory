@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 const texte = z.string().min(1);
 const cle = z.enum(['sol', 'fa']);
+const armure = z.union([z.literal(-1), z.literal(0), z.literal(1)]);
 const figure = z.enum([
   'ronde',
   'blanche',
@@ -32,7 +33,11 @@ export const schemaExercice = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('nommer-note'),
     nombre,
-    params: z.strictObject({ cle, notes }),
+    params: z.strictObject({
+      cle,
+      notes,
+      armure: armure.optional(),
+    }),
   }),
   z.strictObject({
     type: z.literal('placer-note'),
@@ -105,7 +110,12 @@ export const schemaExercice = z.discriminatedUnion('type', [
 ]);
 
 export const schemaIllustration = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('notes'), cle, notes }),
+  z.strictObject({
+    type: z.literal('notes'),
+    cle,
+    notes,
+    armure: armure.optional(),
+  }),
   z.strictObject({
     type: z.literal('rythme'),
     chiffrage: z.string(),

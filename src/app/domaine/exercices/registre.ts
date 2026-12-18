@@ -24,7 +24,12 @@ import {
   ParamsMonteDescend,
   QuestionMonteDescend,
 } from './monte-descend/monte-descend';
-import { nommerNote, ParamsNommerNote, QuestionNommerNote } from './nommer-note/nommer-note';
+import {
+  competencesDeLecture,
+  nommerNote,
+  ParamsNommerNote,
+  QuestionNommerNote,
+} from './nommer-note/nommer-note';
 import { ParamsPlacerNote, placerNote, QuestionPlacerNote } from './placer-note/placer-note';
 import { ParamsPulsation, pulsation, QuestionPulsation } from './pulsation/pulsation';
 import {
@@ -70,7 +75,15 @@ function sansDoublon(ids: readonly string[]): string[] {
 /** Compétences qu'un exercice peut entraîner : sert à vérifier l'ordre du parcours. */
 export function competencesDe(exercice: ExerciceParametre): string[] {
   switch (exercice.type) {
-    case 'nommer-note':
+    case 'nommer-note': {
+      const armure = exercice.params.armure ?? 0;
+      return sansDoublon(
+        exercice.params.notes.flatMap((n) => [
+          competenceNote(n),
+          ...competencesDeLecture(n, armure),
+        ]),
+      );
+    }
     case 'placer-note':
       return sansDoublon(exercice.params.notes.map(competenceNote));
     case 'toucher-ligne':

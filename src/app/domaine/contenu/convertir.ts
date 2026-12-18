@@ -1,4 +1,5 @@
 import { ExerciceParametre } from '../exercices/registre';
+import { Armure } from '../notes/armure';
 import { Cle } from '../notes/cle';
 import { Hauteur, lireNote } from '../notes/hauteur';
 import { EtapesNiveau } from '../progression/parcours';
@@ -65,12 +66,12 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
 }
 
 export type Illustration =
-  | { type: 'notes'; cle: Cle; notes: Hauteur[] }
+  | { type: 'notes'; cle: Cle; notes: Hauteur[]; armure: Armure }
   | { type: 'rythme'; chiffrage: Chiffrage; evenements: Evenement[] };
 
 export function illustrationDe(json: IllustrationJson): Illustration {
   return json.type === 'notes'
-    ? { type: 'notes', cle: json.cle, notes: json.notes.map(lireNote) }
+    ? { type: 'notes', cle: json.cle, notes: json.notes.map(lireNote), armure: json.armure ?? 0 }
     : {
         type: 'rythme',
         chiffrage: lireChiffrage(json.chiffrage),

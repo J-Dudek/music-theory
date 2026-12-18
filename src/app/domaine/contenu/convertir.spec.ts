@@ -59,6 +59,7 @@ describe('illustrationDe', () => {
       type: 'notes',
       cle: 'sol',
       notes: [lireNote('mi3')],
+      armure: 0,
     });
     expect(
       illustrationDe({ type: 'rythme', chiffrage: '2/4', figures: ['noire', 'soupir'] }),
