@@ -5,7 +5,7 @@ import { FORMAT_SAUVEGARDE, lireSauvegarde, Sauvegarde, VERSION_SAUVEGARDE } fro
 
 const PROFIL_LOCAL = 'local';
 
-export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe'> = {
+export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe' | 'modifieLe'> = {
   id: PROFIL_LOCAL,
   ambiance: 'adulte',
   mode: 'auto',
@@ -23,7 +23,11 @@ export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe'> = {
 @Injectable({ providedIn: 'root' })
 export class Journal {
   private readonly base = new BaseSolfa();
-  private readonly profilCourant = signal<Profil>({ ...PROFIL_PAR_DEFAUT, creeLe: 0 });
+  private readonly profilCourant = signal<Profil>({
+    ...PROFIL_PAR_DEFAUT,
+    creeLe: 0,
+    modifieLe: 0,
+  });
   private readonly liste = signal<readonly SeanceStockee[]>([]);
   private persistanceDemandee = false;
 
@@ -51,9 +55,67 @@ export class Journal {
       ...this.profilCourant(),
       ...modification,
       creeLe: this.profilCourant().creeLe || Date.now(),
+      modifieLe: Date.now(),
     };
     await this.base.profils.put(profil);
     this.profilCourant.set(profil);
+  }
+
+  /** Réglages partagés entre appareils : ni l'identifiant local ni les dates. */
+  reglagesPartages(): string {
+    const reglages: Partial<Profil> = { ...this.profilCourant() };
+    delete reglages.id;
+    delete reglages.creeLe;
+    delete reglages.modifieLe;
+    return JSON.stringify(reglages);
+  }
+
+  /** Reprend les réglages venus d'un autre appareil, avec leur date de modification. */
+  async appliquerReglages(json: string, modifieLe: number): Promise<void> {
+    const recus: unknown = JSON.parse(json);
+    if (typeof recus !== 'object' || recus === null || Array.isArray(recus)) return;
+    const profil: Profil = {
+      ...PROFIL_PAR_DEFAUT,
+      ...(recus as Partial<Profil>),
+      id: PROFIL_LOCAL,
+      creeLe: this.profilCourant().creeLe || Date.now(),
+      modifieLe,
+    };
+    await this.base.profils.put(profil);
+    this.profilCourant.set(profil);
+  }
+
+  /** Séances venues d'un autre appareil ; celles déjà connues sont ignorées. */
+  async ajouterSeances(seances: readonly SeanceEnregistree[]): Promise<void> {
+    const connues = new Set(this.liste().map((s) => s.id));
+    const nouvelles = seances
+      .filter((s) => !connues.has(s.id))
+      .map((s) => ({ ...s, profilId: PROFIL_LOCAL }));
+    if (nouvelles.length === 0) return;
+    await this.base.seances.bulkAdd(nouvelles);
+    this.liste.update((l) => [...l, ...nouvelles].sort((a, b) => a.debutMs - b.debutMs));
+  }
+
+  async seancesEnvoyees(): Promise<Set<string>> {
+    return new Set(await this.base.envoyees.toCollection().primaryKeys());
+  }
+
+  async marquerEnvoyees(ids: readonly string[]): Promise<void> {
+    await this.base.envoyees.bulkPut(ids.map((id) => ({ id })));
+  }
+
+  async lireEtatSynchro(cle: string): Promise<string | null> {
+    return (await this.base.etatSynchro.get(cle))?.valeur ?? null;
+  }
+
+  async ecrireEtatSynchro(cle: string, valeur: string | null): Promise<void> {
+    await this.base.etatSynchro.put({ cle, valeur });
+  }
+
+  /** À la déconnexion : un autre compte repartirait de zéro. */
+  async oublierSynchro(): Promise<void> {
+    await this.base.envoyees.clear();
+    await this.base.etatSynchro.clear();
   }
 
   exporter(): Sauvegarde {
