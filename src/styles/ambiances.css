@@ -1,10 +1,19 @@
 /* Ambiances : surcharges des variables design-j6n, combinables avec data-theme (clair/sombre). */
+
+/* Nunito (OFL, voir public/typo/OFL-nunito.txt), sous-ensemble latin, graisses 200 à 1000. */
+@font-face {
+  font-family: 'Nunito';
+  src: url('/typo/nunito.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   --solfa-cible-tactile: 48px;
   --solfa-portee-echelle: 1;
 }
 
 :root[data-ambiance='enfant'] {
+  --j6n-font-sans: 'Nunito', system-ui, sans-serif;
   --j6n-radius-md: 14px;
   --j6n-radius-lg: 28px;
   --solfa-cible-tactile: 64px;
