@@ -1,11 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { dateCivile } from '../../domaine/progression/calendrier';
+import { IdJalon, jalons } from '../../domaine/progression/jalons';
+import { joursReussis } from '../../domaine/progression/serie';
 import { SeanceDatee, notesLentes, semainesRecentes } from '../../domaine/progression/statistiques';
 import { Journal } from '../../infra/stockage/journal';
-import { jourLocal, libelleCompetence } from '../../ui/contenu/libelles';
+import { BUT_AFFICHE, jourLocal, libelleCompetence } from '../../ui/contenu/libelles';
+import { Parcours } from '../../ui/contenu/parcours';
 
 const SEMAINES = 8;
+const JALON_AFFICHE: Record<IdJalon, string> = {
+  'huit-notes': 'Tu lis 8 notes',
+  'premiere-melodie': 'Ta première mélodie',
+  'deux-secondes': 'Moins de 2 s par note',
+};
 const NOTES_AFFICHEES = 5;
 /** Au-delà, la note n'est pas encore lue d'un coup d'œil. */
 export const SEUIL_LENTE_MS = 2000;
@@ -23,6 +31,7 @@ function secondes(ms: number): string {
 })
 export class Progres {
   private readonly journal = inject(Journal);
+  private readonly parcours = inject(Parcours);
   protected readonly secondes = secondes;
 
   private readonly seances = computed<SeanceDatee[]>(() =>
@@ -56,4 +65,35 @@ export class Progres {
   );
 
   protected readonly seuil = secondes(SEUIL_LENTE_MS);
+
+  protected readonly but = computed(() => {
+    const but = this.journal.profil().but;
+    return but === 'aucun' ? null : BUT_AFFICHE[but];
+  });
+
+  protected readonly semaineEnCours = computed(() => {
+    const objectif = this.journal.profil().objectif;
+    const activites = this.journal
+      .seances()
+      .map((s) => ({ jour: jourLocal(s.debutMs), minutes: s.dureeS / 60 }));
+    const jours = joursReussis(activites, objectif, jourLocal(Date.now()));
+    return {
+      jours,
+      ...objectif,
+      part: `${Math.min(100, (jours / objectif.joursParSemaine) * 100)}%`,
+    };
+  });
+
+  protected readonly jalons = computed(() =>
+    jalons(this.seances(), this.parcours.bilan().maitrises).map((j) => ({
+      ...j,
+      libelle: JALON_AFFICHE[j.id],
+      avancee:
+        j.atteint || j.valeur === null
+          ? null
+          : j.id === 'deux-secondes'
+            ? `meilleure séance : ${secondes(j.valeur)}`
+            : `${j.valeur} sur ${j.cible}`,
+    })),
+  );
 }

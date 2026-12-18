@@ -75,6 +75,44 @@
   inline-size: 3.5rem;
 }
 
+.compte {
+  font-size: var(--j6n-text-lg);
+}
+
+.jalons {
+  display: grid;
+  gap: var(--j6n-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jalon {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: var(--j6n-space-3);
+  color: var(--j6n-text-muted);
+}
+
+.jalon__marque {
+  inline-size: 1em;
+  text-align: center;
+}
+
+.jalon.est-atteint {
+  color: var(--j6n-text);
+}
+
+.jalon.est-atteint .jalon__marque {
+  color: var(--j6n-accent);
+}
+
+.jalon__etat {
+  font-size: var(--j6n-text-sm);
+  text-align: end;
+}
+
 abbr {
   text-decoration: none;
 }

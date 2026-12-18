@@ -7,12 +7,16 @@ export type Instrument = 'aucun' | 'trompette-sib';
 /** Le réglage n'agit que sur le son, jamais sur le nom attendu. */
 export type Entendre = 'piano' | 'instrument';
 
+/** Ce qui motive : rappelé sur la page des progrès, sans effet sur le parcours. */
+export type But = 'aucun' | 'fanfare' | 'enfant' | 'instrument';
+
 export interface Profil {
   id: string;
   ambiance: Ambiance;
   mode: ModeCouleur;
   grandConfort: boolean;
   objectif: ObjectifHebdo;
+  but: But;
   instrument: Instrument;
   entendre: Entendre;
   creeLe: number;

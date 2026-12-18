@@ -6,6 +6,43 @@
     <a class="j6n-btn" routerLink="/">Aller au parcours</a>
   </section>
 } @else {
+  <section class="j6n-card bloc" aria-labelledby="titre-semaine">
+    <h2 id="titre-semaine">Cette semaine</h2>
+    @if (but(); as b) {
+      <p class="j6n-muted">Ton but : {{ b.toLowerCase() }}.</p>
+    }
+    <p>
+      <strong class="compte"
+        >{{ semaineEnCours().jours }} jour{{ semaineEnCours().jours > 1 ? 's' : '' }}</strong
+      >
+      sur {{ semaineEnCours().joursParSemaine }} avec au moins
+      {{ semaineEnCours().minutesParJour }} min.
+    </p>
+    <div
+      class="j6n-progress"
+      role="progressbar"
+      aria-label="Objectif de la semaine"
+      aria-valuemin="0"
+      [attr.aria-valuemax]="semaineEnCours().joursParSemaine"
+      [attr.aria-valuenow]="semaineEnCours().jours"
+    >
+      <span class="j6n-progress__bar" [style.--j6n-value]="semaineEnCours().part"></span>
+    </div>
+  </section>
+
+  <section class="j6n-card bloc" aria-labelledby="titre-jalons">
+    <h2 id="titre-jalons">Jalons</h2>
+    <ul class="jalons">
+      @for (j of jalons(); track j.id) {
+        <li class="jalon" [class.est-atteint]="j.atteint">
+          <span class="jalon__marque" aria-hidden="true">{{ j.atteint ? '✓' : '○' }}</span>
+          <span class="jalon__libelle">{{ j.libelle }}</span>
+          <span class="jalon__etat">{{ j.atteint ? 'Atteint' : (j.avancee ?? 'À venir') }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
   <section class="j6n-card bloc" aria-labelledby="titre-lentes">
     <h2 id="titre-lentes">Notes à lire plus vite</h2>
     @if (lentes().length === 0) {

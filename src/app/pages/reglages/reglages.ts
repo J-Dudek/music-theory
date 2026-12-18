@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
-import { Entendre, Instrument } from '../../infra/stockage/base';
+import { But, Entendre, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
+import { BUT_AFFICHE } from '../../ui/contenu/libelles';
 import { SORTIES } from '../essai-rythme/essai-rythme';
 
 @Component({
@@ -27,6 +28,7 @@ export class Reglages {
   ];
   protected readonly minutes = [5, 10, 15];
   protected readonly jours = [3, 4, 5, 6, 7];
+  protected readonly buts = Object.entries(BUT_AFFICHE) as [But, string][];
   protected readonly sorties = SORTIES;
   protected readonly sortie = signal(this.compensations.sortieChoisie());
   protected readonly compensation = signal(this.compensations.lire(this.sortie()));
@@ -54,6 +56,10 @@ export class Reglages {
     void this.journal.modifierProfil({
       objectif: { ...this.journal.profil().objectif, ...modification },
     });
+  }
+
+  protected choisirBut(but: But): void {
+    void this.journal.modifierProfil({ but });
   }
 
   protected choisirInstrument(modification: {

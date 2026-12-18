@@ -70,6 +70,19 @@
         }
       </select>
     </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="but">Ce qui me motive</label>
+      <select
+        id="but"
+        class="j6n-select"
+        [ngModel]="journal.profil().but"
+        (ngModelChange)="choisirBut($event)"
+      >
+        @for (b of buts; track b[0]) {
+          <option [ngValue]="b[0]">{{ b[1] }}</option>
+        }
+      </select>
+    </div>
   </div>
 </section>
 

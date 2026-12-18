@@ -79,6 +79,13 @@ export function nouvelIdentifiant(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+export const BUT_AFFICHE = {
+  aucun: 'Pas de but précis',
+  fanfare: 'Lire une partition de fanfare',
+  enfant: 'Aider mon enfant',
+  instrument: 'Reprendre un instrument',
+} as const;
+
 export function graineAuHasard(): number {
   return (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 2 ** 31;
 }

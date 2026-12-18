@@ -46,7 +46,19 @@ test('montre les notes lentes et les dernières semaines', async ({ page }) => {
   });
   await expect(page.getByRole('status')).toContainText('3');
 
+  await page.getByLabel('Ce qui me motive').selectOption({ label: 'Reprendre un instrument' });
   await page.getByRole('link', { name: 'Progrès' }).click();
+  await expect(page.getByText('Ton but : reprendre un instrument.')).toBeVisible();
+  // Mardi et mercredi, 5 min chacun, pour un objectif de 5 jours à 5 min.
+  await expect(page.getByRole('progressbar', { name: 'Objectif de la semaine' })).toHaveAttribute(
+    'aria-valuenow',
+    '2',
+  );
+  const jalons = page.locator('.jalon');
+  await expect(jalons).toHaveCount(3);
+  await expect(jalons.first()).toContainText('sur 8');
+  await expect(jalons.nth(2)).toContainText('À venir');
+
   const lentes = page.locator('.barre');
   await expect(lentes).toHaveCount(2);
   await expect(lentes.first()).toContainText('fa');
