@@ -8,10 +8,11 @@ import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambi
 import { BUT_AFFICHE } from '../../ui/contenu/libelles';
 import { SORTIES } from '../essai-rythme/essai-rythme';
 import { Compte } from './compte/compte';
+import { Profils } from './profils/profils';
 
 @Component({
   selector: 'app-reglages',
-  imports: [FormsModule, RouterLink, Compte],
+  imports: [FormsModule, RouterLink, Compte, Profils],
   templateUrl: './reglages.html',
   styleUrl: './reglages.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

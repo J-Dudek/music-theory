@@ -31,7 +31,7 @@ function profilEnregistre(page: Page): Promise<string | null> {
 export async function regler(page: Page, ambiance: NomAmbiance, mode: Mode): Promise<void> {
   const retour = page.url();
   await page.goto('/reglages');
-  await page.getByLabel('Ambiance').selectOption({ label: ambiance });
+  await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: ambiance });
   await page.getByLabel('Couleurs').selectOption({ label: mode });
   await expect
     .poll(() => profilEnregistre(page))

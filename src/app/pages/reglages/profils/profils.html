@@ -1,0 +1,104 @@
+<section class="j6n-card bloc" aria-labelledby="titre-profils" id="profils">
+  <h2 id="titre-profils">Profils</h2>
+  <p class="j6n-muted">
+    Un profil par personne qui apprend sur cet appareil. Chacun garde son parcours, ses réglages et
+    ses progrès.
+  </p>
+
+  <ul class="profils">
+    @for (p of profils(); track p.id) {
+      <li class="profil" [class.est-actif]="p.actif" [attr.aria-current]="p.actif ? 'true' : null">
+        <div class="profil__nom">
+          <strong>{{ p.pseudo }}</strong>
+          <span class="j6n-muted">
+            {{ p.ambiance }} · {{ p.seances }} séance{{ p.seances > 1 ? 's' : '' }}
+            {{ p.titulaire ? '· profil principal' : '' }}
+          </span>
+        </div>
+        <div class="actions">
+          @if (p.actif) {
+            <span class="j6n-badge">Utilisé</span>
+          } @else {
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary"
+              [attr.aria-label]="'Utiliser le profil de ' + p.pseudo"
+              (click)="choisir(p.id, p.pseudo)"
+            >
+              Utiliser
+            </button>
+          }
+          @if (!p.titulaire && aSupprimer() !== p.id) {
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--ghost"
+              [attr.aria-label]="'Supprimer le profil de ' + p.pseudo"
+              (click)="aSupprimer.set(p.id)"
+            >
+              Supprimer
+            </button>
+          }
+        </div>
+        @if (aSupprimer() === p.id) {
+          <div class="confirmation">
+            <p>Supprimer le profil de {{ p.pseudo }} et toutes ses séances ?</p>
+            <div class="actions">
+              <button type="button" class="j6n-btn danger" (click)="supprimer(p.id, p.pseudo)">
+                Oui, supprimer
+              </button>
+              <button
+                type="button"
+                class="j6n-btn j6n-btn--secondary"
+                (click)="aSupprimer.set(null)"
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (message(); as m) {
+    <p role="status">{{ m }}</p>
+  }
+
+  <form class="formulaire" (ngSubmit)="creer()">
+    <h3>Ajouter un profil</h3>
+    <div class="ligne">
+      <div class="j6n-field">
+        <label class="j6n-label" for="pseudo">Prénom ou surnom</label>
+        <input
+          id="pseudo"
+          name="pseudo"
+          class="j6n-input"
+          autocomplete="off"
+          required
+          [maxlength]="pseudoMax"
+          [ngModel]="pseudo()"
+          (ngModelChange)="pseudo.set($event)"
+        />
+      </div>
+      <div class="j6n-field">
+        <label class="j6n-label" for="ambiance-profil">Ambiance du profil</label>
+        <select
+          id="ambiance-profil"
+          name="ambiance"
+          class="j6n-select"
+          [ngModel]="ambiance()"
+          (ngModelChange)="ambiance.set($event)"
+        >
+          @for (a of ambiances; track a.id) {
+            <option [ngValue]="a.id">{{ a.libelle }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <p class="j6n-muted">
+      Sans compte, sans e-mail ni âge : tout reste sur cet appareil, et ces séances ne sont pas
+      synchronisées.
+    </p>
+    <button type="submit" class="j6n-btn" [disabled]="!pseudo().trim()">Créer le profil</button>
+  </form>
+</section>

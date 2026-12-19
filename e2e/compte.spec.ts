@@ -17,7 +17,7 @@ test.describe('compte facultatif', () => {
   test('propose le lien de connexion en Adulte, pas en Enfant', async ({ page }) => {
     await page.goto('/reglages');
     await expect(page.getByLabel('Ton adresse e-mail')).toBeVisible();
-    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
     await expect(page.getByLabel('Ton adresse e-mail')).toBeHidden();
     await expect(page.getByText('Pas de compte en ligne dans cette ambiance')).toBeVisible();
   });

@@ -22,6 +22,10 @@ export class Accueil {
   protected readonly etatAffiche = ETAT_AFFICHE;
   private readonly ambiance = inject(AmbianceService);
   protected readonly vue = computed(() => this.ambiance.config().vueParcours);
+  /** Avec plusieurs profils sur l'appareil, on dit à qui est ce parcours. */
+  protected readonly pseudo = computed(() =>
+    this.journal.profils().length > 1 ? this.journal.profil().pseudo : null,
+  );
 
   protected readonly prochaine = this.parcours.prochaine;
   /** Au début d'un niveau, celui qui lit déjà peut le passer en réussissant son défi. */
