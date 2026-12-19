@@ -31,6 +31,11 @@
   position: relative;
 }
 
+/* La mascotte dépasse au-dessus de sa pierre : sur la première, elle couvrirait le titre. */
+.chemin--guide-en-tete {
+  margin-block-start: var(--j6n-space-8);
+}
+
 /* Le tracé va d'un centre de pierre à l'autre : il est décalé d'une demi-pierre de chaque côté. */
 .chemin__trace {
   position: absolute;

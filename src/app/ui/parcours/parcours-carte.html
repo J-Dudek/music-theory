@@ -4,7 +4,11 @@
       <span class="ile__numero">Île {{ ile.numero }}</span>
       {{ ile.titre }}
     </h2>
-    <div class="chemin" [style.height.px]="ile.hauteur">
+    <div
+      class="chemin"
+      [class.chemin--guide-en-tete]="ile.pierres[0]?.ici"
+      [style.height.px]="ile.hauteur"
+    >
       <svg
         class="chemin__trace"
         [attr.viewBox]="'0 0 100 ' + ile.hauteur"
@@ -28,7 +32,7 @@
                   [routerLink]="['/etape', p.id]"
                   [attr.data-etat]="p.etat"
                   [attr.data-genre]="p.genre"
-                  [attr.aria-label]="p.titre + ', ' + p.libelleEtat"
+                  [attr.aria-label]="p.nom"
                   [attr.aria-current]="p.ici ? 'step' : null"
                 >
                   <ng-container *ngTemplateOutlet="marque; context: { p }" />
@@ -38,7 +42,7 @@
                   class="pierre__rond"
                   data-etat="verrouillee"
                   [attr.data-genre]="p.genre"
-                  [attr.aria-label]="p.titre + ', ' + p.libelleEtat"
+                  [attr.aria-label]="p.nom"
                   role="img"
                 >
                   <ng-container *ngTemplateOutlet="marque; context: { p }" />

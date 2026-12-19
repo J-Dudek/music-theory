@@ -14,11 +14,11 @@
           class="j6n-btn j6n-btn--sm alteration"
           [class.j6n-btn--secondary]="alteration() !== a.valeur"
           [attr.aria-pressed]="alteration() === a.valeur"
-          [attr.aria-label]="a.libelle"
           [attr.aria-disabled]="verrouillee()"
           (click)="choisirAlteration(a.valeur)"
         >
           <span aria-hidden="true">{{ a.signe }}</span>
+          <span class="j6n-sr-only">{{ a.libelle }}</span>
           <span class="alteration__touche" aria-hidden="true">{{ a.touche }}</span>
         </button>
       }

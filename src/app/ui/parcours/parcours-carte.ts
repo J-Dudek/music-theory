@@ -29,12 +29,14 @@ export class ParcoursCarte {
         .filter((e) => e.niveau === n)
         .map((e, i) => {
           const etat = this.parcours.etat(e.id);
+          // Le numéro affiché fait partie du nom : « clique sur 2 » marche en commande vocale.
+          const numeroVisible = etat === 'ouverte' && e.genre !== 'defi';
           return {
+            nom: `${numeroVisible ? `${i + 1}. ` : ''}${e.titre}, ${ETAT_AFFICHE[etat].libelle}`,
             id: e.id,
             titre: e.titre,
             genre: e.genre,
             etat,
-            libelleEtat: ETAT_AFFICHE[etat].libelle,
             numero: i + 1,
             decalage: ZIGZAG[i % ZIGZAG.length] ?? 0.5,
             accessible: etat !== 'verrouillee',
