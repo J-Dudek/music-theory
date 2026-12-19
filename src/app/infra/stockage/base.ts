@@ -12,6 +12,8 @@ export type But = 'aucun' | 'fanfare' | 'enfant' | 'instrument';
 
 export interface Profil {
   id: string;
+  /** Prénom ou surnom, seulement pour s'y retrouver sur l'appareil. */
+  pseudo: string;
   ambiance: Ambiance;
   mode: ModeCouleur;
   grandConfort: boolean;

@@ -43,7 +43,7 @@ export class Synchro {
   constructor() {
     // Une nouvelle séance dans le journal part dès que possible.
     effect(() => {
-      void this.journal.seances().length;
+      void this.journal.seancesTitulaire().length;
       untracked(() => void this.synchroniser());
     });
     addEventListener('online', () => void this.synchroniser());
@@ -157,9 +157,9 @@ export class Synchro {
   private local(): Local {
     const j = this.journal;
     return {
-      seances: () => j.seances(),
+      seances: () => j.seancesTitulaire(),
       ajouterSeances: (s) => j.ajouterSeances(s),
-      profil: () => ({ modifieLe: j.profil().modifieLe, donnees: j.reglagesPartages() }),
+      profil: () => ({ modifieLe: j.modifieLeTitulaire(), donnees: j.reglagesPartages() }),
       appliquerProfil: ({ donnees, modifieLe }) => j.appliquerReglages(donnees, modifieLe),
       envoyees: () => j.seancesEnvoyees(),
       marquerEnvoyees: (ids) => j.marquerEnvoyees(ids),
