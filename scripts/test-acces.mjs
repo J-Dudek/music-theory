@@ -96,6 +96,40 @@ try {
   });
   verifier('A crée son profil', profilA.statut === 201, `${profilA.statut}`);
 
+  const enfantId = randomUUID();
+  const enfantA = await appel(lignes('profils'), {
+    methode: 'POST',
+    session: a.session,
+    corps: {
+      rowId: enfantId,
+      data: { modifieLe: 1, donnees: '{"pseudo":"Léa"}', proprietaire: a.id },
+      permissions: perms(a, 'read', 'update', 'delete'),
+    },
+  });
+  verifier('A synchronise le profil d’un enfant', enfantA.statut === 201, `${enfantA.statut}`);
+  const seanceEnfant = await appel(lignes('seances'), {
+    methode: 'POST',
+    session: a.session,
+    corps: {
+      rowId: randomUUID(),
+      data: {
+        proprietaire: a.id,
+        profilId: enfantId,
+        leconId: 'n0-u1-l1',
+        debutMs: Date.now(),
+        dureeS: 60,
+        versionContenu: 1,
+        resultats: '[]',
+      },
+      permissions: perms(a, 'read', 'delete'),
+    },
+  });
+  verifier(
+    'A envoie une séance de cet enfant',
+    seanceEnfant.statut === 201,
+    `${seanceEnfant.statut} ${JSON.stringify(seanceEnfant.corps)}`,
+  );
+
   const luParA = await appel(`${lignes('seances')}/${seanceId}`, { session: a.session });
   verifier('A relit sa séance', luParA.statut === 200, `${luParA.statut}`);
   const modifParA = await appel(`${lignes('seances')}/${seanceId}`, {
@@ -138,6 +172,21 @@ try {
   verifier(
     'B ne lit pas le profil de A',
     refuse(await appel(`${lignes('profils')}/${a.id}`, { session: b.session })),
+  );
+  verifier(
+    'B ne lit pas le profil de l’enfant de A',
+    refuse(await appel(`${lignes('profils')}/${enfantId}`, { session: b.session })),
+  );
+  const enfantsVusParB = await appel(
+    `${lignes('profils')}?queries[]=${encodeURIComponent(
+      JSON.stringify({ method: 'equal', attribute: 'proprietaire', values: [a.id] }),
+    )}`,
+    { session: b.session },
+  );
+  verifier(
+    'B ne trouve pas les enfants de A en cherchant par propriétaire',
+    enfantsVusParB.statut === 200 && enfantsVusParB.corps.rows.length === 0,
+    `${enfantsVusParB.statut} ${JSON.stringify(enfantsVusParB.corps)}`,
   );
   const ecraseB = await appel(`${lignes('profils')}/${a.id}`, {
     methode: 'PUT',
@@ -194,6 +243,10 @@ try {
     verifier(
       'La séance de A n’existe plus',
       (await appel(`${lignes('seances')}/${seanceId}`, { cle: CLE })).statut === 404,
+    );
+    verifier(
+      'Le profil de l’enfant de A n’existe plus',
+      (await appel(`${lignes('profils')}/${enfantId}`, { cle: CLE })).statut === 404,
     );
   }
 } catch (e) {
