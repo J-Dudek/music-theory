@@ -4,7 +4,7 @@ const BASE = 'solfa';
 const PAR_PAGE = 100;
 
 /**
- * Efface le compte qui appelle, ses séances et son profil. La clé vient de l'exécution
+ * Efface le compte qui appelle, ses séances et ses profils (le sien et ceux des enfants). La clé vient de l'exécution
  * (éphémère, limitée aux droits déclarés) : aucune clé d'API n'est stockée.
  */
 export default async ({ req, res, error }) => {
@@ -27,6 +27,18 @@ export default async ({ req, res, error }) => {
       if (rows.length === 0) break;
       for (const r of rows) {
         await tables.deleteRow({ databaseId: BASE, tableId: 'seances', rowId: r.$id });
+      }
+    }
+    // Profils des enfants que l'adulte avait choisi de synchroniser.
+    for (;;) {
+      const { rows } = await tables.listRows({
+        databaseId: BASE,
+        tableId: 'profils',
+        queries: [Query.equal('proprietaire', utilisateurId), Query.limit(PAR_PAGE)],
+      });
+      if (rows.length === 0) break;
+      for (const r of rows) {
+        await tables.deleteRow({ databaseId: BASE, tableId: 'profils', rowId: r.$id });
       }
     }
     try {

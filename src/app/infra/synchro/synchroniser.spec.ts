@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import type { SeanceEnregistree } from '../../domaine/seance/journal';
-import { Distant, Local, ProfilEnLigne, synchroniser } from './synchroniser';
+import {
+  Distant,
+  Local,
+  ProfilEnfantEnLigne,
+  ProfilEnLigne,
+  SeanceSynchro,
+  synchroniser,
+} from './synchroniser';
 
-const seance = (id: string): SeanceEnregistree => ({
+const seance = (id: string, profilId: string | null = null): SeanceSynchro => ({
   id,
+  profilId,
   leconId: 'n0-u1-l1',
   debutMs: 0,
   dureeS: 60,
@@ -13,8 +20,9 @@ const seance = (id: string): SeanceEnregistree => ({
 
 /** Le serveur d'un compte : les séances dans l'ordre où elles sont arrivées. */
 class FauxServeur {
-  readonly seances: SeanceEnregistree[] = [];
+  readonly seances: SeanceSynchro[] = [];
   profil: ProfilEnLigne | null = null;
+  readonly enfants = new Map<string, ProfilEnfantEnLigne>();
   enLigne = true;
 
   pour(): Distant {
@@ -38,19 +46,45 @@ class FauxServeur {
         verifier();
         this.profil = p;
       },
+      profilsEnfants: async () => (verifier(), [...this.enfants.values()]),
+      ecrireProfilEnfant: async (p) => {
+        verifier();
+        this.enfants.set(p.id, p);
+      },
     };
   }
 }
 
+type EnfantLocal = ProfilEnfantEnLigne & { synchronise: boolean };
+
 class FauxAppareil implements Local {
-  journal: SeanceEnregistree[] = [];
+  journal: SeanceSynchro[] = [];
   profilLocal: ProfilEnLigne = { modifieLe: 0, donnees: '{}' };
+  enfants = new Map<string, EnfantLocal>();
   private readonly dejaEnvoyees = new Set<string>();
   private dernierCurseur: string | null = null;
+  private enLigneAvant = new Set<string>();
 
-  seances = () => this.journal;
-  ajouterSeances = async (s: readonly SeanceEnregistree[]) => {
-    this.journal = [...this.journal, ...s];
+  private synchronisable = (s: SeanceSynchro) =>
+    s.profilId === null || this.enfants.get(s.profilId)?.synchronise === true;
+  seances = () => this.journal.filter(this.synchronisable);
+  ajouterSeances = async (s: readonly SeanceSynchro[]) => {
+    this.journal = [
+      ...this.journal,
+      ...s.filter((t) => t.profilId === null || this.enfants.has(t.profilId)),
+    ];
+  };
+  profilsEnfants = () => [...this.enfants.values()];
+  appliquerProfilEnfant = async (p: ProfilEnfantEnLigne) => {
+    this.enfants.set(p.id, { ...p, synchronise: true });
+  };
+  desactiverProfilEnfant = async (id: string) => {
+    const p = this.enfants.get(id);
+    if (p) this.enfants.set(id, { ...p, synchronise: false });
+  };
+  profilsEnLigne = async () => new Set(this.enLigneAvant);
+  retenirProfilsEnLigne = async (ids: ReadonlySet<string>) => {
+    this.enLigneAvant = new Set(ids);
   };
   profil = () => this.profilLocal;
   appliquerProfil = async (p: ProfilEnLigne) => {
@@ -106,5 +140,49 @@ describe('synchroniser', () => {
     pc.journal.push(seance('x'.repeat(40)), seance('pc-1'));
     expect(await synchroniser(pc, serveur.pour())).toEqual({ recues: 0, envoyees: 1 });
     expect(serveur.seances.map((s) => s.id)).toEqual(['pc-1']);
+  });
+
+  it('un enfant activé sur le PC retrouve son profil et ses séances sur le téléphone', async () => {
+    const serveur = new FauxServeur();
+    const pc = new FauxAppareil();
+    const telephone = new FauxAppareil();
+    pc.enfants.set('lea', {
+      id: 'lea',
+      modifieLe: 5,
+      donnees: '{"pseudo":"Léa"}',
+      synchronise: true,
+    });
+    pc.enfants.set('tom', {
+      id: 'tom',
+      modifieLe: 5,
+      donnees: '{"pseudo":"Tom"}',
+      synchronise: false,
+    });
+    pc.journal.push(seance('lea-1', 'lea'), seance('tom-1', 'tom'));
+
+    await synchroniser(pc, serveur.pour());
+    await synchroniser(telephone, serveur.pour());
+
+    // Tom n'a pas été activé : rien de lui ne quitte le PC.
+    expect([...serveur.enfants.keys()]).toEqual(['lea']);
+    expect(telephone.enfants.get('lea')).toMatchObject({ synchronise: true, modifieLe: 5 });
+    expect(telephone.journal.map((s) => s.id)).toEqual(['lea-1']);
+  });
+
+  it('un enfant effacé en ligne depuis un appareil n’y revient pas par l’autre', async () => {
+    const serveur = new FauxServeur();
+    const pc = new FauxAppareil();
+    const telephone = new FauxAppareil();
+    pc.enfants.set('lea', { id: 'lea', modifieLe: 5, donnees: '{}', synchronise: true });
+    await synchroniser(pc, serveur.pour());
+    await synchroniser(telephone, serveur.pour());
+
+    // Le téléphone désactive Léa : ses données en ligne sont effacées.
+    serveur.enfants.delete('lea');
+    await telephone.desactiverProfilEnfant('lea');
+    await synchroniser(pc, serveur.pour());
+
+    expect(serveur.enfants.has('lea')).toBe(false);
+    expect(pc.enfants.get('lea')?.synchronise).toBe(false);
   });
 });

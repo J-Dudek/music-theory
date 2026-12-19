@@ -6,6 +6,8 @@ import { Local, synchroniser } from './synchroniser';
 const CURSEUR = 'curseur';
 /** Présent seulement si un compte a été connecté sur cet appareil. */
 const COMPTE = 'compte';
+/** Profils d'enfants que le serveur avait à la dernière synchro. */
+const PROFILS_EN_LIGNE = 'profilsEnLigne';
 
 export type EtatSynchro =
   | { etat: 'deconnecte' }
@@ -31,6 +33,7 @@ export class Synchro {
   private readonly courant = signal<EtatSynchro>({ etat: 'deconnecte' });
   private utilisateurId: string | null = null;
   private enAttente = false;
+  private passe: Promise<void> | null = null;
 
   readonly etat = this.courant.asReadonly();
 
@@ -43,7 +46,7 @@ export class Synchro {
   constructor() {
     // Une nouvelle séance dans le journal part dès que possible.
     effect(() => {
-      void this.journal.seancesTitulaire().length;
+      void this.journal.seancesSynchronisees().length;
       untracked(() => void this.synchroniser());
     });
     addEventListener('online', () => void this.synchroniser());
@@ -106,6 +109,24 @@ export class Synchro {
     await this.oublier();
   }
 
+  /**
+   * L'adulte connecté choisit d'envoyer, ou non, le profil d'un enfant sur son compte.
+   * Arrêter efface ce qui est en ligne ; ce qui est sur l'appareil reste.
+   */
+  async synchroniserProfil(id: string, oui: boolean): Promise<void> {
+    // Activer suffit : la synchro part d'elle-même quand le journal à envoyer change.
+    if (oui) return this.journal.definirSynchronise(id, true);
+    await this.effacerEnLigne(id);
+  }
+
+  /** Un profil synchronisé est d'abord effacé en ligne : sinon il reviendrait. */
+  async supprimerProfil(id: string): Promise<void> {
+    if (this.journal.profils().find((p) => p.id === id)?.synchronise) {
+      await this.effacerEnLigne(id);
+    }
+    await this.journal.supprimerProfil(id);
+  }
+
   async synchroniser(): Promise<void> {
     const etat = this.courant();
     if (etat.etat !== 'connecte' || etat.sessionPerdue || !this.utilisateurId) return;
@@ -115,12 +136,18 @@ export class Synchro {
     }
     this.courant.set({ ...etat, enCours: true });
     let erreur = false;
+    const id = this.utilisateurId;
+    this.passe = (async () => {
+      await synchroniser(this.local(), (await this.serveur()).distant(id));
+    })();
     try {
-      await synchroniser(this.local(), (await this.serveur()).distant(this.utilisateurId));
+      await this.passe;
     } catch (e) {
       // Serveur éteint ou réseau coupé : on réessaiera à la prochaine occasion.
       console.warn('Synchro reportée', e);
       erreur = true;
+    } finally {
+      this.passe = null;
     }
     const apres = this.courant();
     if (apres.etat !== 'connecte') return;
@@ -152,12 +179,45 @@ export class Synchro {
     this.utilisateurId = null;
     this.courant.set({ etat: 'deconnecte' });
     await this.journal.oublierSynchro();
+    // Un autre compte connecté plus tard ne doit rien recevoir sans un nouveau choix.
+    for (const p of this.journal.profils()) {
+      if (p.synchronise) await this.journal.definirSynchronise(p.id, false);
+    }
+  }
+
+  private async effacerEnLigne(id: string): Promise<void> {
+    const etat = this.courant();
+    if (etat.etat !== 'connecte' || etat.sessionPerdue || !this.utilisateurId) {
+      throw new Error('Connexion requise.');
+    }
+    // Une synchro en cours pourrait renvoyer le profil juste après l'effacement.
+    await this.passe?.catch(() => undefined);
+    await this.journal.definirSynchronise(id, false);
+    try {
+      await (await this.serveur()).effacerProfilEnfant(id);
+    } catch (e) {
+      await this.journal.definirSynchronise(id, true);
+      throw e;
+    }
+    await this.journal.oublierEnvoyees(id);
+    const ids = await this.profilsEnLigne();
+    ids.delete(id);
+    await this.retenirProfilsEnLigne(ids);
+  }
+
+  private async profilsEnLigne(): Promise<Set<string>> {
+    const valeur = await this.journal.lireEtatSynchro(PROFILS_EN_LIGNE);
+    return new Set(valeur ? (JSON.parse(valeur) as string[]) : []);
+  }
+
+  private retenirProfilsEnLigne(ids: ReadonlySet<string>): Promise<void> {
+    return this.journal.ecrireEtatSynchro(PROFILS_EN_LIGNE, JSON.stringify([...ids]));
   }
 
   private local(): Local {
     const j = this.journal;
     return {
-      seances: () => j.seancesTitulaire(),
+      seances: () => j.seancesSynchronisees(),
       ajouterSeances: (s) => j.ajouterSeances(s),
       profil: () => ({ modifieLe: j.modifieLeTitulaire(), donnees: j.reglagesPartages() }),
       appliquerProfil: ({ donnees, modifieLe }) => j.appliquerReglages(donnees, modifieLe),
@@ -165,6 +225,12 @@ export class Synchro {
       marquerEnvoyees: (ids) => j.marquerEnvoyees(ids),
       curseur: () => j.lireEtatSynchro(CURSEUR),
       retenirCurseur: (c) => j.ecrireEtatSynchro(CURSEUR, c),
+      profilsEnfants: () => j.profilsEnfants(),
+      appliquerProfilEnfant: ({ id, donnees, modifieLe }) =>
+        j.appliquerProfilEnfant(id, donnees, modifieLe),
+      desactiverProfilEnfant: (id) => j.definirSynchronise(id, false),
+      profilsEnLigne: () => this.profilsEnLigne(),
+      retenirProfilsEnLigne: (ids) => this.retenirProfilsEnLigne(ids),
     };
   }
 }

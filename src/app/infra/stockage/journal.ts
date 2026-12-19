@@ -1,5 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
+import type { SeanceSynchro } from '../synchro/synchroniser';
 import { BaseSolfa, Profil, SeanceStockee } from './base';
 import { FORMAT_SAUVEGARDE, lireSauvegarde, Sauvegarde, VERSION_SAUVEGARDE } from './sauvegarde';
 
@@ -17,7 +18,25 @@ export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe' | 'modifieLe'> = {
   but: 'aucun',
   instrument: 'aucun',
   entendre: 'piano',
+  synchronise: false,
 };
+
+/** Ce qui voyage d'un appareil à l'autre : ni l'identifiant local ni les dates. */
+function reglagesDe(profil: Profil): string {
+  const reglages: Partial<Profil> = { ...profil };
+  delete reglages.id;
+  delete reglages.creeLe;
+  delete reglages.modifieLe;
+  delete reglages.synchronise;
+  return JSON.stringify(reglages);
+}
+
+function lireReglages(json: string): Partial<Profil> | null {
+  const recus: unknown = JSON.parse(json);
+  return typeof recus === 'object' && recus !== null && !Array.isArray(recus)
+    ? (recus as Partial<Profil>)
+    : null;
+}
 
 /**
  * Profils et journal des séances, gardés sur l'appareil. Le journal ne fait que grandir :
@@ -40,10 +59,17 @@ export class Journal {
   );
   /** Séances du profil actif. */
   readonly seances = computed(() => this.toutes().filter((s) => s.profilId === this.profil().id));
-  /** Séances du titulaire, les seules synchronisées. */
-  readonly seancesTitulaire = computed(() =>
-    this.toutes().filter((s) => s.profilId === PROFIL_LOCAL),
-  );
+  /** Séances qui partent avec la synchro : celles du titulaire et des enfants choisis. */
+  readonly seancesSynchronisees = computed<SeanceSynchro[]>(() => {
+    const choisis = new Set(
+      this.tousProfils()
+        .filter((p) => p.synchronise && p.id !== PROFIL_LOCAL)
+        .map((p) => p.id),
+    );
+    return this.toutes()
+      .filter((s) => s.profilId === PROFIL_LOCAL || choisis.has(s.profilId))
+      .map((s) => ({ ...s, profilId: s.profilId === PROFIL_LOCAL ? null : s.profilId }));
+  });
   readonly vide = computed(() => this.seances().length === 0);
 
   nombreSeances(profilId: string): number {
@@ -114,23 +140,20 @@ export class Journal {
     if (this.actif() === id) this.choisirProfil(PROFIL_LOCAL);
   }
 
-  /** Réglages partagés entre appareils : ni l'identifiant local ni les dates. */
+  /** Réglages du titulaire partagés entre appareils. */
   reglagesPartages(): string {
-    const reglages: Partial<Profil> = { ...this.titulaire() };
-    delete reglages.id;
-    delete reglages.creeLe;
-    delete reglages.modifieLe;
-    return JSON.stringify(reglages);
+    return reglagesDe(this.titulaire());
   }
 
   /** Reprend les réglages du titulaire venus d'un autre appareil, avec leur date. */
   async appliquerReglages(json: string, modifieLe: number): Promise<void> {
-    const recus: unknown = JSON.parse(json);
-    if (typeof recus !== 'object' || recus === null || Array.isArray(recus)) return;
+    const recus = lireReglages(json);
+    if (!recus) return;
     await this.enregistrer({
       ...PROFIL_PAR_DEFAUT,
-      ...(recus as Partial<Profil>),
+      ...recus,
       id: PROFIL_LOCAL,
+      synchronise: false,
       creeLe: this.titulaire().creeLe || Date.now(),
       modifieLe,
     });
@@ -141,12 +164,48 @@ export class Journal {
     return this.titulaire().modifieLe;
   }
 
-  /** Séances du titulaire venues d'un autre appareil ; celles déjà connues sont ignorées. */
-  async ajouterSeances(seances: readonly SeanceEnregistree[]): Promise<void> {
+  /** Profils d'enfants, tels que la synchro les compare. */
+  profilsEnfants(): { id: string; modifieLe: number; synchronise: boolean; donnees: string }[] {
+    return this.tousProfils()
+      .filter((p) => p.id !== PROFIL_LOCAL)
+      .map((p) => ({
+        id: p.id,
+        modifieLe: p.modifieLe,
+        synchronise: p.synchronise,
+        donnees: reglagesDe(p),
+      }));
+  }
+
+  /** Profil d'enfant venu d'un autre appareil : créé ou mis à jour, et synchronisé. */
+  async appliquerProfilEnfant(id: string, json: string, modifieLe: number): Promise<void> {
+    const recus = lireReglages(json);
+    if (!recus || id === PROFIL_LOCAL) return;
+    const existant = this.tousProfils().find((p) => p.id === id);
+    await this.enregistrer({
+      ...PROFIL_PAR_DEFAUT,
+      ...recus,
+      id,
+      synchronise: true,
+      creeLe: existant?.creeLe || modifieLe,
+      modifieLe,
+    });
+  }
+
+  /** Choix de l'adulte : il ne change pas les réglages, donc pas leur date. */
+  async definirSynchronise(id: string, synchronise: boolean): Promise<void> {
+    const profil = this.tousProfils().find((p) => p.id === id);
+    if (!profil || id === PROFIL_LOCAL) return;
+    await this.enregistrer({ ...profil, synchronise });
+  }
+
+  /** Séances venues d'un autre appareil, chacune dans son profil ; les connues sont ignorées. */
+  async ajouterSeances(seances: readonly SeanceSynchro[]): Promise<void> {
     const connues = new Set(this.toutes().map((s) => s.id));
+    const profils = new Set(this.tousProfils().map((p) => p.id));
     const nouvelles = seances
       .filter((s) => !connues.has(s.id))
-      .map((s) => ({ ...s, profilId: PROFIL_LOCAL }));
+      .map(({ profilId, ...s }) => ({ ...s, profilId: profilId ?? PROFIL_LOCAL }))
+      .filter((s) => profils.has(s.profilId));
     if (nouvelles.length === 0) return;
     await this.base.seances.bulkAdd(nouvelles);
     this.toutes.update((l) => [...l, ...nouvelles].sort((a, b) => a.debutMs - b.debutMs));
@@ -154,6 +213,14 @@ export class Journal {
 
   async seancesEnvoyees(): Promise<Set<string>> {
     return new Set(await this.base.envoyees.toCollection().primaryKeys());
+  }
+
+  /** Séances d'un profil effacées en ligne : elles repartiront s'il est réactivé. */
+  async oublierEnvoyees(profilId: string): Promise<void> {
+    const ids = this.toutes()
+      .filter((s) => s.profilId === profilId)
+      .map((s) => s.id);
+    await this.base.envoyees.bulkDelete(ids);
   }
 
   async marquerEnvoyees(ids: readonly string[]): Promise<void> {

@@ -24,6 +24,8 @@ export interface Profil {
   creeLe: number;
   /** Dernière modification (ms) : entre deux appareils, la plus récente l'emporte. */
   modifieLe: number;
+  /** Profil d'enfant envoyé sur le compte de l'adulte, s'il l'a choisi ; toujours faux sinon. */
+  synchronise: boolean;
 }
 
 export interface SeanceStockee extends SeanceEnregistree {
