@@ -15,6 +15,20 @@ export interface AmbianceConfig {
   vitesseJugee: boolean;
   /** Pas de compte en ligne proposé aux mineurs : aucun e-mail ni consentement à recueillir. */
   comptePossible: boolean;
+  /** Questions au plus par séance ⚙️ ; null : le nombre prévu par la leçon. */
+  questionsMax: number | null;
+  /** Temps restant : caché (Enfant), barre seule (Adulte), barre et secondes (Ado). */
+  chrono: 'masque' | 'discret' | 'visible';
+  /** Seul écran qui change de forme : carte d'îles, paliers ou liste. */
+  vueParcours: 'carte' | 'paliers' | 'liste';
+  /** Sur la carte, le niveau n est l'île n + 1 : les textes doivent suivre. */
+  niveauxEnIles: boolean;
+  /** Page Progrès : collection d'instruments et d'autocollants, records ou statistiques. */
+  recompenses: 'collection' | 'records' | 'statistiques';
+  /** Un « Pourquoi ? » dépliable sous chaque consigne. */
+  pourquoi: boolean;
+  /** Consignes lues à voix haute au début de chaque question. */
+  consignesLues: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -25,6 +39,13 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'nature',
     vitesseJugee: false,
     comptePossible: false,
+    questionsMax: 6,
+    chrono: 'masque',
+    vueParcours: 'carte',
+    niveauxEnIles: true,
+    recompenses: 'collection',
+    pourquoi: false,
+    consignesLues: true,
   },
   ado: {
     id: 'ado',
@@ -33,6 +54,13 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'moderne',
     vitesseJugee: true,
     comptePossible: false,
+    questionsMax: null,
+    chrono: 'visible',
+    vueParcours: 'paliers',
+    niveauxEnIles: false,
+    recompenses: 'records',
+    pourquoi: false,
+    consignesLues: false,
   },
   adulte: {
     id: 'adulte',
@@ -41,6 +69,13 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     themeJ6n: 'nature',
     vitesseJugee: true,
     comptePossible: true,
+    questionsMax: null,
+    chrono: 'discret',
+    vueParcours: 'liste',
+    niveauxEnIles: false,
+    recompenses: 'statistiques',
+    pourquoi: true,
+    consignesLues: false,
   },
 };
 

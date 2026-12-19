@@ -136,3 +136,31 @@ abbr {
     padding-inline-start: var(--j6n-space-3);
   }
 }
+
+.records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--j6n-space-3);
+  margin: 0;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--j6n-space-1);
+}
+
+.record dd {
+  order: -1;
+}
+
+.record dt {
+  color: var(--j6n-text-muted);
+  font-size: var(--j6n-text-sm);
+}
+
+.record dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

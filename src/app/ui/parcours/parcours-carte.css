@@ -1,0 +1,167 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-6);
+}
+
+.ile {
+  --pierre: var(--solfa-cible-tactile);
+  display: grid;
+  gap: var(--j6n-space-3);
+  padding: var(--j6n-space-5) var(--j6n-space-4);
+  border-radius: var(--j6n-radius-lg);
+  background: var(--j6n-accent-soft);
+}
+
+.ile__titre {
+  display: grid;
+  margin: 0;
+  font-size: var(--j6n-text-2xl);
+  font-weight: 800;
+}
+
+.ile__numero {
+  font-size: var(--j6n-text-sm);
+  font-weight: 800;
+  color: var(--j6n-accent-strong);
+  text-transform: uppercase;
+  letter-spacing: var(--j6n-tracking-wide);
+}
+
+.chemin {
+  position: relative;
+}
+
+/* La mascotte dépasse au-dessus de sa pierre : sur la première, elle couvrirait le titre. */
+.chemin--guide-en-tete {
+  margin-block-start: var(--j6n-space-8);
+}
+
+/* Le tracé va d'un centre de pierre à l'autre : il est décalé d'une demi-pierre de chaque côté. */
+.chemin__trace {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--pierre) / 2);
+  inline-size: calc(100% - var(--pierre));
+  block-size: 100%;
+  overflow: visible;
+}
+
+.chemin__trace path {
+  fill: none;
+  stroke: var(--j6n-accent);
+  stroke-width: 4;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pierres {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pierre {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--j6n-space-3);
+  padding-inline-start: calc(var(--decalage) * (100% - var(--pierre)));
+}
+
+.pierre.a-droite {
+  flex-direction: row-reverse;
+  padding-inline-start: 0;
+  padding-inline-end: calc((1 - var(--decalage)) * (100% - var(--pierre)));
+}
+
+.pierre__rond {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--pierre);
+  block-size: var(--pierre);
+  border: 3px solid var(--j6n-accent);
+  border-radius: 50%;
+  background: var(--j6n-accent);
+  color: var(--j6n-text-invert);
+  font-size: var(--j6n-text-xl);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--j6n-shadow-sm);
+}
+
+.pierre__rond[data-genre='defi'] {
+  border-radius: var(--j6n-radius-lg);
+}
+
+.pierre__rond[data-etat='ouverte'],
+.pierre__rond[data-etat='ratee'] {
+  background: var(--j6n-surface);
+  color: var(--j6n-accent-strong);
+  border-width: 4px;
+}
+
+.pierre__rond[aria-current='step'] {
+  box-shadow:
+    0 0 0 6px var(--j6n-accent-soft),
+    var(--j6n-shadow-md);
+}
+
+.pierre__rond[data-etat='verrouillee'] {
+  background: var(--j6n-surface);
+  border-style: dashed;
+  border-color: var(--j6n-border-strong);
+  color: var(--j6n-text-muted);
+  box-shadow: none;
+}
+
+a.pierre__rond:focus-visible {
+  outline: 3px solid var(--j6n-text);
+  outline-offset: 3px;
+}
+
+.pierre__titre {
+  font-weight: 700;
+  line-height: var(--j6n-leading-tight);
+  max-inline-size: 11rem;
+}
+
+.pierre.a-droite .pierre__titre {
+  text-align: end;
+}
+
+.pierre:has([data-etat='verrouillee']) .pierre__titre {
+  color: var(--j6n-text-muted);
+  font-weight: 600;
+}
+
+.pierre__ancre {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Le guide se tient sur la pierre à faire, sans prendre de place dans la rangée. */
+.pierre__guide {
+  position: absolute;
+  inset-block-end: 70%;
+  inset-inline-start: 62%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pierre__guide {
+    animation: sautille 2.4s var(--j6n-ease) infinite;
+  }
+}
+
+@keyframes sautille {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}

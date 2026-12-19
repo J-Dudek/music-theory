@@ -1,0 +1,83 @@
+@for (ile of iles(); track ile.id) {
+  <section class="ile" [attr.data-etat]="ile.etat" [attr.aria-labelledby]="'ile-' + ile.id">
+    <h2 class="ile__titre" [id]="'ile-' + ile.id">
+      <span class="ile__numero">Île {{ ile.numero }}</span>
+      {{ ile.titre }}
+    </h2>
+    <div
+      class="chemin"
+      [class.chemin--guide-en-tete]="ile.pierres[0]?.ici"
+      [style.height.px]="ile.hauteur"
+    >
+      <svg
+        class="chemin__trace"
+        [attr.viewBox]="'0 0 100 ' + ile.hauteur"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path [attr.d]="ile.chemin" vector-effect="non-scaling-stroke" />
+      </svg>
+      <ol class="pierres">
+        @for (p of ile.pierres; track p.id) {
+          <li
+            class="pierre"
+            [style.--decalage]="p.decalage"
+            [style.height.px]="rangee"
+            [class.a-droite]="p.decalage > 0.6"
+          >
+            <span class="pierre__ancre">
+              @if (p.accessible) {
+                <a
+                  class="pierre__rond"
+                  [routerLink]="['/etape', p.id]"
+                  [attr.data-etat]="p.etat"
+                  [attr.data-genre]="p.genre"
+                  [attr.aria-label]="p.nom"
+                  [attr.aria-current]="p.ici ? 'step' : null"
+                >
+                  <ng-container *ngTemplateOutlet="marque; context: { p }" />
+                </a>
+              } @else {
+                <span
+                  class="pierre__rond"
+                  data-etat="verrouillee"
+                  [attr.data-genre]="p.genre"
+                  [attr.aria-label]="p.nom"
+                  role="img"
+                >
+                  <ng-container *ngTemplateOutlet="marque; context: { p }" />
+                </span>
+              }
+              @if (p.ici) {
+                <app-mascotte class="pierre__guide" [taille]="58" [salue]="true" />
+              }
+            </span>
+            <span class="pierre__titre" aria-hidden="true">{{ p.titre }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+}
+
+<ng-template #marque let-p="p">
+  <span aria-hidden="true">
+    @switch (p.etat) {
+      @case ('verrouillee') {
+        ·
+      }
+      @case ('doree') {
+        ★
+      }
+      @case ('ouverte') {
+        {{ p.genre === 'defi' ? '★' : p.numero }}
+      }
+      @case ('ratee') {
+        ↻
+      }
+      @default {
+        ✓
+      }
+    }
+  </span>
+</ng-template>

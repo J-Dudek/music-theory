@@ -43,71 +43,98 @@
     </ul>
   </section>
 
-  <section class="j6n-card bloc" aria-labelledby="titre-lentes">
-    <h2 id="titre-lentes">Notes à lire plus vite</h2>
-    @if (lentes().length === 0) {
-      <p class="j6n-muted">
-        Il faut avoir lu chaque note juste au moins trois fois pour mesurer ton temps.
-      </p>
-    } @else {
-      <p class="j6n-muted">
-        Temps médian de tes réponses justes. Le but : moins de {{ seuil }} par note.
-      </p>
-      <ul class="barres">
-        @for (n of lentes(); track n.nom) {
-          <li class="barre">
-            <span class="barre__nom">{{ n.nom }}</span>
-            <span class="barre__piste" aria-hidden="true">
-              <span class="barre__trait" [style.inline-size.%]="n.part * 100"></span>
-            </span>
-            <span class="barre__valeur">
-              {{ n.temps }}
-              @if (!n.lente) {
-                <span class="j6n-sr-only">, objectif atteint</span>
-                <span aria-hidden="true"> ✓</span>
-              }
-            </span>
-          </li>
-        }
-      </ul>
+  @switch (recompenses()) {
+    @case ('collection') {
+      <app-collection />
     }
-  </section>
+    @case ('records') {
+      <section class="j6n-card bloc" aria-labelledby="titre-records">
+        <h2 id="titre-records">Tes records</h2>
+        <dl class="records">
+          <div class="record">
+            <dt>Bonnes réponses d'affilée</dt>
+            <dd class="compte">{{ records().meilleureSerie }}</dd>
+          </div>
+          <div class="record">
+            <dt>Séances sans faute</dt>
+            <dd class="compte">{{ records().seancesSansFaute }}</dd>
+          </div>
+          <div class="record">
+            <dt>Séances jouées</dt>
+            <dd class="compte">{{ records().seances }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+  }
 
-  <section class="j6n-card bloc" aria-labelledby="titre-semaines">
-    <h2 id="titre-semaines">Tes huit dernières semaines</h2>
-    <div class="j6n-table-wrap">
-      <table class="j6n-table semaines">
-        <thead>
-          <tr>
-            <th scope="col">Semaine</th>
-            <th scope="col">Jours</th>
-            <th scope="col"><abbr title="Minutes">Min.</abbr></th>
-            <th scope="col">Justes</th>
-            <th scope="col">Par note</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of semaines(); track s.lundi) {
-            <tr>
-              <th scope="row">{{ s.libelle }}</th>
-              <td>
-                <span class="jours">
-                  <span class="jours__piste" aria-hidden="true">
-                    <span
-                      class="jours__trait"
-                      [style.inline-size.%]="(s.joursActifs / 7) * 100"
-                    ></span>
-                  </span>
-                  {{ s.joursActifs }}
-                </span>
-              </td>
-              <td>{{ s.minutes }}</td>
-              <td>{{ s.justes }}</td>
-              <td>{{ s.temps }}</td>
-            </tr>
+  @if (recompenses() !== 'collection') {
+    <section class="j6n-card bloc" aria-labelledby="titre-lentes">
+      <h2 id="titre-lentes">Notes à lire plus vite</h2>
+      @if (lentes().length === 0) {
+        <p class="j6n-muted">
+          Il faut avoir lu chaque note juste au moins trois fois pour mesurer ton temps.
+        </p>
+      } @else {
+        <p class="j6n-muted">
+          Temps médian de tes réponses justes. Le but : moins de {{ seuil }} par note.
+        </p>
+        <ul class="barres">
+          @for (n of lentes(); track n.nom) {
+            <li class="barre">
+              <span class="barre__nom">{{ n.nom }}</span>
+              <span class="barre__piste" aria-hidden="true">
+                <span class="barre__trait" [style.inline-size.%]="n.part * 100"></span>
+              </span>
+              <span class="barre__valeur">
+                {{ n.temps }}
+                @if (!n.lente) {
+                  <span class="j6n-sr-only">, objectif atteint</span>
+                  <span aria-hidden="true"> ✓</span>
+                }
+              </span>
+            </li>
           }
-        </tbody>
-      </table>
-    </div>
-  </section>
+        </ul>
+      }
+    </section>
+
+    <section class="j6n-card bloc" aria-labelledby="titre-semaines">
+      <h2 id="titre-semaines">Tes huit dernières semaines</h2>
+      <div class="j6n-table-wrap">
+        <table class="j6n-table semaines">
+          <thead>
+            <tr>
+              <th scope="col">Semaine</th>
+              <th scope="col">Jours</th>
+              <th scope="col"><abbr title="Minutes">Min.</abbr></th>
+              <th scope="col">Justes</th>
+              <th scope="col">Par note</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of semaines(); track s.lundi) {
+              <tr>
+                <th scope="row">{{ s.libelle }}</th>
+                <td>
+                  <span class="jours">
+                    <span class="jours__piste" aria-hidden="true">
+                      <span
+                        class="jours__trait"
+                        [style.inline-size.%]="(s.joursActifs / 7) * 100"
+                      ></span>
+                    </span>
+                    {{ s.joursActifs }}
+                  </span>
+                </td>
+                <td>{{ s.minutes }}</td>
+                <td>{{ s.justes }}</td>
+                <td>{{ s.temps }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
 }

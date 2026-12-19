@@ -73,7 +73,7 @@
           <div class="retour" [class.est-juste]="c.juste" role="status">
             <p class="retour__verdict">
               <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span>
-              {{ c.juste ? 'Juste.' : 'Pas cette fois.' }}
+              {{ verdict() }}
             </p>
             @if (c.explication) {
               <p class="retour__explication">{{ c.explication }}</p>
@@ -87,8 +87,8 @@
       }
       @case ('fin') {
         <section class="j6n-card fin" aria-live="polite">
-          <h2>{{ justes() }} sur {{ questions().length }}.</h2>
-          <p>{{ phraseConsolider() ?? 'Tout est juste. Bien joué.' }}</p>
+          <h2>{{ bilan().titre }}</h2>
+          <p>{{ bilan().phrase }}</p>
           @switch (enregistrement()) {
             @case ('fait') {
               @if (xpGagne(); as xp) {

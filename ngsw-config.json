@@ -14,7 +14,7 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/polices/**", "/media/**", "/icones/**"]
+        "files": ["/polices/**", "/typo/**", "/media/**", "/icones/**"]
       }
     }
   ]

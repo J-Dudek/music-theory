@@ -14,6 +14,10 @@ test.describe('parcours et séance', () => {
     await page.getByRole('button', { name: 'Suite' }).click();
     await page.getByRole('button', { name: 'C’est parti' }).click();
 
+    // En Adulte, chaque consigne a son « Pourquoi ? » dépliable.
+    await page.getByText('Pourquoi ?').click();
+    await expect(page.getByText(/Lignes et interlignes se comptent/)).toBeVisible();
+
     for (let i = 1; i <= 10; i++) {
       await expect(page.getByText(`Question ${i} sur 10`)).toBeVisible();
       // Au clavier : flèches puis Entrée, comme le prévoit E2.
@@ -35,6 +39,59 @@ test.describe('parcours et séance', () => {
     // Le journal survit au rechargement.
     await page.reload();
     await expect(page.getByRole('link', { name: /Les cinq lignes.*Faite/ })).toBeVisible();
+  });
+
+  test('en ambiance Enfant, la séance est plus courte et le ton s’adapte', async ({ page }) => {
+    // Synthèse vocale simulée : on note ce qui est lu.
+    await page.addInitScript(() => {
+      const dits: string[] = [];
+      Object.assign(window, { dits });
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: {
+          speak: (u: SpeechSynthesisUtterance) => {
+            dits.push(u.text);
+            setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+          },
+          cancel: () => undefined,
+          getVoices: () => [],
+        },
+      });
+    });
+    await page.goto('/reglages');
+    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.goto('/etape/n0-u1-l1');
+    await page.getByRole('button', { name: 'Suite' }).click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await expect(page.getByText('Pourquoi ?')).toHaveCount(0);
+    const dits = () => page.evaluate(() => (window as unknown as { dits: string[] }).dits);
+    await expect
+      .poll(dits)
+      .toEqual([expect.stringMatching(/^Touche l[ae] .+ \(compté depuis le bas\)\.$/)]);
+    await page.getByRole('button', { name: 'Réécouter la consigne' }).click();
+    await expect.poll(async () => (await dits()).length).toBe(2);
+    for (let i = 1; i <= 6; i++) {
+      await expect(page.getByText(`Question ${i} sur 6`)).toBeVisible();
+      await page.locator('.bande').nth(3).click();
+      await expect(page.getByRole('status')).toContainText(/Bravo|Presque/);
+      await page.getByRole('button', { name: /Continuer|Voir le bilan/ }).click();
+    }
+    await expect(page.getByRole('heading', { name: /sur 6 !/ })).toBeVisible();
+  });
+
+  test('le parcours prend la forme de l’ambiance : îles, paliers ou liste', async ({ page }) => {
+    await page.goto('/reglages');
+    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.getByRole('link', { name: 'Parcours', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Île 1/ })).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toHaveAccessibleName(
+      /Les cinq lignes, À faire/,
+    );
+
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    await page.getByLabel('Ambiance').selectOption({ label: 'Ado' });
+    await page.getByRole('link', { name: 'Parcours', exact: true }).click();
+    await expect(page.getByRole('progressbar', { name: 'Paliers faits, niveau 0' })).toBeVisible();
+    await expect(page.locator('[aria-current="step"]')).toContainText('À toi');
   });
 
   test('refuse un fichier qui n’est pas une sauvegarde', async ({ page }) => {

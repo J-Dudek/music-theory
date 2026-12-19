@@ -5,10 +5,13 @@ import { serie } from '../../domaine/progression/serie';
 import { Journal } from '../../infra/stockage/journal';
 import { ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
+import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { ParcoursCarte } from '../../ui/parcours/parcours-carte';
+import { ParcoursPaliers } from '../../ui/parcours/parcours-paliers';
 
 @Component({
   selector: 'app-accueil',
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, ParcoursCarte, ParcoursPaliers],
   templateUrl: './accueil.html',
   styleUrl: './accueil.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,6 +20,8 @@ export class Accueil {
   protected readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
   protected readonly etatAffiche = ETAT_AFFICHE;
+  private readonly ambiance = inject(AmbianceService);
+  protected readonly vue = computed(() => this.ambiance.config().vueParcours);
 
   protected readonly prochaine = this.parcours.prochaine;
   /** Au début d'un niveau, celui qui lit déjà peut le passer en réussissant son défi. */
@@ -26,7 +31,12 @@ export class Accueil {
     const premiere = this.parcours.etapes.find((e) => e.niveau === p.niveau);
     const defi = this.parcours.etapes.find((e) => e.niveau === p.niveau && e.genre === 'defi');
     return premiere?.id === p.id && defi && this.parcours.etat(defi.id) === 'ouverte'
-      ? { ...defi, niveau: p.niveau }
+      ? {
+          ...defi,
+          ...(this.ambiance.config().niveauxEnIles
+            ? { du: `de l’île ${p.niveau + 1}`, tout: 'toute l’île' }
+            : { du: `du niveau ${p.niveau}`, tout: 'tout le niveau' }),
+        }
       : null;
   });
   protected readonly xp = computed(() => this.parcours.bilan().xp);

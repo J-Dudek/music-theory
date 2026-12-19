@@ -1,0 +1,29 @@
+import { TypeExercice } from '../../domaine/exercices/registre';
+
+/** Ambiance Adulte : à quoi sert chaque type d'exercice, en deux phrases au plus. */
+export const POURQUOI: Record<TypeExercice, string> = {
+  'nommer-note':
+    'Nommer une note sans compter les lignes, c’est ce qui permet ensuite de lire en jouant. Le temps est mesuré parce qu’on vise la reconnaissance d’un coup d’œil.',
+  'placer-note':
+    'Placer la note soi-même oblige à retrouver sa place exacte : on apprend la portée dans les deux sens, de la note au nom et du nom à la note.',
+  'toucher-ligne':
+    'Lignes et interlignes se comptent depuis le bas. Les repérer sans hésiter rend chaque note plus facile à situer.',
+  'monte-descend':
+    'Avant même de nommer les notes, voir si la mélodie monte ou descend aide à anticiper ce qu’on va jouer.',
+  pulsation:
+    'La pulsation est le battement régulier sous la musique. Tout le rythme se mesure par rapport à elle : la tenir vient en premier.',
+  'frapper-rythme':
+    'Frapper un rythme écrit, au tempo, c’est déjà le jouer. Les mains retiennent la durée des figures mieux que les yeux seuls.',
+  'choisir-rythme':
+    'Relier ce qu’on entend à ce qui est écrit marche dans les deux sens : on lit mieux un rythme qu’on sait reconnaître à l’oreille.',
+  'completer-mesure':
+    'Chaque mesure contient un nombre fixe de temps. Chercher ce qui manque fait comprendre la valeur de chaque figure.',
+  'lire-suite':
+    'Lire plusieurs notes d’affilée prépare à lire une vraie ligne de musique. Le temps limité pousse à reconnaître plutôt qu’à compter.',
+  oreille:
+    'Entendre comment deux notes s’enchaînent relie ce qu’on lit à ce qu’on entend, et aide à se corriger en jouant.',
+  'lire-melodie':
+    'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
+  doigte:
+    'Associer chaque note à son doigté évite de passer par le nom : à terme, on voit la note et les doigts suivent.',
+};

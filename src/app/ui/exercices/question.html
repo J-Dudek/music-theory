@@ -14,11 +14,11 @@
           class="j6n-btn j6n-btn--sm alteration"
           [class.j6n-btn--secondary]="alteration() !== a.valeur"
           [attr.aria-pressed]="alteration() === a.valeur"
-          [attr.aria-label]="a.libelle"
           [attr.aria-disabled]="verrouillee()"
           (click)="choisirAlteration(a.valeur)"
         >
           <span aria-hidden="true">{{ a.signe }}</span>
+          <span class="j6n-sr-only">{{ a.libelle }}</span>
           <span class="alteration__touche" aria-hidden="true">{{ a.touche }}</span>
         </button>
       }
@@ -183,14 +183,19 @@
     libelle="Une suite de notes sur la portée"
   />
   <div class="suite-etat">
-    <progress
-      class="temps-restant"
-      [max]="q.limiteMs"
-      [value]="restantMs()"
-      aria-label="Temps restant"
-    ></progress>
+    @if (chrono() !== 'masque') {
+      <progress
+        class="temps-restant"
+        [max]="q.limiteMs"
+        [value]="restantMs()"
+        aria-label="Temps restant"
+      ></progress>
+    }
     <span class="j6n-muted" aria-live="off">
-      {{ nomsSuite().length }} / {{ q.notes.length }} · {{ (restantMs() / 1000).toFixed(0) }} s
+      {{ nomsSuite().length }} / {{ q.notes.length }}
+      @if (chrono() === 'visible') {
+        · {{ (restantMs() / 1000).toFixed(0) }} s
+      }
     </span>
   </div>
   <div class="choix" role="group" aria-label="Noms de notes">
@@ -296,5 +301,18 @@
     (click)="validerPistons()"
   >
     Valider
+  </button>
+}
+
+@if (pourquoi(); as texte) {
+  <details class="pourquoi">
+    <summary>Pourquoi ?</summary>
+    <p>{{ texte }}</p>
+  </details>
+}
+
+@if (consignesLues()) {
+  <button type="button" class="j6n-btn j6n-btn--secondary relire" (click)="lireConsigne()">
+    <span aria-hidden="true">🔊</span> Réécouter la consigne
   </button>
 }

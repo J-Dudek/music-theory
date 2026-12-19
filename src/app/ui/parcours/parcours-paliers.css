@@ -1,0 +1,126 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-6);
+}
+
+.niveau {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.niveau__entete {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--j6n-space-2) var(--j6n-space-3);
+}
+
+.niveau__titre {
+  display: grid;
+  margin: 0;
+  font-size: var(--j6n-text-xl);
+  text-transform: uppercase;
+  letter-spacing: var(--j6n-tracking-tight);
+}
+
+.niveau__numero {
+  font-family: var(--j6n-font-mono);
+  font-size: var(--j6n-text-sm);
+  color: var(--j6n-accent);
+}
+
+.niveau__compte {
+  margin: 0;
+  font-family: var(--j6n-font-mono);
+  font-size: var(--j6n-text-lg);
+  font-weight: 700;
+}
+
+.niveau__barre {
+  grid-column: 1 / -1;
+}
+
+.paliers {
+  position: relative;
+  display: grid;
+  gap: var(--j6n-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Le fil qui relie les paliers, derrière leurs numéros. */
+.paliers::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--j6n-space-4);
+  inset-inline-start: calc(var(--j6n-space-3) + 1.25rem);
+  inline-size: 2px;
+  background: var(--j6n-border);
+}
+
+.palier__lien {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: var(--j6n-space-3);
+  min-height: var(--solfa-cible-tactile);
+  padding: var(--j6n-space-2) var(--j6n-space-3);
+  border: var(--j6n-border-width) solid var(--j6n-border);
+  border-radius: var(--j6n-radius-md);
+  background: var(--j6n-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.palier__lien:hover {
+  border-color: var(--j6n-border-strong);
+}
+
+a.palier__lien:focus-visible {
+  outline: 2px solid var(--j6n-accent);
+  outline-offset: 2px;
+}
+
+.palier__numero {
+  display: grid;
+  place-items: center;
+  block-size: 2.5rem;
+  border-radius: var(--j6n-radius-sm);
+  background: var(--j6n-surface-2);
+  font-family: var(--j6n-font-mono);
+  font-size: var(--j6n-text-sm);
+  font-weight: 700;
+}
+
+.palier[data-genre='defi'] .palier__numero {
+  font-size: var(--j6n-text-xs);
+}
+
+.palier:is([data-etat='terminee'], [data-etat='validee'], [data-etat='doree'], [data-etat='passee'])
+  .palier__numero {
+  background: var(--j6n-accent);
+  color: var(--j6n-text-invert);
+}
+
+.palier.est-ici .palier__lien {
+  border-color: var(--j6n-accent);
+  border-width: 2px;
+  box-shadow: var(--j6n-glow);
+}
+
+.palier[data-etat='verrouillee'] .palier__lien {
+  background: transparent;
+  color: var(--j6n-text-muted);
+}
+
+.palier[data-genre='defi'] .palier__titre {
+  font-weight: 800;
+}
+
+.palier__etat {
+  font-size: var(--j6n-text-sm);
+  color: var(--j6n-text-muted);
+  white-space: nowrap;
+}

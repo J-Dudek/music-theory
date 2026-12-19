@@ -1,0 +1,62 @@
+@for (niveau of niveaux(); track niveau.id) {
+  <section class="niveau" [attr.data-etat]="niveau.etat" [attr.aria-labelledby]="'n-' + niveau.id">
+    <header class="niveau__entete">
+      <h2 class="niveau__titre" [id]="'n-' + niveau.id">
+        <span class="niveau__numero">Niveau {{ niveau.numero }}</span>
+        {{ niveau.titre }}
+      </h2>
+      <p class="niveau__compte">{{ niveau.faits }}/{{ niveau.total }}</p>
+      <div
+        class="j6n-progress niveau__barre"
+        role="progressbar"
+        [attr.aria-label]="'Paliers faits, niveau ' + niveau.numero"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="niveau.total"
+        [attr.aria-valuenow]="niveau.faits"
+      >
+        <span
+          class="j6n-progress__bar"
+          [style.--j6n-value]="(niveau.faits / niveau.total) * 100 + '%'"
+        ></span>
+      </div>
+    </header>
+    <ol class="paliers">
+      @for (p of niveau.paliers; track p.id) {
+        <li
+          class="palier"
+          [attr.data-etat]="p.etat"
+          [attr.data-genre]="p.genre"
+          [class.est-ici]="p.ici"
+        >
+          @if (p.accessible) {
+            <a
+              class="palier__lien"
+              [routerLink]="['/etape', p.id]"
+              [attr.aria-current]="p.ici ? 'step' : null"
+            >
+              <ng-container *ngTemplateOutlet="contenu; context: { p }" />
+            </a>
+          } @else {
+            <span class="palier__lien">
+              <ng-container *ngTemplateOutlet="contenu; context: { p }" />
+            </span>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+}
+
+<ng-template #contenu let-p="p">
+  <span class="palier__numero" aria-hidden="true">{{
+    p.genre === 'defi' ? 'DÉFI' : p.numero
+  }}</span>
+  <span class="palier__titre">{{ p.titre }}</span>
+  <span class="palier__etat">
+    @if (p.ici) {
+      <span class="j6n-badge j6n-badge--accent">À toi</span>
+    } @else {
+      <span aria-hidden="true">{{ p.etatAffiche.icone }}</span> {{ p.etatAffiche.libelle }}
+    }
+  </span>
+</ng-template>

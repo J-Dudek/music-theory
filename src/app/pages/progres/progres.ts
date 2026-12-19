@@ -2,11 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { dateCivile } from '../../domaine/progression/calendrier';
 import { IdJalon, jalons } from '../../domaine/progression/jalons';
+import { records } from '../../domaine/progression/records';
 import { joursReussis } from '../../domaine/progression/serie';
 import { SeanceDatee, notesLentes, semainesRecentes } from '../../domaine/progression/statistiques';
 import { Journal } from '../../infra/stockage/journal';
 import { BUT_AFFICHE, jourLocal, libelleCompetence } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
+import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { Collection } from '../../ui/composants/collection/collection';
 
 const SEMAINES = 8;
 const JALON_AFFICHE: Record<IdJalon, string> = {
@@ -24,7 +27,7 @@ function secondes(ms: number): string {
 
 @Component({
   selector: 'app-progres',
-  imports: [RouterLink],
+  imports: [RouterLink, Collection],
   templateUrl: './progres.html',
   styleUrl: './progres.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,12 +35,15 @@ function secondes(ms: number): string {
 export class Progres {
   private readonly journal = inject(Journal);
   private readonly parcours = inject(Parcours);
+  private readonly ambiance = inject(AmbianceService);
   protected readonly secondes = secondes;
 
   private readonly seances = computed<SeanceDatee[]>(() =>
     this.journal.seances().map((s) => ({ ...s, jour: jourLocal(s.debutMs) })),
   );
   protected readonly vide = computed(() => this.seances().length === 0);
+  protected readonly recompenses = computed(() => this.ambiance.config().recompenses);
+  protected readonly records = computed(() => records(this.seances()));
 
   protected readonly lentes = computed(() => {
     const toutes = notesLentes(this.seances());
@@ -85,15 +91,17 @@ export class Progres {
   });
 
   protected readonly jalons = computed(() =>
-    jalons(this.seances(), this.parcours.bilan().maitrises).map((j) => ({
-      ...j,
-      libelle: JALON_AFFICHE[j.id],
-      avancee:
-        j.atteint || j.valeur === null
-          ? null
-          : j.id === 'deux-secondes'
-            ? `meilleure séance : ${secondes(j.valeur)}`
-            : `${j.valeur} sur ${j.cible}`,
-    })),
+    jalons(this.seances(), this.parcours.bilan().maitrises)
+      .filter((j) => j.id !== 'deux-secondes' || this.ambiance.config().vitesseJugee)
+      .map((j) => ({
+        ...j,
+        libelle: JALON_AFFICHE[j.id],
+        avancee:
+          j.atteint || j.valeur === null
+            ? null
+            : j.id === 'deux-secondes'
+              ? `meilleure séance : ${secondes(j.valeur)}`
+              : `${j.valeur} sur ${j.cible}`,
+      })),
   );
 }
