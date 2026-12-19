@@ -11,9 +11,8 @@ import {
   Role,
   TablesDB,
 } from 'appwrite';
-import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import { APPWRITE } from './config';
-import { Distant, ProfilEnLigne } from './synchroniser';
+import { Distant, ProfilEnfantEnLigne, ProfilEnLigne, SeanceSynchro } from './synchroniser';
 
 const PAR_PAGE = 100;
 
@@ -24,11 +23,15 @@ interface LigneSeance extends Models.Row {
   dureeS: number;
   versionContenu: number;
   resultats: string;
+  /** Absent pour les séances du titulaire du compte. */
+  profilId?: string | null;
 }
 
 interface LigneProfil extends Models.Row {
   modifieLe: number;
   donnees: string;
+  /** Renseigné pour les profils d'enfants ; celui du titulaire a pour identifiant le compte. */
+  proprietaire?: string | null;
 }
 
 const existeDeja = (e: unknown) => e instanceof AppwriteException && e.code === 409;
@@ -79,12 +82,33 @@ export class ServeurAppwrite {
     }
   }
 
+  /** Efface en ligne le profil d'un enfant et ses séances (droit de suppression du titulaire). */
+  async effacerProfilEnfant(id: string): Promise<void> {
+    const base = { databaseId: APPWRITE.base };
+    for (;;) {
+      const { rows } = await this.tables.listRows<LigneSeance>({
+        ...base,
+        tableId: APPWRITE.tableSeances,
+        queries: [Query.equal('profilId', id), Query.limit(PAR_PAGE)],
+      });
+      if (rows.length === 0) break;
+      for (const r of rows) {
+        await this.tables.deleteRow({ ...base, tableId: APPWRITE.tableSeances, rowId: r.$id });
+      }
+    }
+    try {
+      await this.tables.deleteRow({ ...base, tableId: APPWRITE.tableProfils, rowId: id });
+    } catch (e) {
+      if (!introuvable(e)) throw e;
+    }
+  }
+
   distant(utilisateurId: string): Distant {
     const proprietaire = Role.user(utilisateurId);
     const base = { databaseId: APPWRITE.base };
     return {
       seancesDepuis: async (curseur) => {
-        const seances: SeanceEnregistree[] = [];
+        const seances: SeanceSynchro[] = [];
         let dernier = curseur;
         for (;;) {
           const { rows } = await this.tables.listRows<LigneSeance>({
@@ -104,6 +128,7 @@ export class ServeurAppwrite {
               dureeS: r.dureeS,
               versionContenu: r.versionContenu,
               resultats: JSON.parse(r.resultats),
+              profilId: r.profilId ?? null,
             });
           }
           dernier = rows.at(-1)?.$id ?? dernier;
@@ -123,6 +148,7 @@ export class ServeurAppwrite {
               dureeS: s.dureeS,
               versionContenu: s.versionContenu,
               resultats: JSON.stringify(s.resultats),
+              ...(s.profilId === null ? {} : { profilId: s.profilId }),
             },
             // Pas de droit de modification : le journal ne fait que grandir.
             permissions: [Permission.read(proprietaire), Permission.delete(proprietaire)],
@@ -149,6 +175,27 @@ export class ServeurAppwrite {
           if (introuvable(e)) return null;
           throw e;
         }
+      },
+      profilsEnfants: async (): Promise<ProfilEnfantEnLigne[]> => {
+        const { rows } = await this.tables.listRows<LigneProfil>({
+          ...base,
+          tableId: APPWRITE.tableProfils,
+          queries: [Query.equal('proprietaire', utilisateurId), Query.limit(PAR_PAGE)],
+        });
+        return rows.map((r) => ({ id: r.$id, modifieLe: r.modifieLe, donnees: r.donnees }));
+      },
+      ecrireProfilEnfant: async ({ id, modifieLe, donnees }) => {
+        await this.tables.upsertRow({
+          ...base,
+          tableId: APPWRITE.tableProfils,
+          rowId: id,
+          data: { modifieLe, donnees, proprietaire: utilisateurId },
+          permissions: [
+            Permission.read(proprietaire),
+            Permission.update(proprietaire),
+            Permission.delete(proprietaire),
+          ],
+        });
       },
       ecrireProfil: async ({ modifieLe, donnees }) => {
         await this.tables.upsertRow({
