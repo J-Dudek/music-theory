@@ -303,3 +303,10 @@
     Valider
   </button>
 }
+
+@if (pourquoi(); as texte) {
+  <details class="pourquoi">
+    <summary>Pourquoi ?</summary>
+    <p>{{ texte }}</p>
+  </details>
+}

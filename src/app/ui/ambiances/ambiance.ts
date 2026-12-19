@@ -23,6 +23,8 @@ export interface AmbianceConfig {
   vueParcours: 'carte' | 'paliers' | 'liste';
   /** Page Progrès : collection d'instruments et d'autocollants, records ou statistiques. */
   recompenses: 'collection' | 'records' | 'statistiques';
+  /** Un « Pourquoi ? » dépliable sous chaque consigne. */
+  pourquoi: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -37,6 +39,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     chrono: 'masque',
     vueParcours: 'carte',
     recompenses: 'collection',
+    pourquoi: false,
   },
   ado: {
     id: 'ado',
@@ -49,6 +52,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     chrono: 'visible',
     vueParcours: 'paliers',
     recompenses: 'records',
+    pourquoi: false,
   },
   adulte: {
     id: 'adulte',
@@ -61,6 +65,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     chrono: 'discret',
     vueParcours: 'liste',
     recompenses: 'statistiques',
+    pourquoi: true,
   },
 };
 

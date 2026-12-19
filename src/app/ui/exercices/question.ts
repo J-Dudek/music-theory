@@ -26,6 +26,7 @@ import { pulsation, TEMPS_AMORCE } from '../../domaine/exercices/pulsation/pulsa
 import { Question } from '../../domaine/exercices/registre';
 import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/toucher-ligne';
 import { Resultat } from '../../domaine/exercices/types';
+import { POURQUOI } from '../contenu/pourquoi';
 import { positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { duree } from '../../domaine/rythme/duree';
@@ -140,6 +141,9 @@ export class QuestionExercice {
   private readonly compensations = inject(CompensationsAppareil);
   private readonly ambiance = inject(AmbianceService);
   protected readonly chrono = computed(() => this.ambiance.config().chrono);
+  protected readonly pourquoi = computed(() =>
+    this.ambiance.config().pourquoi ? POURQUOI[this.question().type] : null,
+  );
   private readonly ecoute = inject(Ecoute);
   private readonly debut = performance.now();
   private minuteur = 0;

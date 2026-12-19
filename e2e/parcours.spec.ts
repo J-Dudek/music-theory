@@ -14,6 +14,10 @@ test.describe('parcours et séance', () => {
     await page.getByRole('button', { name: 'Suite' }).click();
     await page.getByRole('button', { name: 'C’est parti' }).click();
 
+    // En Adulte, chaque consigne a son « Pourquoi ? » dépliable.
+    await page.getByText('Pourquoi ?').click();
+    await expect(page.getByText(/Lignes et interlignes se comptent/)).toBeVisible();
+
     for (let i = 1; i <= 10; i++) {
       await expect(page.getByText(`Question ${i} sur 10`)).toBeVisible();
       // Au clavier : flèches puis Entrée, comme le prévoit E2.
@@ -43,6 +47,7 @@ test.describe('parcours et séance', () => {
     await page.goto('/etape/n0-u1-l1');
     await page.getByRole('button', { name: 'Suite' }).click();
     await page.getByRole('button', { name: 'C’est parti' }).click();
+    await expect(page.getByText('Pourquoi ?')).toHaveCount(0);
     for (let i = 1; i <= 6; i++) {
       await expect(page.getByText(`Question ${i} sur 6`)).toBeVisible();
       await page.locator('.bande').nth(3).click();
