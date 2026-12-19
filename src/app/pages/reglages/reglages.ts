@@ -7,10 +7,11 @@ import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
 import { BUT_AFFICHE } from '../../ui/contenu/libelles';
 import { SORTIES } from '../essai-rythme/essai-rythme';
+import { Compte } from './compte/compte';
 
 @Component({
   selector: 'app-reglages',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Compte],
   templateUrl: './reglages.html',
   styleUrl: './reglages.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

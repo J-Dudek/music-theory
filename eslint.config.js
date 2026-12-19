@@ -13,6 +13,11 @@ const DEXIE = {
   message: 'Dexie ne s’importe que dans src/app/infra/stockage/.',
 };
 
+const APPWRITE = {
+  regex: '^appwrite(/|$)',
+  message: 'Appwrite ne s’importe que dans src/app/infra/synchro/.',
+};
+
 /** Paquets permis dans le domaine : aucun, hors tests. */
 const SANS_PAQUET = {
   regex: '^(?!\\.\\.?/|vitest$)',
@@ -63,16 +68,20 @@ module.exports = defineConfig([
       '@typescript-eslint/ban-ts-comment': 'error',
       // Un composant Angular peut n'avoir que son gabarit.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
-      'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE] }],
+      'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE, APPWRITE] }],
     },
   },
   {
     files: ['src/app/infra/partition/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [DEXIE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [DEXIE, APPWRITE] }] },
   },
   {
     files: ['src/app/infra/stockage/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, APPWRITE] }] },
+  },
+  {
+    files: ['src/app/infra/synchro/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE] }] },
   },
   {
     // Le domaine est du TypeScript pur : testable sans navigateur, sans Angular et sans hasard caché.

@@ -28,7 +28,8 @@
               "node_modules/design-j6n/fonts.css",
               "node_modules/design-j6n/theme.css",
               "src/styles.css"
-            ]
+            ],
+            "allowedCommonJsDependencies": ["base64-js", "buffer", "ieee754", "json-bigint"]
           },
           "configurations": {
             "production": {

@@ -1,0 +1,122 @@
+<section class="j6n-card bloc" aria-labelledby="titre-compte">
+  <h2 id="titre-compte">Compte et synchronisation</h2>
+
+  @switch (etat().etat) {
+    @case ('deconnecte') {
+      @if (comptePossible()) {
+        <p class="j6n-muted">
+          Facultatif. Avec un compte, tes séances et tes réglages se retrouvent sur tous tes
+          appareils. <a class="j6n-link" routerLink="/vie-privee">Ce qui est gardé, et où</a>.
+        </p>
+      } @else {
+        <p class="j6n-muted">
+          Pas de compte en ligne dans cette ambiance : tout reste sur cet appareil. La sauvegarde
+          ci-dessus permet de passer d’un appareil à l’autre.
+        </p>
+      }
+    }
+    @case ('connecte') {
+      @if (etat(); as e) {
+        @if (e.etat === 'connecte') {
+          <p>
+            Connecté avec <strong>{{ e.email }}</strong>.
+          </p>
+          <p role="status">
+            @if (e.sessionPerdue) {
+              Ta connexion a expiré : demande un nouveau lien pour reprendre la synchronisation.
+            } @else if (e.enCours) {
+              Synchronisation…
+            } @else if (e.erreur) {
+              Serveur injoignable : tes séances partiront à la prochaine connexion.
+            } @else if (heure(); as h) {
+              Synchronisé à {{ h }}.
+            }
+          </p>
+          <div class="actions">
+            @if (!e.sessionPerdue) {
+              <button
+                type="button"
+                class="j6n-btn j6n-btn--secondary"
+                [disabled]="e.enCours"
+                (click)="synchroniser()"
+              >
+                Synchroniser maintenant
+              </button>
+            }
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary"
+              [disabled]="occupe()"
+              (click)="deconnecter()"
+            >
+              Se déconnecter
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+
+  @if (formulaire()) {
+    @if (envoi() === 'envoye') {
+      <p role="status">
+        C’est parti : ouvre le lien reçu à <strong>{{ email() }}</strong> sur cet appareil. Il reste
+        valable une heure.
+      </p>
+    } @else {
+      <form class="formulaire" (ngSubmit)="envoyerLien()">
+        <div class="j6n-field">
+          <label class="j6n-label" for="email">Ton adresse e-mail</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            class="j6n-input"
+            autocomplete="email"
+            required
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+          />
+        </div>
+        <button type="submit" class="j6n-btn" [disabled]="envoi() === 'en-cours'">
+          Recevoir un lien de connexion
+        </button>
+      </form>
+    }
+  }
+
+  @if (message(); as m) {
+    <p [attr.role]="m.erreur ? 'alert' : 'status'">{{ m.texte }}</p>
+  }
+
+  @if (etat().etat === 'connecte') {
+    <div class="suppression">
+      @if (confirmerSuppression()) {
+        <p>
+          Supprimer définitivement ton compte et tes séances en ligne ? Celles de cet appareil
+          restent.
+        </p>
+        <div class="actions">
+          <button type="button" class="j6n-btn danger" [disabled]="occupe()" (click)="supprimer()">
+            Oui, supprimer
+          </button>
+          <button
+            type="button"
+            class="j6n-btn j6n-btn--secondary"
+            (click)="confirmerSuppression.set(false)"
+          >
+            Annuler
+          </button>
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--ghost"
+          (click)="confirmerSuppression.set(true)"
+        >
+          Supprimer mon compte
+        </button>
+      }
+    </div>
+  }
+</section>

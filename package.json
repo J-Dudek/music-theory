@@ -13,6 +13,7 @@
     "lint": "eslint . && tsc -p tsconfig.domaine.json",
     "check:content": "vitest run --config vitest.contenu.config.mts",
     "e2e": "playwright test",
+    "test:acces": "node scripts/test-acces.mjs",
     "android": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "private": true,
@@ -27,6 +28,7 @@
     "@angular/service-worker": "22.3.3",
     "@capacitor/android": "9.2.0",
     "@capacitor/core": "9.2.0",
+    "appwrite": "30.1.0",
     "design-j6n": "0.3.0",
     "dexie": "4.4.7",
     "rxjs": "7.8.2",

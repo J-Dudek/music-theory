@@ -1,0 +1,170 @@
+import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { Journal } from '../stockage/journal';
+import type { ServeurAppwrite } from './appwrite';
+import { Local, synchroniser } from './synchroniser';
+
+const CURSEUR = 'curseur';
+/** Présent seulement si un compte a été connecté sur cet appareil. */
+const COMPTE = 'compte';
+
+export type EtatSynchro =
+  | { etat: 'deconnecte' }
+  | {
+      etat: 'connecte';
+      email: string;
+      enCours: boolean;
+      derniere: number | null;
+      erreur: boolean;
+      /** La session n'est plus valable : il faut redemander un lien. */
+      sessionPerdue: boolean;
+    };
+
+/**
+ * Compte facultatif : sans lui, ou serveur éteint, l'application marche pareil.
+ * La synchro part au démarrage, après chaque séance, au retour du réseau et quand
+ * l'application revient au premier plan.
+ */
+@Injectable({ providedIn: 'root' })
+export class Synchro {
+  private readonly journal = inject(Journal);
+  private chargement: Promise<ServeurAppwrite> | null = null;
+  private readonly courant = signal<EtatSynchro>({ etat: 'deconnecte' });
+  private utilisateurId: string | null = null;
+  private enAttente = false;
+
+  readonly etat = this.courant.asReadonly();
+
+  /** Le SDK n'est chargé que si un compte sert : sans compte, il ne pèse rien. */
+  private serveur(): Promise<ServeurAppwrite> {
+    this.chargement ??= import('./appwrite').then((m) => new m.ServeurAppwrite());
+    return this.chargement;
+  }
+
+  constructor() {
+    // Une nouvelle séance dans le journal part dès que possible.
+    effect(() => {
+      void this.journal.seances().length;
+      untracked(() => void this.synchroniser());
+    });
+    addEventListener('online', () => void this.synchroniser());
+    // Revenir sur l'application (téléphone rouvert, onglet repris) va chercher ce que
+    // l'autre appareil a envoyé entre-temps.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.synchroniser();
+    });
+  }
+
+  /** Retrouve une session ouverte, sans bloquer le démarrage. */
+  async demarrer(): Promise<void> {
+    // Sans compte, l'application ne contacte jamais le serveur.
+    const compte = await this.journal.lireEtatSynchro(COMPTE);
+    if (!compte) return;
+    const [id, email] = JSON.parse(compte) as [string, string];
+    this.connecter({ id, email });
+    const utilisateur = await (await this.serveur()).utilisateur();
+    const etat = this.courant();
+    if (etat.etat !== 'connecte') return;
+    if (utilisateur === 'sans-session') {
+      this.courant.set({ ...etat, sessionPerdue: true });
+      return;
+    }
+    if (utilisateur === 'injoignable') {
+      // Le compte reste : la synchro repartira au retour du réseau.
+      this.courant.set({ ...etat, erreur: true });
+      return;
+    }
+    await this.synchroniser();
+  }
+
+  async envoyerLien(email: string): Promise<void> {
+    await (await this.serveur()).envoyerLien(email, new URL('/connexion', location.origin).href);
+  }
+
+  async terminerConnexion(tokenId: string, secret: string): Promise<void> {
+    await (await this.serveur()).ouvrirSession(tokenId, secret);
+    const utilisateur = await (await this.serveur()).utilisateur();
+    if (typeof utilisateur === 'string') throw new Error('Session introuvable après connexion.');
+    this.connecter(utilisateur);
+    await this.journal.ecrireEtatSynchro(
+      COMPTE,
+      JSON.stringify([utilisateur.id, utilisateur.email]),
+    );
+    await this.synchroniser();
+  }
+
+  async deconnecter(): Promise<void> {
+    try {
+      await (await this.serveur()).fermerSession();
+    } finally {
+      await this.oublier();
+    }
+  }
+
+  /** Les données restent sur l'appareil ; seules celles du serveur disparaissent. */
+  async supprimerCompte(): Promise<void> {
+    await (await this.serveur()).supprimerCompte();
+    await this.oublier();
+  }
+
+  async synchroniser(): Promise<void> {
+    const etat = this.courant();
+    if (etat.etat !== 'connecte' || etat.sessionPerdue || !this.utilisateurId) return;
+    if (etat.enCours) {
+      this.enAttente = true;
+      return;
+    }
+    this.courant.set({ ...etat, enCours: true });
+    let erreur = false;
+    try {
+      await synchroniser(this.local(), (await this.serveur()).distant(this.utilisateurId));
+    } catch (e) {
+      // Serveur éteint ou réseau coupé : on réessaiera à la prochaine occasion.
+      console.warn('Synchro reportée', e);
+      erreur = true;
+    }
+    const apres = this.courant();
+    if (apres.etat !== 'connecte') return;
+    this.courant.set({
+      ...apres,
+      enCours: false,
+      erreur,
+      derniere: erreur ? apres.derniere : Date.now(),
+    });
+    if (this.enAttente) {
+      this.enAttente = false;
+      await this.synchroniser();
+    }
+  }
+
+  private connecter({ id, email }: { id: string; email: string }): void {
+    this.utilisateurId = id;
+    this.courant.set({
+      etat: 'connecte',
+      email,
+      enCours: false,
+      derniere: null,
+      erreur: false,
+      sessionPerdue: false,
+    });
+  }
+
+  private async oublier(): Promise<void> {
+    this.utilisateurId = null;
+    this.courant.set({ etat: 'deconnecte' });
+    await this.journal.oublierSynchro();
+  }
+
+  private local(): Local {
+    const j = this.journal;
+    return {
+      seances: () => j.seances(),
+      ajouterSeances: (s) => j.ajouterSeances(s),
+      profil: () => ({ modifieLe: j.profil().modifieLe, donnees: j.reglagesPartages() }),
+      appliquerProfil: ({ donnees, modifieLe }) => j.appliquerReglages(donnees, modifieLe),
+      envoyees: () => j.seancesEnvoyees(),
+      marquerEnvoyees: (ids) => j.marquerEnvoyees(ids),
+      curseur: () => j.lireEtatSynchro(CURSEUR),
+      retenirCurseur: (c) => j.ecrireEtatSynchro(CURSEUR, c),
+    };
+  }
+}

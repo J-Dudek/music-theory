@@ -13,6 +13,8 @@ export interface AmbianceConfig {
   themeJ6n: 'nature' | 'moderne';
   /** Faux pour Enfant : la vitesse de lecture n'entre ni dans la maîtrise ni dans les bilans. */
   vitesseJugee: boolean;
+  /** Pas de compte en ligne proposé aux mineurs : aucun e-mail ni consentement à recueillir. */
+  comptePossible: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -22,14 +24,23 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     bonusToleranceMs: 30,
     themeJ6n: 'nature',
     vitesseJugee: false,
+    comptePossible: false,
   },
-  ado: { id: 'ado', libelle: 'Ado', bonusToleranceMs: 0, themeJ6n: 'moderne', vitesseJugee: true },
+  ado: {
+    id: 'ado',
+    libelle: 'Ado',
+    bonusToleranceMs: 0,
+    themeJ6n: 'moderne',
+    vitesseJugee: true,
+    comptePossible: false,
+  },
   adulte: {
     id: 'adulte',
     libelle: 'Adulte',
     bonusToleranceMs: 0,
     themeJ6n: 'nature',
     vitesseJugee: true,
+    comptePossible: true,
   },
 };
 

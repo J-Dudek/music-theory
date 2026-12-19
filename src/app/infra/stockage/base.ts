@@ -20,18 +20,30 @@ export interface Profil {
   instrument: Instrument;
   entendre: Entendre;
   creeLe: number;
+  /** Dernière modification (ms) : entre deux appareils, la plus récente l'emporte. */
+  modifieLe: number;
 }
 
 export interface SeanceStockee extends SeanceEnregistree {
   profilId: string;
 }
 
+/** Valeurs propres à la synchro (curseur du serveur), rangées par clé. */
+export interface EtatSynchroStocke {
+  cle: string;
+  valeur: string | null;
+}
+
 export class BaseSolfa extends Dexie {
   profils!: Table<Profil, string>;
   seances!: Table<SeanceStockee, string>;
+  /** Séances que le serveur a déjà : elles ne repartent pas. */
+  envoyees!: Table<{ id: string }, string>;
+  etatSynchro!: Table<EtatSynchroStocke, string>;
 
   constructor() {
     super('solfa');
     this.version(1).stores({ profils: 'id', seances: 'id, profilId, debutMs' });
+    this.version(2).stores({ envoyees: 'id', etatSynchro: 'cle' });
   }
 }

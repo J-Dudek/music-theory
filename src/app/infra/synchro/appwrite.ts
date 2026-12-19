@@ -1,0 +1,168 @@
+import {
+  Account,
+  AppwriteException,
+  Client,
+  ExecutionMethod,
+  Functions,
+  ID,
+  Models,
+  Permission,
+  Query,
+  Role,
+  TablesDB,
+} from 'appwrite';
+import type { SeanceEnregistree } from '../../domaine/seance/journal';
+import { APPWRITE } from './config';
+import { Distant, ProfilEnLigne } from './synchroniser';
+
+const PAR_PAGE = 100;
+
+interface LigneSeance extends Models.Row {
+  proprietaire: string;
+  leconId: string;
+  debutMs: number;
+  dureeS: number;
+  versionContenu: number;
+  resultats: string;
+}
+
+interface LigneProfil extends Models.Row {
+  modifieLe: number;
+  donnees: string;
+}
+
+const existeDeja = (e: unknown) => e instanceof AppwriteException && e.code === 409;
+const introuvable = (e: unknown) => e instanceof AppwriteException && e.code === 404;
+const invalide = (e: unknown) => e instanceof AppwriteException && e.code === 400;
+
+/** Seul point de contact avec Appwrite : compte, lignes et fonction de suppression. */
+export class ServeurAppwrite {
+  private readonly client = new Client().setEndpoint(APPWRITE.endpoint).setProject(APPWRITE.projet);
+  private readonly compte = new Account(this.client);
+  private readonly tables = new TablesDB(this.client);
+  private readonly fonctions = new Functions(this.client);
+
+  /**
+   * Le compte connecté. Seul un refus du serveur dit que la session n'est plus valable :
+   * une coupure du réseau ne doit pas la faire passer pour expirée.
+   */
+  async utilisateur(): Promise<{ id: string; email: string } | 'sans-session' | 'injoignable'> {
+    try {
+      const { $id, email } = await this.compte.get();
+      return { id: $id, email };
+    } catch (e) {
+      const refus = e instanceof AppwriteException && (e.code === 401 || e.code === 403);
+      return refus ? 'sans-session' : 'injoignable';
+    }
+  }
+
+  async envoyerLien(email: string, retour: string): Promise<void> {
+    await this.compte.createMagicURLToken({ userId: ID.unique(), email, url: retour });
+  }
+
+  async ouvrirSession(tokenId: string, secret: string): Promise<void> {
+    await this.compte.createSession({ tokenId, secret });
+  }
+
+  async fermerSession(): Promise<void> {
+    await this.compte.deleteSession({ sessionId: 'current' });
+  }
+
+  /** Efface côté serveur les séances, le profil et le compte. */
+  async supprimerCompte(): Promise<void> {
+    const execution = await this.fonctions.createExecution({
+      functionId: APPWRITE.fonctionSuppression,
+      method: ExecutionMethod.POST,
+    });
+    if (execution.responseStatusCode !== 200) {
+      throw new Error(`Suppression refusée (${execution.responseStatusCode}).`);
+    }
+  }
+
+  distant(utilisateurId: string): Distant {
+    const proprietaire = Role.user(utilisateurId);
+    const base = { databaseId: APPWRITE.base };
+    return {
+      seancesDepuis: async (curseur) => {
+        const seances: SeanceEnregistree[] = [];
+        let dernier = curseur;
+        for (;;) {
+          const { rows } = await this.tables.listRows<LigneSeance>({
+            ...base,
+            tableId: APPWRITE.tableSeances,
+            queries: [
+              Query.orderAsc('$sequence'),
+              Query.limit(PAR_PAGE),
+              ...(dernier === null ? [] : [Query.cursorAfter(dernier)]),
+            ],
+          });
+          for (const r of rows) {
+            seances.push({
+              id: r.$id,
+              leconId: r.leconId,
+              debutMs: r.debutMs,
+              dureeS: r.dureeS,
+              versionContenu: r.versionContenu,
+              resultats: JSON.parse(r.resultats),
+            });
+          }
+          dernier = rows.at(-1)?.$id ?? dernier;
+          if (rows.length < PAR_PAGE) return { seances, curseur: dernier };
+        }
+      },
+      envoyer: async (s) => {
+        try {
+          await this.tables.createRow({
+            ...base,
+            tableId: APPWRITE.tableSeances,
+            rowId: s.id,
+            data: {
+              proprietaire: utilisateurId,
+              leconId: s.leconId,
+              debutMs: s.debutMs,
+              dureeS: s.dureeS,
+              versionContenu: s.versionContenu,
+              resultats: JSON.stringify(s.resultats),
+            },
+            // Pas de droit de modification : le journal ne fait que grandir.
+            permissions: [Permission.read(proprietaire), Permission.delete(proprietaire)],
+          });
+          return 'envoyee';
+        } catch (e) {
+          if (existeDeja(e)) return 'envoyee';
+          if (invalide(e)) {
+            console.warn('Séance refusée par le serveur', s.id, e);
+            return 'refusee';
+          }
+          throw e;
+        }
+      },
+      profil: async (): Promise<ProfilEnLigne | null> => {
+        try {
+          const { modifieLe, donnees } = await this.tables.getRow<LigneProfil>({
+            ...base,
+            tableId: APPWRITE.tableProfils,
+            rowId: utilisateurId,
+          });
+          return { modifieLe, donnees };
+        } catch (e) {
+          if (introuvable(e)) return null;
+          throw e;
+        }
+      },
+      ecrireProfil: async ({ modifieLe, donnees }) => {
+        await this.tables.upsertRow({
+          ...base,
+          tableId: APPWRITE.tableProfils,
+          rowId: utilisateurId,
+          data: { modifieLe, donnees },
+          permissions: [
+            Permission.read(proprietaire),
+            Permission.update(proprietaire),
+            Permission.delete(proprietaire),
+          ],
+        });
+      },
+    };
+  }
+}

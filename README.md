@@ -25,6 +25,7 @@ npm run check:content  # validation du contenu pédagogique
 npm run e2e            # tests de bout en bout (Playwright)
 npm run build          # build de production dans dist/solfa
 npm run android        # APK de débogage (SDK Android et JDK 21+ requis)
+npm run test:acces     # cloisonnement des comptes sur le serveur Appwrite (clé dans .env)
 ```
 
 Pour essayer sur un téléphone du même réseau :

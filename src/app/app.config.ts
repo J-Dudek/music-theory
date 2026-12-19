@@ -10,12 +10,14 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { Capacitor } from '@capacitor/core';
 import { routes } from './app.routes';
 import { Journal } from './infra/stockage/journal';
+import { Synchro } from './infra/synchro/synchro';
 import { AmbianceService } from './ui/ambiances/ambiance';
 
 /** Le profil s'applique avant le premier affichage : pas de flash d'ambiance ou de couleurs. */
 async function chargerProfil(): Promise<void> {
   const journal = inject(Journal);
   const ambiance = inject(AmbianceService);
+  const synchro = inject(Synchro);
   try {
     await journal.charger();
   } catch (erreur) {
@@ -26,6 +28,8 @@ async function chargerProfil(): Promise<void> {
   ambiance.choisirAmbiance(profil.ambiance);
   ambiance.choisirMode(profil.mode);
   ambiance.choisirGrandConfort(profil.grandConfort);
+  // Sans attendre : un serveur lent ou éteint ne retarde pas l'affichage.
+  void synchro.demarrer();
 }
 
 export const appConfig: ApplicationConfig = {
