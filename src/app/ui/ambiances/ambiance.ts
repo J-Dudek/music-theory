@@ -21,6 +21,8 @@ export interface AmbianceConfig {
   chrono: 'masque' | 'discret' | 'visible';
   /** Seul écran qui change de forme : carte d'îles, paliers ou liste. */
   vueParcours: 'carte' | 'paliers' | 'liste';
+  /** Page Progrès : collection d'instruments et d'autocollants, records ou statistiques. */
+  recompenses: 'collection' | 'records' | 'statistiques';
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -34,6 +36,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: 6,
     chrono: 'masque',
     vueParcours: 'carte',
+    recompenses: 'collection',
   },
   ado: {
     id: 'ado',
@@ -45,6 +48,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: null,
     chrono: 'visible',
     vueParcours: 'paliers',
+    recompenses: 'records',
   },
   adulte: {
     id: 'adulte',
@@ -56,6 +60,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: null,
     chrono: 'discret',
     vueParcours: 'liste',
+    recompenses: 'statistiques',
   },
 };
 

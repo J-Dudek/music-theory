@@ -1,0 +1,31 @@
+<section class="j6n-card bloc" aria-labelledby="titre-instruments">
+  <h2 id="titre-instruments">Tes instruments</h2>
+  <p class="j6n-muted">Termine une île pour gagner son instrument.</p>
+  <ul class="instruments">
+    @for (i of instruments(); track i.id) {
+      <li class="instrument" [class.est-obtenu]="i.obtenu">
+        <app-instrument [nom]="i.nom" />
+        <span>{{ i.obtenu ? i.libelle : 'Île ' + i.ile }}</span>
+        @if (!i.obtenu) {
+          <span class="j6n-sr-only">, pas encore gagné</span>
+        }
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="j6n-card bloc" aria-labelledby="titre-autocollants">
+  <h2 id="titre-autocollants">Tes autocollants</h2>
+  <p class="j6n-muted">
+    {{ nombreAutocollants() }} sur {{ autocollants().length }}. Un autocollant pour chaque bilan
+    réussi.
+  </p>
+  <ul class="autocollants">
+    @for (a of autocollants(); track a.id) {
+      <li class="autocollant" [class.est-obtenu]="a.obtenu" [attr.title]="a.titre">
+        <span aria-hidden="true">{{ a.obtenu ? a.signe : '?' }}</span>
+        <span class="j6n-sr-only">{{ a.titre }}{{ a.obtenu ? '' : ', pas encore gagné' }}</span>
+      </li>
+    }
+  </ul>
+</section>
