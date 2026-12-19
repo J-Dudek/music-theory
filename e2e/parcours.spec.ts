@@ -58,7 +58,7 @@ test.describe('parcours et séance', () => {
       });
     });
     await page.goto('/reglages');
-    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
     await page.goto('/etape/n0-u1-l1');
     await page.getByRole('button', { name: 'Suite' }).click();
     await page.getByRole('button', { name: 'C’est parti' }).click();
@@ -80,7 +80,7 @@ test.describe('parcours et séance', () => {
 
   test('le parcours prend la forme de l’ambiance : îles, paliers ou liste', async ({ page }) => {
     await page.goto('/reglages');
-    await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+    await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
     await page.getByRole('link', { name: 'Parcours', exact: true }).click();
     await expect(page.getByRole('heading', { name: /Île 1/ })).toBeVisible();
     await expect(page.locator('[aria-current="step"]')).toHaveAccessibleName(
@@ -88,7 +88,7 @@ test.describe('parcours et séance', () => {
     );
 
     await page.getByRole('link', { name: 'Réglages' }).click();
-    await page.getByLabel('Ambiance').selectOption({ label: 'Ado' });
+    await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Ado' });
     await page.getByRole('link', { name: 'Parcours', exact: true }).click();
     await expect(page.getByRole('progressbar', { name: 'Paliers faits, niveau 0' })).toBeVisible();
     await expect(page.locator('[aria-current="step"]')).toContainText('À toi');

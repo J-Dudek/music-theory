@@ -151,3 +151,8 @@ a.etape:focus-visible {
 .revision .j6n-btn {
   min-height: var(--solfa-cible-tactile);
 }
+
+.profil-actif {
+  margin: 0;
+  color: var(--j6n-text-muted);
+}

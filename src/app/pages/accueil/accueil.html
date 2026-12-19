@@ -1,3 +1,9 @@
+@if (pseudo(); as nom) {
+  <p class="profil-actif">
+    Parcours de <strong>{{ nom }}</strong> ·
+    <a routerLink="/reglages">Changer de profil</a>
+  </p>
+}
 <section class="j6n-card reprise">
   @if (prochaine(); as p) {
     <p class="j6n-eyebrow">{{ debut() ? 'Pour commencer' : 'Pour continuer' }}</p>

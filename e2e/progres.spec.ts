@@ -73,14 +73,14 @@ test('montre les notes lentes et les dernières semaines', async ({ page }) => {
   await expect(lignes.first().locator('td').nth(1)).toHaveText('10');
 
   await page.getByRole('link', { name: 'Réglages' }).click();
-  await page.getByLabel('Ambiance').selectOption({ label: 'Ado' });
+  await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Ado' });
   await page.getByRole('link', { name: 'Progrès' }).click();
   // Séances b et c sans faute, et 4 justes d'affilée de b à c.
   const records = page.locator('.record dd');
   await expect(records).toHaveText(['4', '2', '3']);
 
   await page.getByRole('link', { name: 'Réglages' }).click();
-  await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
+  await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
   await page.getByRole('link', { name: 'Progrès' }).click();
   await expect(page.getByRole('heading', { name: 'Tes instruments' })).toBeVisible();
   await expect(page.locator('table')).toHaveCount(0);
