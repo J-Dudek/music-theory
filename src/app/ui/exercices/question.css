@@ -166,3 +166,8 @@
   margin: 0;
   text-align: center;
 }
+
+.relire {
+  order: -1;
+  justify-self: center;
+}

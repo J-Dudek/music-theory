@@ -42,12 +42,33 @@ test.describe('parcours et séance', () => {
   });
 
   test('en ambiance Enfant, la séance est plus courte et le ton s’adapte', async ({ page }) => {
+    // Synthèse vocale simulée : on note ce qui est lu.
+    await page.addInitScript(() => {
+      const dits: string[] = [];
+      Object.assign(window, { dits });
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: {
+          speak: (u: SpeechSynthesisUtterance) => {
+            dits.push(u.text);
+            setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent));
+          },
+          cancel: () => undefined,
+          getVoices: () => [],
+        },
+      });
+    });
     await page.goto('/reglages');
     await page.getByLabel('Ambiance').selectOption({ label: 'Enfant' });
     await page.goto('/etape/n0-u1-l1');
     await page.getByRole('button', { name: 'Suite' }).click();
     await page.getByRole('button', { name: 'C’est parti' }).click();
     await expect(page.getByText('Pourquoi ?')).toHaveCount(0);
+    const dits = () => page.evaluate(() => (window as unknown as { dits: string[] }).dits);
+    await expect
+      .poll(dits)
+      .toEqual([expect.stringMatching(/^Touche l[ae] .+ \(compté depuis le bas\)\.$/)]);
+    await page.getByRole('button', { name: 'Réécouter la consigne' }).click();
+    await expect.poll(async () => (await dits()).length).toBe(2);
     for (let i = 1; i <= 6; i++) {
       await expect(page.getByText(`Question ${i} sur 6`)).toBeVisible();
       await page.locator('.bande').nth(3).click();
