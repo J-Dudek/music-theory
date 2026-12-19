@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Journal, PROFIL_LOCAL } from '../../../infra/stockage/journal';
+import { Synchro } from '../../../infra/synchro/synchro';
 import { Ambiance, AMBIANCES } from '../../../ui/ambiances/ambiance';
 
 const PSEUDO_MAX = 20;
@@ -15,6 +16,7 @@ const PSEUDO_MAX = 20;
 })
 export class Profils {
   private readonly journal = inject(Journal);
+  private readonly synchro = inject(Synchro);
 
   protected readonly pseudoMax = PSEUDO_MAX;
   protected readonly ambiances = Object.values(AMBIANCES);
@@ -26,8 +28,15 @@ export class Profils {
       seances: this.journal.nombreSeances(p.id),
       titulaire: p.id === PROFIL_LOCAL,
       actif: p.id === this.journal.profil().id,
+      synchronise: p.synchronise,
     })),
   );
+  /** Seul l'adulte connecté, depuis son propre profil, choisit ce qui part sur son compte. */
+  protected readonly synchroPossible = computed(() => {
+    const e = this.synchro.etat();
+    return e.etat === 'connecte' && !e.sessionPerdue && this.journal.profil().id === PROFIL_LOCAL;
+  });
+  protected readonly occupe = signal(false);
   protected readonly pseudo = signal('');
   protected readonly ambiance = signal<Ambiance>('enfant');
   protected readonly aSupprimer = signal<string | null>(null);
@@ -46,9 +55,34 @@ export class Profils {
     this.message.set(`Profil de ${pseudo} créé : c’est lui qui est utilisé maintenant.`);
   }
 
+  protected async synchroniser(id: string, pseudo: string, oui: boolean): Promise<void> {
+    this.occupe.set(true);
+    try {
+      await this.synchro.synchroniserProfil(id, oui);
+      this.message.set(
+        oui
+          ? `Les séances de ${pseudo} partent maintenant sur ton compte.`
+          : `Les données de ${pseudo} sont effacées de ton compte ; elles restent sur cet appareil.`,
+      );
+    } catch {
+      this.message.set('Le serveur ne répond pas : réessaie quand tu seras en ligne.');
+    } finally {
+      this.occupe.set(false);
+    }
+  }
+
   protected async supprimer(id: string, pseudo: string): Promise<void> {
-    await this.journal.supprimerProfil(id);
-    this.aSupprimer.set(null);
-    this.message.set(`Profil de ${pseudo} supprimé, avec ses séances.`);
+    this.occupe.set(true);
+    try {
+      await this.synchro.supprimerProfil(id);
+      this.message.set(`Profil de ${pseudo} supprimé, avec ses séances.`);
+    } catch {
+      this.message.set(
+        `Ses données sont aussi sur ton compte : connecte-toi pour supprimer le profil de ${pseudo}.`,
+      );
+    } finally {
+      this.aSupprimer.set(null);
+      this.occupe.set(false);
+    }
   }
 }
