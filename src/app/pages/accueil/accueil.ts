@@ -31,7 +31,12 @@ export class Accueil {
     const premiere = this.parcours.etapes.find((e) => e.niveau === p.niveau);
     const defi = this.parcours.etapes.find((e) => e.niveau === p.niveau && e.genre === 'defi');
     return premiere?.id === p.id && defi && this.parcours.etat(defi.id) === 'ouverte'
-      ? { ...defi, niveau: p.niveau }
+      ? {
+          ...defi,
+          ...(this.ambiance.config().niveauxEnIles
+            ? { du: `de l’île ${p.niveau + 1}`, tout: 'toute l’île' }
+            : { du: `du niveau ${p.niveau}`, tout: 'tout le niveau' }),
+        }
       : null;
   });
   protected readonly xp = computed(() => this.parcours.bilan().xp);

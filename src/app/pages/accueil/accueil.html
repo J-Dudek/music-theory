@@ -8,8 +8,8 @@
     @if (defiPourPasser(); as d) {
       <p class="j6n-muted passer">
         Tu lis déjà un peu ?
-        <a [routerLink]="['/etape', d.id]">Tente le défi du niveau {{ d.niveau }}</a> : réussi, il
-        te fait passer tout le niveau.
+        <a [routerLink]="['/etape', d.id]">Tente le défi {{ d.du }}</a> : réussi, il te fait passer
+        {{ d.tout }}.
       </p>
     }
   } @else {

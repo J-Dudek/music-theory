@@ -21,6 +21,8 @@ export interface AmbianceConfig {
   chrono: 'masque' | 'discret' | 'visible';
   /** Seul écran qui change de forme : carte d'îles, paliers ou liste. */
   vueParcours: 'carte' | 'paliers' | 'liste';
+  /** Sur la carte, le niveau n est l'île n + 1 : les textes doivent suivre. */
+  niveauxEnIles: boolean;
   /** Page Progrès : collection d'instruments et d'autocollants, records ou statistiques. */
   recompenses: 'collection' | 'records' | 'statistiques';
   /** Un « Pourquoi ? » dépliable sous chaque consigne. */
@@ -40,6 +42,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: 6,
     chrono: 'masque',
     vueParcours: 'carte',
+    niveauxEnIles: true,
     recompenses: 'collection',
     pourquoi: false,
     consignesLues: true,
@@ -54,6 +57,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: null,
     chrono: 'visible',
     vueParcours: 'paliers',
+    niveauxEnIles: false,
     recompenses: 'records',
     pourquoi: false,
     consignesLues: false,
@@ -68,6 +72,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     questionsMax: null,
     chrono: 'discret',
     vueParcours: 'liste',
+    niveauxEnIles: false,
     recompenses: 'statistiques',
     pourquoi: true,
     consignesLues: false,
