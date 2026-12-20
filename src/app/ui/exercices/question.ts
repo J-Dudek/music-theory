@@ -28,12 +28,13 @@ import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { monteDescend, Sens, sensEntre } from '../../domaine/exercices/monte-descend/monte-descend';
 import { nommerNote } from '../../domaine/exercices/nommer-note/nommer-note';
 import { placerNote } from '../../domaine/exercices/placer-note/placer-note';
+import { dicteeNotes } from '../../domaine/exercices/dictee-notes/dictee-notes';
 import { pulsation, TEMPS_AMORCE } from '../../domaine/exercices/pulsation/pulsation';
 import { Question } from '../../domaine/exercices/registre';
 import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/toucher-ligne';
 import { Resultat } from '../../domaine/exercices/types';
 import { POURQUOI } from '../contenu/pourquoi';
-import { positionSurPortee } from '../../domaine/notes/cle';
+import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { duree } from '../../domaine/rythme/duree';
 import { attaques, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
@@ -247,6 +248,20 @@ export class QuestionExercice {
   protected readonly valeur = computed(() => this.si('valeurs'));
   protected readonly dictee = computed(() => this.si('dictee-rythmique'));
   protected readonly piano = computed(() => this.si('clavier'));
+  protected readonly dicteeN = computed(() => this.si('dictee-notes'));
+  /** E15 : positions placées après la note donnée. */
+  protected readonly placees = signal<number[]>([]);
+  protected readonly notesPlacees = computed(() => {
+    const q = this.dicteeN();
+    if (!q) return [];
+    return [q.notes[0] as Hauteur, ...this.placees().map((p) => hauteurAPosition(p, q.cle))];
+  });
+  protected readonly dicteeNotesPleine = computed(() => {
+    const q = this.dicteeN();
+    return !!q && this.placees().length === q.notes.length - 1;
+  });
+  protected readonly nomsDesNotes = (notes: readonly Hauteur[]) =>
+    notes.map((n) => NOM_AFFICHE[n.nom]).join(', ');
   /** E14 : touche jouée. */
   protected readonly toucheChoisie = signal<number | null>(null);
   protected readonly nomsNaturels = NOMS_NATURELS;
@@ -322,6 +337,7 @@ export class QuestionExercice {
       if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
       // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
       if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
+      if (q.type === 'dictee-notes' && this.horloge.active()) void this.ecouterDicteeNotes();
     });
   }
 
@@ -361,6 +377,16 @@ export class QuestionExercice {
       } else if (evenement.key === 'Enter' && this.dicteePleine()) {
         evenement.preventDefault();
         this.validerDictee();
+      }
+      return;
+    }
+    if (this.dicteeN()) {
+      if (evenement.key === 'Backspace') {
+        evenement.preventDefault();
+        this.effacerNote();
+      } else if (evenement.key === 'Enter' && this.dicteeNotesPleine()) {
+        evenement.preventDefault();
+        this.validerDicteeNotes();
       }
       return;
     }
@@ -533,6 +559,28 @@ export class QuestionExercice {
       Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
       amorce,
     );
+  }
+
+  protected placerNoteDictee(position: number): void {
+    if (this.verrouillee() || this.dicteeNotesPleine()) return;
+    this.placees.update((p) => [...p, position]);
+  }
+
+  protected effacerNote(): void {
+    if (!this.verrouillee()) this.placees.update((p) => p.slice(0, -1));
+  }
+
+  protected validerDicteeNotes(): void {
+    const q = this.dicteeN();
+    if (!q || this.verrouillee() || !this.dicteeNotesPleine()) return;
+    this.reponse.set(0);
+    const resultat = dicteeNotes.corriger(q, { positions: this.placees(), tempsMs: this.temps() });
+    this.emettre(resultat, `C’était : ${this.nomsDesNotes(q.notes)}.`);
+  }
+
+  protected async ecouterDicteeNotes(): Promise<void> {
+    const q = this.dicteeN();
+    if (q) await this.ecoute.jouerSuite(q.notes);
   }
 
   protected async ecouterNotes(): Promise<void> {

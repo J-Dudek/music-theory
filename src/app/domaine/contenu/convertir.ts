@@ -31,6 +31,11 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
         type: json.type,
         params: { ...json.params, notes: json.params.notes.map(lireNote) },
       };
+    case 'dictee-notes':
+      return {
+        type: json.type,
+        params: { ...json.params, notes: json.params.notes.map(lireNote) },
+      };
     case 'toucher-ligne':
     case 'pulsation':
     case 'valeurs':
