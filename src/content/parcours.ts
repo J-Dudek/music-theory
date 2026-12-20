@@ -6,7 +6,7 @@ import n3 from './niveaux/n3.json';
 import n4 from './niveaux/n4.json';
 
 /** Version du contenu, notée dans chaque séance : à augmenter quand une leçon change. */
-export const VERSION_CONTENU = 3;
+export const VERSION_CONTENU = 4;
 
 /**
  * Niveaux du parcours, dans l'ordre : une compétence sert dès qu'un niveau précédent l'a enseignée.
