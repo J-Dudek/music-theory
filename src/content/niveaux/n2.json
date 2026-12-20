@@ -537,7 +537,7 @@
           "exercices": [
             {
               "type": "oreille",
-              "nombre": 8,
+              "nombre": 6,
               "params": {
                 "variante": "mouvement",
                 "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
@@ -551,6 +551,20 @@
                 "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
                 "longueur": 6,
                 "limiteMs": 15000
+              }
+            },
+            {
+              "type": "dictee-notes",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"],
+                "longueur": 3,
+                "sautMax": 2,
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
               }
             }
           ]
@@ -633,7 +647,7 @@
             },
             {
               "type": "nommer-note",
-              "nombre": 6,
+              "nombre": 4,
               "params": {
                 "cle": "sol",
                 "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
@@ -647,6 +661,20 @@
                 "mesures": 1,
                 "figures": ["ronde", "blanche", "noire", "soupir"],
                 "tempos": [60]
+              }
+            },
+            {
+              "type": "dictee-notes",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3"],
+                "longueur": 3,
+                "sautMax": 1,
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
               }
             }
           ]
