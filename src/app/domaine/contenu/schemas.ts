@@ -108,6 +108,16 @@ export const schemaExercice = z.discriminatedUnion('type', [
     params: z.strictObject({ notes }),
   }),
   z.strictObject({
+    type: z.literal('dictee-rythmique'),
+    nombre,
+    params: z.strictObject({
+      chiffrage: z.string(),
+      mesures: z.literal(1),
+      figures: z.array(figure).min(2),
+      tempos,
+    }),
+  }),
+  z.strictObject({
     type: z.literal('valeurs'),
     nombre,
     params: z.strictObject({

@@ -38,6 +38,26 @@ export class Ecoute {
     );
   }
 
+  /** Notes tenues, au timbre soufflé : on entend où chacune s'arrête, donc les silences. */
+  async jouerTenues(
+    notes: readonly { midi: number; debutMs: number; dureeMs: number }[],
+    avantS: number,
+  ): Promise<number> {
+    const contexte = await this.horloge.activer();
+    const debut = contexte.currentTime + DELAI_S + avantS;
+    this.sons.arreter();
+    this.sons.jouer(
+      notes.map((n) => ({
+        midi: n.midi,
+        instant: debut + n.debutMs / 1000,
+        // Un léger détaché : deux notes voisines restent deux attaques.
+        dureeS: (n.dureeMs * 0.85) / 1000,
+      })),
+      'trompette',
+    );
+    return debut - avantS;
+  }
+
   arreter(): void {
     this.sons.arreter();
   }

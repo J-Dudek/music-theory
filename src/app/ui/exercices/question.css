@@ -184,3 +184,10 @@
   font-size: var(--j6n-text-xl);
   font-weight: 600;
 }
+
+.dictee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--j6n-space-2);
+}

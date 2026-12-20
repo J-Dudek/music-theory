@@ -49,6 +49,11 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
         type: json.type,
         params: { ...json.params, chiffrage: lireChiffrage(json.params.chiffrage) },
       };
+    case 'dictee-rythmique':
+      return {
+        type: json.type,
+        params: { ...json.params, chiffrage: lireChiffrage(json.params.chiffrage) },
+      };
     case 'doigte':
       return { type: json.type, params: { notes: json.params.notes.map(lireNote) } };
     case 'lire-melodie': {

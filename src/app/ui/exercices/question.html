@@ -267,6 +267,57 @@
     (touches)="noterTouches($event)"
     (terminee)="repondreMelodie($event)"
   />
+} @else if (dictee(); as q) {
+  <p class="consigne">Écoute la mesure, puis écris-la figure par figure.</p>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterDictee()">
+    Écouter
+  </button>
+  @if (vueDictee(); as vue) {
+    <app-rythme-ecrit
+      [chiffrage]="q.chiffrage"
+      [evenements]="vue.evenements"
+      [trou]="vue.trou"
+      libelle="Ta mesure, en cours d’écriture"
+    />
+  }
+  <div class="choix choix--figures" role="group" aria-label="Figures à écrire">
+    @for (figure of q.palette; track figure; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [attr.aria-disabled]="!peutEcrire(figure)"
+        (click)="ecrireFigure(figure)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ figureAffiche[figure] }}
+      </button>
+    }
+  </div>
+  <div class="dictee-actions">
+    <button
+      type="button"
+      class="j6n-btn j6n-btn--ghost"
+      [attr.aria-disabled]="verrouillee() || ecrites().length === 0"
+      (click)="effacerFigure()"
+    >
+      Effacer la dernière
+    </button>
+    <button
+      type="button"
+      class="j6n-btn j6n-btn--lg"
+      [attr.aria-disabled]="verrouillee() || !dicteePleine()"
+      (click)="validerDictee()"
+    >
+      Valider
+    </button>
+  </div>
+  @if (verrouillee()) {
+    <app-rythme-ecrit
+      [chiffrage]="q.chiffrage"
+      [evenements]="q.rythme"
+      libelle="La mesure qui était jouée"
+    />
+  }
 } @else if (valeur(); as q) {
   <p class="consigne">{{ consigneValeurs(q) }}</p>
   <div class="valeurs">

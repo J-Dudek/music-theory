@@ -24,6 +24,8 @@ export const POURQUOI: Record<TypeExercice, string> = {
     'Entendre comment deux notes s’enchaînent relie ce qu’on lit à ce qu’on entend, et aide à se corriger en jouant.',
   'lire-melodie':
     'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
+  'dictee-rythmique':
+    'Écrire ce qu’on entend, c’est le chemin inverse de la lecture. Le faire aide à reconnaître les rythmes d’un coup d’œil.',
   valeurs:
     'Savoir qu’une blanche vaut deux noires, c’est pouvoir compter n’importe quelle mesure. Les figures deviennent des nombres qu’on additionne sans y penser.',
   doigte:
