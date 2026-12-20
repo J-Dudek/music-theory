@@ -4,7 +4,7 @@ import { Journal, PROFIL_LOCAL } from '../../../infra/stockage/journal';
 import { Synchro } from '../../../infra/synchro/synchro';
 import { Ambiance, AMBIANCES } from '../../../ui/ambiances/ambiance';
 
-const PSEUDO_MAX = 20;
+export const PSEUDO_MAX = 20;
 
 /** Plusieurs personnes sur un même appareil : un profil chacun, sans compte. */
 @Component({

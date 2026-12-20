@@ -1,0 +1,55 @@
+<header class="entete">
+  <h1>Ton compte solfa</h1>
+  <p class="chapo">
+    Gratuit et facultatif. solfa marche très bien sans : le compte sert seulement à retrouver tes
+    progrès partout, sans rien donner en échange.
+  </p>
+</header>
+
+<ul class="engagements" aria-label="Ce que le compte garantit">
+  @for (e of engagements; track e.titre) {
+    <li class="j6n-card engagement">
+      <span class="engagement__icone" aria-hidden="true">{{ e.icone }}</span>
+      <h2 class="engagement__titre">{{ e.titre }}</h2>
+      <p class="j6n-muted">{{ e.texte }}</p>
+    </li>
+  }
+</ul>
+<p class="j6n-muted detail">
+  Le détail de ce qui est gardé, et où : <a class="j6n-link" routerLink="/vie-privee">vie privée</a>.
+</p>
+
+@if (comptePossible()) {
+  <section class="j6n-card surnom" aria-labelledby="titre-surnom">
+    <h2 id="titre-surnom">Ton surnom</h2>
+    <form class="surnom__ligne" (ngSubmit)="enregistrerPseudo()">
+      <div class="j6n-field">
+        <label class="j6n-label" for="surnom">Le nom qui s’affiche</label>
+        <input
+          id="surnom"
+          name="surnom"
+          class="j6n-input"
+          autocomplete="nickname"
+          required
+          [maxlength]="pseudoMax"
+          [ngModel]="pseudo()"
+          (ngModelChange)="pseudo.set($event); enregistre.set(false)"
+        />
+      </div>
+      <button type="submit" class="j6n-btn j6n-btn--secondary">Enregistrer</button>
+    </form>
+    @if (enregistre()) {
+      <p role="status">
+        C’est noté{{ etat().etat === 'connecte' ? ', sur tous tes appareils' : '' }}.
+      </p>
+    }
+  </section>
+  <app-compte />
+} @else {
+  <section class="j6n-card">
+    <p>
+      Dans cette ambiance, pas de compte en ligne : tout reste sur cet appareil. Un adulte peut
+      envoyer ce profil sur son propre compte, depuis ses réglages.
+    </p>
+  </section>
+}

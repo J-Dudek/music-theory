@@ -58,4 +58,11 @@
     {{ joue() ? 'Passer' : 'Entrer' }}
   </button>
   <p class="j6n-muted indication">Avec un peu de musique, si le son est allumé.</p>
+  @if (invitation.proposer() && !joue()) {
+    <p class="compte">
+      Sur plusieurs appareils ?
+      <a class="j6n-link" routerLink="/compte" (click)="retenir()">Crée ton compte</a>, sans pub
+      ni traçage.
+    </p>
+  }
 </section>

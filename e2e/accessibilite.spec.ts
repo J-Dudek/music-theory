@@ -9,6 +9,7 @@ const PAGES = [
   '/progres',
   '/reglages',
   '/vie-privee',
+  '/compte',
   '/connexion',
   '/essai/exercices',
 ];

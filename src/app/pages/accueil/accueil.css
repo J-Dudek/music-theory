@@ -156,3 +156,23 @@ a.etape:focus-visible {
   margin: 0;
   color: var(--j6n-text-muted);
 }
+
+.invitation {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.invitation p,
+.invitation__titre {
+  margin: 0;
+}
+
+.invitation__titre {
+  font-size: var(--j6n-text-lg);
+}
+
+.invitation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-2);
+}

@@ -6,6 +6,7 @@ import { Journal } from '../../infra/stockage/journal';
 import { ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { InvitationCompte } from '../../ui/compte/invitation';
 import { ParcoursCarte } from '../../ui/parcours/parcours-carte';
 import { ParcoursPaliers } from '../../ui/parcours/parcours-paliers';
 
@@ -18,6 +19,7 @@ import { ParcoursPaliers } from '../../ui/parcours/parcours-paliers';
 })
 export class Accueil {
   protected readonly parcours = inject(Parcours);
+  protected readonly invitation = inject(InvitationCompte);
   private readonly journal = inject(Journal);
   protected readonly etatAffiche = ETAT_AFFICHE;
   private readonly ambiance = inject(AmbianceService);

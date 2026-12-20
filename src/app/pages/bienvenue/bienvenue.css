@@ -56,9 +56,15 @@
   margin-block-start: var(--j6n-space-3);
 }
 
-.indication {
+.indication,
+.compte {
   margin: 0;
   font-size: var(--j6n-text-sm);
+}
+
+.compte {
+  margin-top: var(--j6n-space-4);
+  text-align: center;
 }
 
 /* Chaque note s'allume quand elle sonne et le reste : la couleur suffit à suivre la musique. */
@@ -95,7 +101,8 @@
   .titre,
   .slogan,
   .entrer,
-  .indication {
+  .indication,
+  .compte {
     animation: monte 0.7s var(--j6n-ease) both;
   }
 

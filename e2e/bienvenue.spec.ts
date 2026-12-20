@@ -28,3 +28,11 @@ test.describe('écran d’accueil', () => {
     await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
   });
 });
+
+test('l’accueil propose le compte, et y aller ne fait pas revenir l’accueil', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Crée ton compte' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ton compte solfa');
+  await page.getByRole('link', { name: 'Parcours', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Commencer' })).toBeVisible();
+});

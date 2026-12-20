@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HorlogeAudio } from '../../infra/audio/horloge';
 import { Sons } from '../../infra/audio/sons';
 import { CROCHE_S, DUREE_JINGLE_S, JINGLE, jingleAJouer } from '../../ui/contenu/jingle';
+import { InvitationCompte } from '../../ui/compte/invitation';
 import { retenirBienvenue } from './premiere-ouverture';
 
 const INTERLIGNE = 10;
@@ -13,6 +14,7 @@ const PAS_X = 34;
 /** Écran d'ouverture : la portée se dessine, puis « Entrer » joue le jingle de solfa. */
 @Component({
   selector: 'app-bienvenue',
+  imports: [RouterLink],
   templateUrl: './bienvenue.html',
   styleUrl: './bienvenue.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +23,7 @@ export class Bienvenue {
   private readonly router = inject(Router);
   private readonly horloge = inject(HorlogeAudio);
   private readonly sons = inject(Sons);
+  protected readonly invitation = inject(InvitationCompte);
   private minuteur = 0;
 
   protected readonly lignes = [0, 2, 4, 6, 8].map((p) => BAS - (p * INTERLIGNE) / 2);
@@ -41,6 +44,10 @@ export class Bienvenue {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.minuteur));
+  }
+
+  protected retenir(): void {
+    retenirBienvenue();
   }
 
   protected async entrer(): Promise<void> {
