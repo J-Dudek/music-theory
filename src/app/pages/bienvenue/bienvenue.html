@@ -1,0 +1,61 @@
+<section class="bienvenue" [class.est-en-musique]="joue()">
+  <svg
+    class="portee"
+    [attr.viewBox]="'0 0 ' + largeur + ' 100'"
+    aria-hidden="true"
+    focusable="false"
+  >
+    @for (y of lignes; track y; let i = $index) {
+      <line
+        class="portee__ligne"
+        x1="0"
+        [attr.y1]="y"
+        [attr.x2]="largeur"
+        [attr.y2]="y"
+        [style.animation-delay]="i * 0.08 + 's'"
+      />
+    }
+    @for (n of notes; track $index) {
+      <g
+        class="note"
+        [class.note--tenue]="n.tenue"
+        [style.--apparition]="n.apparition"
+        [style.--joue]="n.delaiS + 's'"
+      >
+        @if (n.ajoutee) {
+          <line
+            class="note__ajoutee"
+            [attr.x1]="n.x - 11"
+            [attr.x2]="n.x + 11"
+            [attr.y1]="n.y"
+            [attr.y2]="n.y"
+          />
+        }
+        <ellipse
+          class="note__tete"
+          [attr.cx]="n.x"
+          [attr.cy]="n.y"
+          rx="6.5"
+          ry="4.6"
+          [attr.transform]="'rotate(-20 ' + n.x + ' ' + n.y + ')'"
+        />
+        @if (!n.tenue) {
+          <line
+            class="note__hampe"
+            [attr.x1]="n.hampeEnHaut ? n.x + 6 : n.x - 6"
+            [attr.x2]="n.hampeEnHaut ? n.x + 6 : n.x - 6"
+            [attr.y1]="n.y"
+            [attr.y2]="n.hampeEnHaut ? n.y - 30 : n.y + 30"
+          />
+        }
+      </g>
+    }
+  </svg>
+
+  <h1 class="titre">solfa</h1>
+  <p class="slogan">Apprendre le solfège, cinq minutes à la fois.</p>
+  <button type="button" class="j6n-btn j6n-btn--lg entrer" (click)="entrer()">
+    {{ joue() ? 'Passer' : 'Entrer' }}
+  </button>
+  <p class="j6n-muted indication">Avec un peu de musique, si le son est allumé.</p>
+</section>

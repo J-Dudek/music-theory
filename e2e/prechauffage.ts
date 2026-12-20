@@ -9,8 +9,12 @@ export default async function prechauffer(config: FullConfig): Promise<void> {
   if (!base) return;
   const navigateur = await chromium.launch();
   const page = await navigateur.newPage();
-  for (const chemin of ['/', '/reglages', '/progres', '/etape/n0-u1-l1', '/essai/exercices']) {
+  const chemins = ['/bienvenue', '/reglages', '/progres', '/etape/n0-u1-l1', '/essai/exercices'];
+  for (const chemin of chemins) {
     await page.goto(base + chemin, { waitUntil: 'networkidle' });
   }
+  // Le parcours lui-même, une fois l'accueil passé.
+  await page.evaluate(() => sessionStorage.setItem('solfa.bienvenue', 'vue'));
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
   await navigateur.close();
 }

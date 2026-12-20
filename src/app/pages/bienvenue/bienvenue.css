@@ -1,0 +1,150 @@
+:host {
+  display: grid;
+  min-height: 100%;
+}
+
+.bienvenue {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--j6n-space-4);
+  min-height: calc(100dvh - 2 * var(--j6n-space-6));
+  text-align: center;
+}
+
+.portee {
+  inline-size: min(100%, 32rem);
+  overflow: visible;
+  color: var(--j6n-text);
+}
+
+.portee__ligne,
+.note__ajoutee,
+.note__hampe {
+  stroke: currentcolor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.note__tete {
+  fill: currentcolor;
+  stroke: currentcolor;
+  stroke-width: 1.2;
+}
+
+.note--tenue .note__tete {
+  fill: var(--j6n-bg);
+  stroke-width: 2;
+}
+
+.titre {
+  margin: 0;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.slogan {
+  margin: 0;
+  font-size: var(--j6n-text-lg);
+  color: var(--j6n-text-muted);
+}
+
+.entrer {
+  min-inline-size: 12rem;
+  min-height: var(--solfa-cible-tactile);
+  margin-block-start: var(--j6n-space-3);
+}
+
+.indication {
+  margin: 0;
+  font-size: var(--j6n-text-sm);
+}
+
+/* Chaque note s'allume quand elle sonne et le reste : la couleur suffit à suivre la musique. */
+.est-en-musique .note {
+  animation: allume 0.01s linear var(--joue) forwards;
+}
+
+@keyframes allume {
+  to {
+    color: var(--j6n-accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portee__ligne {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: trace 0.9s var(--j6n-ease) forwards;
+  }
+
+  .note {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tombe 0.5s var(--j6n-ease) var(--apparition) both;
+  }
+
+  .est-en-musique .note {
+    animation:
+      tombe 0.5s var(--j6n-ease) var(--apparition) both,
+      allume 0.01s linear var(--joue) forwards,
+      saute 0.45s var(--j6n-ease) var(--joue);
+  }
+
+  .titre,
+  .slogan,
+  .entrer,
+  .indication {
+    animation: monte 0.7s var(--j6n-ease) both;
+  }
+
+  .titre {
+    animation-delay: 1.4s;
+  }
+
+  .slogan {
+    animation-delay: 1.6s;
+  }
+
+  .entrer,
+  .indication {
+    animation-delay: 1.8s;
+  }
+}
+
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes saute {
+  40% {
+    transform: translateY(-6px) scale(1.15);
+  }
+}
+
+@keyframes monte {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,46 +1,50 @@
 <a class="j6n-skiplink" href="#contenu">Aller au contenu</a>
 <app-mise-a-jour />
-<header class="j6n-header entete">
-  <a class="j6n-brand" routerLink="/">
-    <span class="j6n-brand__mark" aria-hidden="true"></span>
-    solfa
-  </a>
-  <nav class="navigation" aria-label="Navigation principale">
-    <a
-      class="j6n-nav__link"
-      routerLink="/"
-      routerLinkActive="is-active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      >Parcours</a
-    >
-    <a
-      class="j6n-nav__link"
-      routerLink="/progres"
-      routerLinkActive="is-active"
-      ariaCurrentWhenActive="page"
-      >Progrès</a
-    >
-    <a
-      class="j6n-nav__link"
-      routerLink="/reglages"
-      routerLinkActive="is-active"
-      ariaCurrentWhenActive="page"
-      >Réglages</a
-    >
-  </nav>
-</header>
+@if (!pleinEcran()) {
+  <header class="j6n-header entete">
+    <a class="j6n-brand" routerLink="/">
+      <span class="j6n-brand__mark" aria-hidden="true"></span>
+      solfa
+    </a>
+    <nav class="navigation" aria-label="Navigation principale">
+      <a
+        class="j6n-nav__link"
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Parcours</a
+      >
+      <a
+        class="j6n-nav__link"
+        routerLink="/progres"
+        routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
+        >Progrès</a
+      >
+      <a
+        class="j6n-nav__link"
+        routerLink="/reglages"
+        routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
+        >Réglages</a
+      >
+    </nav>
+  </header>
+}
 
 <main id="contenu" class="j6n-container contenu" tabindex="-1">
   <router-outlet />
 </main>
 
-<footer class="j6n-footer pied">
-  <div class="j6n-container pied__contenu">
-    <span class="j6n-muted">solfa · apprendre le solfège, cinq minutes à la fois</span>
-    <span class="pied__liens">
-      <a class="j6n-link" routerLink="/vie-privee">Vie privée</a>
-      <a class="j6n-link" href="https://me.byj6n.fr" rel="author">me.byj6n.fr</a>
-    </span>
-  </div>
-</footer>
+@if (!pleinEcran()) {
+  <footer class="j6n-footer pied">
+    <div class="j6n-container pied__contenu">
+      <span class="j6n-muted">solfa · apprendre le solfège, cinq minutes à la fois</span>
+      <span class="pied__liens">
+        <a class="j6n-link" routerLink="/vie-privee">Vie privée</a>
+        <a class="j6n-link" href="https://me.byj6n.fr" rel="author">me.byj6n.fr</a>
+      </span>
+    </div>
+  </footer>
+}

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test.describe('compte facultatif', () => {
   test('sans compte, l’application ne contacte jamais le serveur', async ({ page }) => {

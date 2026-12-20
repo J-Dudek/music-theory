@@ -1,9 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from './test';
 import { Mode, NomAmbiance, regler } from './outils';
 
 const REGLES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const PAGES = ['/', '/progres', '/reglages', '/vie-privee', '/connexion', '/essai/exercices'];
+const PAGES = [
+  '/bienvenue',
+  '/',
+  '/progres',
+  '/reglages',
+  '/vie-privee',
+  '/connexion',
+  '/essai/exercices',
+];
 
 async function defauts(page: Page, ou: string): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).withTags(REGLES).analyze();

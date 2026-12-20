@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './test';
 import { capturer, regler } from './outils';
 
 test.describe('banc d’essai du rythme', () => {
