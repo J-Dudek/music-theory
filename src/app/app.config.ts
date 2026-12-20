@@ -9,6 +9,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { provideServiceWorker } from '@angular/service-worker';
 import { Capacitor } from '@capacitor/core';
 import { routes } from './app.routes';
+import { brancherLiens } from './infra/natif/liens';
 import { brancherRetour } from './infra/natif/retour';
 import { Journal } from './infra/stockage/journal';
 import { Synchro } from './infra/synchro/synchro';
@@ -19,7 +20,11 @@ async function chargerProfil(): Promise<void> {
   const journal = inject(Journal);
   const ambiance = inject(AmbianceService);
   const synchro = inject(Synchro);
-  if (Capacitor.isNativePlatform()) void brancherRetour(inject(Router));
+  if (Capacitor.isNativePlatform()) {
+    const router = inject(Router);
+    void brancherRetour(router);
+    void brancherLiens(router);
+  }
   try {
     await journal.charger();
   } catch (erreur) {

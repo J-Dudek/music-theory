@@ -1,6 +1,8 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { Journal } from '../stockage/journal';
 import type { ServeurAppwrite } from './appwrite';
+import { SITE } from './config';
 import { Local, synchroniser } from './synchroniser';
 
 const CURSEUR = 'curseur';
@@ -80,7 +82,10 @@ export class Synchro {
   }
 
   async envoyerLien(email: string): Promise<void> {
-    await (await this.serveur()).envoyerLien(email, new URL('/connexion', location.origin).href);
+    // Dans l'APK, l'origine est https://localhost : le lien doit viser le vrai site, que
+    // Android rouvre dans l'application.
+    const origine = Capacitor.isNativePlatform() ? SITE : location.origin;
+    await (await this.serveur()).envoyerLien(email, new URL('/connexion', origine).href);
   }
 
   async terminerConnexion(tokenId: string, secret: string): Promise<void> {
