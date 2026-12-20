@@ -166,3 +166,21 @@
   margin: 0;
   text-align: center;
 }
+
+.valeurs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--j6n-space-2);
+}
+
+.valeurs__figure {
+  display: block;
+  inline-size: min(9rem, 38%);
+}
+
+.valeurs__egal {
+  flex: none;
+  font-size: var(--j6n-text-xl);
+  font-weight: 600;
+}

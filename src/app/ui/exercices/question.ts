@@ -31,6 +31,12 @@ import { positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { duree } from '../../domaine/rythme/duree';
 import { attaques, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
+import {
+  dessinDe,
+  QuestionValeurs,
+  Valeur,
+  valeurs,
+} from '../../domaine/exercices/valeurs/valeurs';
 import { periodeMs } from '../../domaine/rythme/pulsation';
 import { toleranceNiveau } from '../../domaine/rythme/tolerance';
 import { Ecoute } from '../../infra/audio/ecoute';
@@ -94,6 +100,36 @@ export const FIGURE_AFFICHE: Record<Figure, string> = {
   'demi-soupir': 'Demi-soupir et croche',
   'noire-pointee-croche': 'Noire pointée et croche',
 };
+
+/** E13 : la valeur avec son article, et son pluriel pour « combien de … ? ». */
+const VALEUR_AFFICHE: Record<Valeur, { une: string; pluriel: string }> = {
+  ronde: { une: 'une ronde', pluriel: 'rondes' },
+  blanche: { une: 'une blanche', pluriel: 'blanches' },
+  'blanche-pointee': { une: 'une blanche pointée', pluriel: 'blanches pointées' },
+  noire: { une: 'une noire', pluriel: 'noires' },
+  croche: { une: 'une croche', pluriel: 'croches' },
+  pause: { une: 'une pause', pluriel: 'pauses' },
+  'demi-pause': { une: 'une demi-pause', pluriel: 'demi-pauses' },
+  soupir: { une: 'un soupir', pluriel: 'soupirs' },
+};
+
+function majuscule(texte: string): string {
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
+function consigneValeurs(q: QuestionValeurs): string {
+  const v = VALEUR_AFFICHE[q.valeur];
+  return q.unite
+    ? `${majuscule(v.une)}, c’est combien de ${VALEUR_AFFICHE[q.unite].pluriel} ?`
+    : `Combien de temps dure ${v.une} ?`;
+}
+
+function solutionValeurs(q: QuestionValeurs): string {
+  const n = q.choix[q.bonne] ?? 0;
+  const v = majuscule(VALEUR_AFFICHE[q.valeur].une);
+  // En équivalence, la réponse vaut toujours au moins 2 : le pluriel suffit.
+  return q.unite ? `${v} = ${n} ${VALEUR_AFFICHE[q.unite].pluriel}.` : `${v} dure ${n} temps.`;
+}
 
 /** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
 const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
@@ -198,6 +234,10 @@ export class QuestionExercice {
   protected readonly entendre = computed(() => this.si('oreille'));
   protected readonly melodie = computed(() => this.si('lire-melodie'));
   protected readonly doigter = computed(() => this.si('doigte'));
+  protected readonly valeur = computed(() => this.si('valeurs'));
+  protected readonly consigneValeurs = consigneValeurs;
+  protected readonly valeurAffiche = VALEUR_AFFICHE;
+  protected readonly dessinValeur = dessinDe;
 
   protected readonly entenduAttendu = computed(() => {
     const q = this.entendre();
@@ -241,6 +281,7 @@ export class QuestionExercice {
       q.type === 'monte-descend' ||
       q.type === 'choisir-rythme' ||
       q.type === 'completer-mesure' ||
+      q.type === 'valeurs' ||
       q.type === 'oreille' ||
       q.type === 'lire-suite'
       ? q.choix.length
@@ -333,6 +374,11 @@ export class QuestionExercice {
       const resultat = completerMesure.corriger(m, { choix: indice, tempsMs });
       const figure = m.choix[m.bonne] as Figure;
       this.emettre(resultat, `Il manquait : ${FIGURE_AFFICHE[figure].toLowerCase()}.`);
+      return;
+    }
+    const v = this.valeur();
+    if (v) {
+      this.emettre(valeurs.corriger(v, { choix: indice, tempsMs }), solutionValeurs(v));
       return;
     }
     const o = this.entendre();

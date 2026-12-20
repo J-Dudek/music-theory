@@ -1,4 +1,5 @@
 import { expect, test } from './test';
+import { capturer } from './outils';
 
 test.describe('banc d’essai des exercices de la phase 2', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,5 +48,26 @@ test.describe('banc d’essai des exercices de la phase 2', () => {
     await expect(page.getByText('Pistons 1-3.')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status')).toContainText(/se joue|Juste/);
+  });
+});
+
+test.describe('valeurs et équivalences (E13)', () => {
+  test('on répond au clavier, la solution est donnée', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E13 · Valeurs : équivalences' }).click();
+    await expect(page.locator('.consigne')).toHaveText(/, c’est combien de .+s \?$/);
+    await expect(page.locator('.valeurs svg')).toHaveCount(2);
+    await capturer(page, 'valeurs-equivalence', info.project.name);
+    await page.keyboard.press('1');
+    await expect(page.getByRole('status')).toContainText(/ = \d+ .+s\./);
+
+    await page.getByRole('button', { name: 'E13 · Valeurs : en temps' }).click();
+    await expect(page.locator('.consigne')).toHaveText(/^Combien de temps dure /);
+    // Le chiffrage trahirait la réponse : il n'est pas dessiné.
+    await expect(page.locator('.valeurs svg')).toHaveCount(1);
+    await expect(page.locator('.valeurs .vf-timesignature')).toHaveCount(0);
+    await page.getByRole('group', { name: 'Réponses proposées' }).getByRole('button').nth(1).click();
+    await expect(page.getByRole('status')).toContainText(/dure \d temps\./);
+    await capturer(page, 'valeurs-temps', info.project.name);
   });
 });

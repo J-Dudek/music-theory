@@ -32,6 +32,7 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
       };
     case 'toucher-ligne':
     case 'pulsation':
+    case 'valeurs':
       return json as ExerciceParametre;
     case 'frapper-rythme':
       return {

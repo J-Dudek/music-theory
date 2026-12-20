@@ -32,6 +32,7 @@ import {
 } from './nommer-note/nommer-note';
 import { ParamsPlacerNote, placerNote, QuestionPlacerNote } from './placer-note/placer-note';
 import { ParamsPulsation, pulsation, QuestionPulsation } from './pulsation/pulsation';
+import { ParamsValeurs, QuestionValeurs, valeurs, VALEURS } from './valeurs/valeurs';
 import {
   ParamsToucherLigne,
   QuestionToucherLigne,
@@ -50,7 +51,8 @@ export type ExerciceParametre =
   | { type: 'lire-suite'; params: ParamsLireSuite }
   | { type: 'oreille'; params: ParamsOreille }
   | { type: 'lire-melodie'; params: ParamsLireMelodie }
-  | { type: 'doigte'; params: ParamsDoigte };
+  | { type: 'doigte'; params: ParamsDoigte }
+  | { type: 'valeurs'; params: ParamsValeurs };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -66,7 +68,8 @@ export type Question =
   | QuestionLireSuite
   | QuestionOreille
   | QuestionLireMelodie
-  | QuestionDoigte;
+  | QuestionDoigte
+  | QuestionValeurs;
 
 function sansDoublon(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -112,6 +115,14 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       );
     case 'doigte':
       return sansDoublon(exercice.params.notes.map(competenceDoigte));
+    case 'valeurs': {
+      const figures = exercice.params.figures;
+      return sansDoublon(
+        Object.values(VALEURS)
+          .filter((v) => figures.includes(v.figure))
+          .map((v) => `rythme:${v.figure}`),
+      );
+    }
   }
 }
 
@@ -141,5 +152,7 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return lireMelodie.generer(exercice.params, graine);
     case 'doigte':
       return doigte.generer(exercice.params, graine);
+    case 'valeurs':
+      return valeurs.generer(exercice.params, graine);
   }
 }

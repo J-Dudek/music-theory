@@ -107,6 +107,15 @@ export const schemaExercice = z.discriminatedUnion('type', [
     nombre,
     params: z.strictObject({ notes }),
   }),
+  z.strictObject({
+    type: z.literal('valeurs'),
+    nombre,
+    params: z.strictObject({
+      variante: z.enum(['equivalence', 'temps']),
+      figures: z.array(figure).min(1),
+      choix: z.number().int().min(2).max(4),
+    }),
+  }),
 ]);
 
 export const schemaIllustration = z.discriminatedUnion('type', [

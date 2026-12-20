@@ -267,6 +267,47 @@
     (touches)="noterTouches($event)"
     (terminee)="repondreMelodie($event)"
   />
+} @else if (valeur(); as q) {
+  <p class="consigne">{{ consigneValeurs(q) }}</p>
+  <div class="valeurs">
+    @let grande = dessinValeur(q.valeur);
+    <app-rythme-ecrit
+      class="valeurs__figure"
+      [chiffrage]="grande.chiffrage"
+      [evenements]="grande.evenements"
+      [sansChiffrage]="true"
+      [libelle]="valeurAffiche[q.valeur].une"
+    />
+    @if (q.unite; as u) {
+      @let petite = dessinValeur(u);
+      <span class="valeurs__egal" aria-hidden="true">= ? ×</span>
+      <app-rythme-ecrit
+        class="valeurs__figure"
+        [chiffrage]="petite.chiffrage"
+        [evenements]="petite.evenements"
+        [sansChiffrage]="true"
+        [libelle]="valeurAffiche[u].une"
+      />
+    }
+  </div>
+  <div class="choix" role="group" aria-label="Réponses proposées">
+    @for (n of q.choix; track n; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && i === q.bonne"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ n }}
+        @if (verrouillee() && i === q.bonne) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
 } @else if (doigter(); as q) {
   <p class="consigne">
     Quels pistons pour cette note ? <span class="j6n-muted">(trompette en si♭)</span>

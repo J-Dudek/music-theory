@@ -201,6 +201,8 @@ export interface OptionsRythme {
   cle?: Cle;
   /** Événements remplacés par une case vide (E6). */
   trou?: { debut: number; taille: number };
+  /** Une figure seule (E13) : le chiffrage trahirait sa durée. */
+  sansChiffrage?: boolean;
 }
 
 /**
@@ -211,14 +213,14 @@ export async function dessinerRythme(
   conteneur: HTMLElement,
   chiffrage: Chiffrage,
   evenements: readonly Evenement[],
-  { largeurPx, echelle, cle, trou }: OptionsRythme,
+  { largeurPx, echelle, cle, trou, sansChiffrage }: OptionsRythme,
 ): Promise<(SVGElement | null)[]> {
   const decoupage = decouperEnMesures(evenements, chiffrage);
   if (!decoupage.ok) throw new RangeError('Rythme incomplet.');
   const largeur = largeurPx / echelle;
   // La première mesure de chaque ligne porte la clé (et le chiffrage) : elle reçoit leur place.
   const debutLigne = (ligne: number) =>
-    (cle ? CLE_LARGEUR : 0) + (ligne === 0 ? CHIFFRAGE_LARGEUR : 0);
+    (cle ? CLE_LARGEUR : 0) + (ligne === 0 && !sansChiffrage ? CHIFFRAGE_LARGEUR : 0);
   const disponible = largeur - 2 * MARGE;
   // Chaque mesure demande de la place selon son nombre de figures ; on passe à la ligne au-delà.
   const besoin = (mesure: readonly Evenement[]) => MESURE_MIN + PAR_EVENEMENT * mesure.length;
@@ -262,7 +264,7 @@ export async function dessinerRythme(
     const y = ligne * hauteurLigne + (cle ? 15 : 5);
     const portee = new vf.Stave(x, y, l);
     if (colonne === 0 && cle) portee.addClef(CLE_VEXFLOW[cle]);
-    if (i === 0) portee.addTimeSignature(`${chiffrage.temps}/${chiffrage.unite}`);
+    if (i === 0 && !sansChiffrage) portee.addTimeSignature(`${chiffrage.temps}/${chiffrage.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
     portee.setContext(contexte).draw();
     const notes = mesure.map((e) => {
