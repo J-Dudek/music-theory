@@ -118,6 +118,10 @@
   .indication {
     animation-delay: 1.8s;
   }
+
+  .compte {
+    animation-delay: 2s;
+  }
 }
 
 @keyframes trace {

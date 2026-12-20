@@ -15,6 +15,15 @@ const PAGES = [
 ];
 
 async function defauts(page: Page, ou: string): Promise<string[]> {
+  // Le contraste se juge sur l'état affiché, pas au milieu d'un fondu d'apparition.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page }).withTags(REGLES).analyze();
   return violations.map(
     (v) => `${ou} : ${v.id} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
