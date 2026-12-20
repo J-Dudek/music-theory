@@ -29,7 +29,13 @@
               "node_modules/design-j6n/theme.css",
               "src/styles.css"
             ],
-            "allowedCommonJsDependencies": ["base64-js", "buffer", "ieee754", "json-bigint"]
+            "allowedCommonJsDependencies": [
+              "base64-js",
+              "buffer",
+              "ieee754",
+              "json-bigint",
+              "fft.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -76,16 +82,9 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "coverageInclude": [
-              "src/app/domaine/**/*.ts"
-            ],
-            "coverageExclude": [
-              "src/app/domaine/**/*.spec.ts"
-            ],
-            "coverageReporters": [
-              "text-summary",
-              "html"
-            ],
+            "coverageInclude": ["src/app/domaine/**/*.ts"],
+            "coverageExclude": ["src/app/domaine/**/*.spec.ts"],
+            "coverageReporters": ["text-summary", "html"],
             "coverageThresholds": {
               "statements": 90,
               "branches": 90,
