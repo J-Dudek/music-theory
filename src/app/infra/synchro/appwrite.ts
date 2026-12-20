@@ -177,12 +177,19 @@ export class ServeurAppwrite {
         }
       },
       profilsEnfants: async (): Promise<ProfilEnfantEnLigne[]> => {
-        const { rows } = await this.tables.listRows<LigneProfil>({
-          ...base,
-          tableId: APPWRITE.tableProfils,
-          queries: [Query.equal('proprietaire', utilisateurId), Query.limit(PAR_PAGE)],
-        });
-        return rows.map((r) => ({ id: r.$id, modifieLe: r.modifieLe, donnees: r.donnees }));
+        try {
+          const { rows } = await this.tables.listRows<LigneProfil>({
+            ...base,
+            tableId: APPWRITE.tableProfils,
+            queries: [Query.equal('proprietaire', utilisateurId), Query.limit(PAR_PAGE)],
+          });
+          return rows.map((r) => ({ id: r.$id, modifieLe: r.modifieLe, donnees: r.donnees }));
+        } catch (e) {
+          // Serveur pas encore à jour (colonne absente) : la synchro du titulaire continue.
+          if (!invalide(e)) throw e;
+          console.warn('Profils d’enfants indisponibles sur ce serveur', e);
+          return [];
+        }
       },
       ecrireProfilEnfant: async ({ id, modifieLe, donnees }) => {
         await this.tables.upsertRow({
