@@ -1,0 +1,81 @@
+<header class="entete">
+  <h1>Accordeur</h1>
+  <p class="chapo">
+    Joue une note longue : l’accordeur te dit laquelle, et s’il faut monter ou descendre un peu.
+  </p>
+</header>
+
+@if (!permis()) {
+  <section class="j6n-card bloc">
+    <p>L’accordeur n’est pas proposé dans cette ambiance.</p>
+    <a class="j6n-link" routerLink="/">Retour au parcours</a>
+  </section>
+} @else {
+  <section class="j6n-card bloc cadran" aria-labelledby="titre-note">
+    <h2 id="titre-note" class="j6n-sr-only">Note entendue</h2>
+    <div class="note" aria-live="polite">
+      @if (note(); as n) {
+        <p class="note__nom">{{ n.nom }}</p>
+        <p class="note__etat" [attr.data-etat]="n.etat">{{ etatAffiche[n.etat] }}</p>
+      } @else if (micro.etat() === 'ecoute') {
+        <p class="note__attente">Je t’écoute…</p>
+      } @else {
+        <p class="note__attente">—</p>
+      }
+    </div>
+
+    <div class="jauge" aria-hidden="true">
+      <span class="jauge__zone"></span>
+      <span class="jauge__repere"></span>
+      @if (note(); as n) {
+        <span class="jauge__aiguille" [attr.data-etat]="n.etat" [style.--ecart]="n.cents"></span>
+      }
+    </div>
+    <p class="cents">
+      @if (note(); as n) {
+        {{ n.cents > 0 ? '+' : '' }}{{ n.cents }}
+        {{ n.cents >= -1 && n.cents <= 1 ? 'cent' : 'cents' }}
+      } @else {
+        &nbsp;
+      }
+    </p>
+    @if (note()?.sonReel; as reel) {
+      <p class="j6n-muted">Noté pour ta trompette en si♭ ; il sonne {{ reel }}.</p>
+    }
+
+    @if (micro.etat() === 'ecoute' || micro.etat() === 'demande') {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary j6n-btn--lg"
+        (click)="micro.arreter()"
+      >
+        Arrêter le micro
+      </button>
+    } @else {
+      <button type="button" class="j6n-btn j6n-btn--lg" (click)="micro.demarrer()">
+        Activer le micro
+      </button>
+    }
+
+    @switch (micro.etat()) {
+      @case ('refuse') {
+        <p role="alert">
+          Le micro n’est pas autorisé. Tu peux le permettre dans les réglages du navigateur ou du
+          téléphone, puis réessayer.
+        </p>
+      }
+      @case ('indisponible') {
+        <p role="alert">Aucun micro n’est disponible sur cet appareil ou dans ce navigateur.</p>
+      }
+    }
+  </section>
+
+  <section class="j6n-card bloc">
+    <h2>Ton micro reste à toi</h2>
+    <p>
+      Le son est analysé sur ton appareil, au fur et à mesure : il n’est ni enregistré ni envoyé. Le
+      micro se coupe dès que tu quittes cette page.
+    </p>
+    <p class="j6n-muted">Réglé sur le la à 440 Hz, à 5 cents près.</p>
+  </section>
+}

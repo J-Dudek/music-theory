@@ -36,6 +36,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/compte/ton-compte').then((m) => m.TonCompte),
   },
   {
+    path: 'accordeur',
+    title: 'Accordeur · solfa',
+    loadComponent: () => import('./pages/accordeur/accordeur').then((m) => m.Accordeur),
+  },
+  {
     path: 'connexion',
     title: 'Connexion · solfa',
     loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),

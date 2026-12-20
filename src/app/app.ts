@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -23,9 +23,12 @@ export class App {
     { initialValue: false },
   );
 
+  private readonly ambiance = inject(AmbianceService);
+  protected readonly microPermis = computed(() => this.ambiance.config().micro);
+
   constructor() {
     const journal = inject(Journal);
-    const ambiance = inject(AmbianceService);
+    const ambiance = this.ambiance;
     // Un profil reçu d'un autre appareil change aussi l'habillage.
     effect(() => {
       const { ambiance: a, mode, grandConfort } = journal.profil();

@@ -1,0 +1,112 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-5);
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.entete {
+  display: grid;
+  gap: var(--j6n-space-2);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--j6n-text-2xl);
+}
+
+.chapo {
+  font-size: var(--j6n-text-lg);
+}
+
+.bloc {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.cadran {
+  justify-items: center;
+  text-align: center;
+  gap: var(--j6n-space-4);
+}
+
+.note {
+  display: grid;
+  gap: var(--j6n-space-1);
+  min-height: calc(var(--j6n-text-3xl) * 2.6);
+  align-content: center;
+}
+
+.note__nom {
+  font-size: var(--j6n-text-3xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.note__etat {
+  font-size: var(--j6n-text-lg);
+  font-weight: 600;
+}
+
+.note__attente {
+  font-size: var(--j6n-text-xl);
+  color: var(--j6n-text-muted);
+}
+
+/* De −50 à +50 cents ; la zone juste couvre ±5 cents, soit 10 % de la largeur. */
+.jauge {
+  position: relative;
+  inline-size: min(100%, 28rem);
+  block-size: var(--j6n-space-6);
+  border-radius: var(--j6n-radius-pill);
+  border: var(--j6n-border-width) solid var(--j6n-border);
+  background: var(--j6n-surface-2);
+  overflow: hidden;
+}
+
+.jauge__zone {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 45%;
+  inline-size: 10%;
+  background: color-mix(in srgb, var(--j6n-success) 35%, transparent);
+}
+
+.jauge__repere {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: var(--j6n-border-width);
+  background: var(--j6n-border-strong);
+}
+
+.jauge__aiguille {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% + var(--ecart) * 1%);
+  inline-size: var(--j6n-space-1);
+  translate: -50% 0;
+  border-radius: var(--j6n-radius-sm);
+  background: var(--j6n-warning);
+  transition: inset-inline-start 120ms linear;
+}
+
+.jauge__aiguille[data-etat='juste'] {
+  background: var(--j6n-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jauge__aiguille {
+    transition: none;
+  }
+}
+
+.cents {
+  font-variant-numeric: tabular-nums;
+  color: var(--j6n-text-muted);
+}
