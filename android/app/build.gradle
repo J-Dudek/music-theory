@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "fr.byj6n.solfa"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // La CI fournit un numéro croissant : chaque APK s'installe par-dessus le précédent.
+        versionCode((System.getenv("SOLFA_VERSION_CODE") ?: "1") as int)
+        versionName(System.getenv("SOLFA_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +23,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La clé reste hors du dépôt : la CI la décode depuis ses secrets.
+    def cle = System.getenv("ANDROID_KEYSTORE_FILE")
+    signingConfigs {
+        if (cle) {
+            release {
+                storeFile file(cle)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (cle) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
