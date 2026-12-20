@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "fr.byj6n.solfa",
-      "sha256_cert_fingerprints": []
+      "sha256_cert_fingerprints": [
+        "98:0A:B1:72:5E:84:E1:D3:5E:D2:74:7F:F1:F4:51:D7:1E:51:8C:FB:C1:6F:02:70:CC:5D:25:AB:B0:01:43:6B"
+      ]
     }
   }
 ]
