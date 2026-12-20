@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Lien de connexion reçu par e-mail : ouvert dans l'application, vérifiée par le site. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="solfa.byj6n.fr" android:pathPrefix="/connexion" />
+            </intent-filter>
+
         </activity>
 
         <provider
