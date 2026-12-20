@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Rappel } from '../../infra/natif/rappel';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
 import { But, Entendre, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
@@ -21,6 +22,9 @@ export class Reglages {
   protected readonly ambiance = inject(AmbianceService);
   protected readonly journal = inject(Journal);
   private readonly compensations = inject(CompensationsAppareil);
+  protected readonly rappel = inject(Rappel);
+  protected readonly heures = Array.from({ length: 15 }, (_, i) => i + 7);
+  protected readonly messageRappel = signal<string | null>(null);
 
   protected readonly ambiances = Object.values(AMBIANCES);
   protected readonly modes: { valeur: ModeCouleur; libelle: string }[] = [
@@ -35,6 +39,19 @@ export class Reglages {
   protected readonly sortie = signal(this.compensations.sortieChoisie());
   protected readonly compensation = signal(this.compensations.lire(this.sortie()));
   protected readonly message = signal<{ texte: string; erreur: boolean } | null>(null);
+
+  protected async choisirRappel(heure: number | null): Promise<void> {
+    if (heure === null) {
+      await this.rappel.annuler();
+      this.messageRappel.set('Plus de rappel.');
+    } else if ((await this.rappel.programmer(heure)) === 'refuse') {
+      this.messageRappel.set(
+        'Les notifications sont bloquées pour solfa : autorise-les dans les réglages du téléphone.',
+      );
+    } else {
+      this.messageRappel.set(`Rappel chaque jour à ${heure} h.`);
+    }
+  }
 
   protected choisirAmbiance(ambiance: Ambiance): void {
     this.ambiance.choisirAmbiance(ambiance);

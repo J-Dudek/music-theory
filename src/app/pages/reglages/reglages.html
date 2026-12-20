@@ -151,6 +151,29 @@
   <a class="j6n-btn j6n-btn--secondary" routerLink="/essai/rythme">Calibrer le rythme</a>
 </section>
 
+@if (rappel.possible) {
+  <section class="j6n-card bloc" aria-labelledby="titre-rappel">
+    <h2 id="titre-rappel">Rappel</h2>
+    <div class="j6n-field">
+      <label class="j6n-label" for="rappel">Me rappeler chaque jour</label>
+      <select
+        id="rappel"
+        class="j6n-select"
+        [ngModel]="rappel.heure()"
+        (ngModelChange)="choisirRappel($event)"
+      >
+        <option [ngValue]="null">Jamais</option>
+        @for (h of heures; track h) {
+          <option [ngValue]="h">à {{ h }} h</option>
+        }
+      </select>
+    </div>
+    @if (messageRappel(); as m) {
+      <p role="status">{{ m }}</p>
+    }
+  </section>
+}
+
 <section class="j6n-card bloc" aria-labelledby="titre-donnees">
   <h2 id="titre-donnees">Mes données</h2>
   <p class="j6n-muted">
