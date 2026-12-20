@@ -38,6 +38,8 @@ export class RythmeEcrit {
   readonly cle = input<Cle | null>(null);
   /** Événement caché derrière une case vide (E6). */
   readonly trou = input<{ debut: number; taille: number } | null>(null);
+  /** Figure seule, sans chiffrage (E13). */
+  readonly sansChiffrage = input(false);
   /** Événement mis en valeur (E9). */
   readonly courant = input<number | null>(null);
 
@@ -54,12 +56,14 @@ export class RythmeEcrit {
       const evenements = this.evenements();
       const cle = this.cle() ?? undefined;
       const trou = this.trou() ?? undefined;
+      const sansChiffrage = this.sansChiffrage();
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
       const zone = this.zone().nativeElement;
       const echelle = (cle ? 1.1 : 1.3) * variableCss(zone, '--solfa-portee-echelle', 1);
-      dessinerRythme(zone, chiffrage, evenements, { largeurPx: largeur, echelle, cle, trou }).then(
+      const options = { largeurPx: largeur, echelle, cle, trou, sansChiffrage };
+      dessinerRythme(zone, chiffrage, evenements, options).then(
         (elements) => {
           this.erreur.set(false);
           this.elements.set(elements);

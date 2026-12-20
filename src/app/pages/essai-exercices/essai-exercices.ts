@@ -86,6 +86,28 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     libelle: 'E10 · Doigté (trompette)',
     exercice: { type: 'doigte', params: { notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3') } },
   },
+  {
+    libelle: 'E13 · Valeurs : équivalences',
+    exercice: {
+      type: 'valeurs',
+      params: {
+        variante: 'equivalence',
+        figures: ['ronde', 'blanche', 'noire', 'deux-croches', 'pause', 'soupir'],
+        choix: 4,
+      },
+    },
+  },
+  {
+    libelle: 'E13 · Valeurs : en temps',
+    exercice: {
+      type: 'valeurs',
+      params: {
+        variante: 'temps',
+        figures: ['ronde', 'blanche', 'blanche-pointee', 'noire', 'demi-pause', 'soupir'],
+        choix: 4,
+      },
+    },
+  },
 ];
 
 @Component({
