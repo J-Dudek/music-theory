@@ -620,6 +620,16 @@
                 "cle": "sol",
                 "notes": ["do3", "ré3", "mi3", "fa3", "sol3"]
               }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["ronde", "blanche", "noire", "soupir"],
+                "tempos": [60]
+              }
             }
           ]
         }
