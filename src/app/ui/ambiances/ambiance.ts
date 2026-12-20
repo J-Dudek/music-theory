@@ -27,8 +27,6 @@ export interface AmbianceConfig {
   recompenses: 'collection' | 'records' | 'statistiques';
   /** Un « Pourquoi ? » dépliable sous chaque consigne. */
   pourquoi: boolean;
-  /** Consignes lues à voix haute au début de chaque question. */
-  consignesLues: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -45,7 +43,6 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: true,
     recompenses: 'collection',
     pourquoi: false,
-    consignesLues: true,
   },
   ado: {
     id: 'ado',
@@ -60,7 +57,6 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: false,
     recompenses: 'records',
     pourquoi: false,
-    consignesLues: false,
   },
   adulte: {
     id: 'adulte',
@@ -75,7 +71,6 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: false,
     recompenses: 'statistiques',
     pourquoi: true,
-    consignesLues: false,
   },
 };
 
