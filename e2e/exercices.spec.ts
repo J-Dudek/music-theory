@@ -71,3 +71,28 @@ test.describe('valeurs et équivalences (E13)', () => {
     await capturer(page, 'valeurs-temps', info.project.name);
   });
 });
+
+test.describe('dictée rythmique (E12)', () => {
+  test('on écrit au clavier, rien ne déborde, puis on valide', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E12 · Dictée rythmique' }).click();
+    const valider = page.getByRole('button', { name: 'Valider' });
+    await expect(valider).toHaveAttribute('aria-disabled', 'true');
+    await page.getByRole('button', { name: 'Écouter' }).click();
+    // Deux blanches remplissent la mesure : une noire de plus ne rentre pas.
+    await page.keyboard.press('1');
+    await capturer(page, 'dictee-en-cours', info.project.name);
+    await page.keyboard.press('1');
+    await expect(
+      page.getByRole('group', { name: 'Figures à écrire' }).getByRole('button', { name: /Noire/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('2');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('1');
+    await expect(valider).toHaveAttribute('aria-disabled', 'false');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'La mesure qui était jouée' })).toBeVisible();
+    await capturer(page, 'dictee-corrigee', info.project.name);
+  });
+});

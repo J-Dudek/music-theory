@@ -16,7 +16,13 @@ import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
 import { entendu, oreille, ReponseEntendue } from '../../domaine/exercices/oreille/oreille';
 import { Piston, Pistons } from '../../domaine/instruments/trompette';
-import { Figure } from '../../domaine/rythme/figures';
+import { Figure, HAUTEUR_RYTHME } from '../../domaine/rythme/figures';
+import {
+  dicteeRythmique,
+  peutAjouter,
+  sonsDeLaDictee,
+  vueDeLaDictee,
+} from '../../domaine/exercices/dictee-rythmique/dictee-rythmique';
 import { frapperRythme } from '../../domaine/exercices/frapper-rythme/frapper-rythme';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { monteDescend, Sens, sensEntre } from '../../domaine/exercices/monte-descend/monte-descend';
@@ -235,6 +241,14 @@ export class QuestionExercice {
   protected readonly melodie = computed(() => this.si('lire-melodie'));
   protected readonly doigter = computed(() => this.si('doigte'));
   protected readonly valeur = computed(() => this.si('valeurs'));
+  protected readonly dictee = computed(() => this.si('dictee-rythmique'));
+  /** E12 : figures écrites jusqu'ici. */
+  protected readonly ecrites = signal<Figure[]>([]);
+  protected readonly vueDictee = computed(() => {
+    const q = this.dictee();
+    return q ? vueDeLaDictee(this.ecrites(), q.chiffrage) : null;
+  });
+  protected readonly dicteePleine = computed(() => this.vueDictee()?.trou === null);
   protected readonly consigneValeurs = consigneValeurs;
   protected readonly valeurAffiche = VALEUR_AFFICHE;
   protected readonly dessinValeur = dessinDe;
@@ -324,6 +338,21 @@ export class QuestionExercice {
     if (this.nommer()?.alterations && altere !== undefined) {
       evenement.preventDefault();
       this.choisirAlteration(altere);
+      return;
+    }
+    if (this.dictee()) {
+      const rang = Number(evenement.key);
+      const figure = this.dictee()?.palette[rang - 1];
+      if (figure) {
+        evenement.preventDefault();
+        this.ecrireFigure(figure);
+      } else if (evenement.key === 'Backspace') {
+        evenement.preventDefault();
+        this.effacerFigure();
+      } else if (evenement.key === 'Enter' && this.dicteePleine()) {
+        evenement.preventDefault();
+        this.validerDictee();
+      }
       return;
     }
     if (this.doigter()) {
@@ -445,6 +474,41 @@ export class QuestionExercice {
     this.reponse.set(0);
     const resultat = doigte.corriger(q, { pistons: this.pistons(), tempsMs: this.temps() });
     this.emettre(resultat, `Le ${nomComplet(q.note)} se joue ${libellePistons(q.pistons)}.`);
+  }
+
+  protected peutEcrire(figure: Figure): boolean {
+    const q = this.dictee();
+    return !!q && !this.verrouillee() && peutAjouter(this.ecrites(), figure, q.chiffrage);
+  }
+
+  protected ecrireFigure(figure: Figure): void {
+    if (this.peutEcrire(figure)) this.ecrites.update((f) => [...f, figure]);
+  }
+
+  protected effacerFigure(): void {
+    if (!this.verrouillee()) this.ecrites.update((f) => f.slice(0, -1));
+  }
+
+  protected validerDictee(): void {
+    const q = this.dictee();
+    if (!q || this.verrouillee() || !this.dicteePleine()) return;
+    this.reponse.set(0);
+    const resultat = dicteeRythmique.corriger(q, { figures: this.ecrites(), tempsMs: this.temps() });
+    this.emettre(resultat, 'Voici ce qui était joué.');
+  }
+
+  protected async ecouterDictee(): Promise<void> {
+    const q = this.dictee();
+    if (!q) return;
+    const periodeS = periodeMs(q.bpm) / 1000;
+    const amorce = q.chiffrage.temps;
+    const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
+    const notes = sonsDeLaDictee(q.rythme, q.bpm, q.chiffrage).map((n) => ({ ...n, midi }));
+    const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
+    this.metronome.programmer(
+      Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
+      amorce,
+    );
   }
 
   protected async ecouterNotes(): Promise<void> {

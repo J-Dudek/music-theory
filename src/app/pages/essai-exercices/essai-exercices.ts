@@ -87,6 +87,18 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     exercice: { type: 'doigte', params: { notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3') } },
   },
   {
+    libelle: 'E12 · Dictée rythmique',
+    exercice: {
+      type: 'dictee-rythmique',
+      params: {
+        chiffrage: chiffrage(4, 4),
+        mesures: 1,
+        figures: ['blanche', 'noire', 'soupir', 'deux-croches'],
+        tempos: [60],
+      },
+    },
+  },
+  {
     libelle: 'E13 · Valeurs : équivalences',
     exercice: {
       type: 'valeurs',
