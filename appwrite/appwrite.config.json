@@ -2,7 +2,13 @@
   "projectId": "6b253a8d0011253eee30",
   "endpoint": "https://appwrite.byj6n.fr/v1",
   "projectName": "solfa",
-  "tablesDB": [{ "$id": "solfa", "name": "solfa", "enabled": true }],
+  "tablesDB": [
+    {
+      "$id": "solfa",
+      "name": "solfa",
+      "enabled": true
+    }
+  ],
   "tables": [
     {
       "$id": "seances",
@@ -28,8 +34,20 @@
           "size": 64,
           "default": null
         },
-        { "key": "debutMs", "type": "bigint", "required": true, "array": false, "default": null },
-        { "key": "dureeS", "type": "double", "required": true, "array": false, "default": null },
+        {
+          "key": "debutMs",
+          "type": "bigint",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "dureeS",
+          "type": "double",
+          "required": true,
+          "array": false,
+          "default": null
+        },
         {
           "key": "versionContenu",
           "type": "integer",
@@ -43,10 +61,29 @@
           "required": true,
           "array": false,
           "default": null
+        },
+        {
+          "key": "profilId",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
         }
       ],
       "indexes": [
-        { "key": "par_proprietaire", "type": "key", "columns": ["proprietaire"], "orders": ["ASC"] }
+        {
+          "key": "par_proprietaire",
+          "type": "key",
+          "columns": ["proprietaire"],
+          "orders": ["ASC"]
+        },
+        {
+          "key": "par_profil",
+          "type": "key",
+          "columns": ["profilId"],
+          "orders": ["ASC"]
+        }
       ]
     },
     {
@@ -57,10 +94,37 @@
       "enabled": true,
       "rowSecurity": true,
       "columns": [
-        { "key": "modifieLe", "type": "bigint", "required": true, "array": false, "default": null },
-        { "key": "donnees", "type": "text", "required": true, "array": false, "default": null }
+        {
+          "key": "modifieLe",
+          "type": "bigint",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "donnees",
+          "type": "text",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "proprietaire",
+          "type": "varchar",
+          "required": false,
+          "array": false,
+          "size": 36,
+          "default": null
+        }
       ],
-      "indexes": []
+      "indexes": [
+        {
+          "key": "par_proprietaire",
+          "type": "key",
+          "columns": ["proprietaire"],
+          "orders": ["ASC"]
+        }
+      ]
     }
   ],
   "functions": [

@@ -62,4 +62,96 @@ test.describe('compte facultatif', () => {
     await expect(page.getByText('Serveur injoignable')).toBeVisible();
     await expect(page.getByText('Ta connexion a expiré')).toBeHidden();
   });
+
+  test('l’adulte connecté choisit d’envoyer les séances d’un enfant sur son compte', async ({
+    page,
+  }) => {
+    const ecrits: { methode: string; url: string; corps: string }[] = [];
+    await page.route('https://appwrite.byj6n.fr/**', async (route) => {
+      const r = route.request();
+      const url = r.url();
+      const json = (corps: unknown, status = 200) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(corps) });
+      if (r.method() !== 'GET')
+        ecrits.push({ methode: r.method(), url, corps: r.postData() ?? '' });
+      if (url.includes('/account')) return json({ $id: 'u1', email: 'julien@example.com' });
+      if (r.method() === 'GET' && /\/rows\?|\/rows$/.test(url)) return json({ total: 0, rows: [] });
+      if (r.method() === 'GET')
+        return json({ message: 'absent', code: 404, type: 'row_not_found' }, 404);
+      return json({ $id: 'x' }, r.method() === 'POST' ? 201 : 200);
+    });
+    await page.goto('/reglages');
+    await expect(page.getByRole('heading', { name: 'Compte et synchronisation' })).toBeVisible();
+    await page.evaluate(
+      () =>
+        new Promise<void>((ok) => {
+          const r = indexedDB.open('solfa');
+          r.onsuccess = () => {
+            const t = r.result.transaction('etatSynchro', 'readwrite');
+            t.objectStore('etatSynchro').put({
+              cle: 'compte',
+              valeur: JSON.stringify(['u1', 'julien@example.com']),
+            });
+            t.oncomplete = () => ok();
+          };
+        }),
+    );
+    await page.reload();
+    await expect(page.getByText('Connecté avec')).toBeVisible();
+
+    // Léa fait une séance sur l'appareil ; elle ne part pas tant que l'adulte n'a rien choisi.
+    await page.getByLabel('Prénom ou surnom').fill('Léa');
+    await page.getByRole('button', { name: 'Créer le profil' }).click();
+    await page.getByLabel('Importer une sauvegarde').setInputFiles({
+      name: 'sauvegarde.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          format: 'solfa',
+          version: 1,
+          exporteeLe: 0,
+          profil: {},
+          seances: [
+            {
+              id: 'seance-lea',
+              leconId: 'n0-u1-l1',
+              debutMs: 1,
+              dureeS: 60,
+              versionContenu: 1,
+              resultats: [{ type: 'nommer-note', resultat: { score: 1, competences: [] } }],
+            },
+          ],
+        }),
+      ),
+    });
+    await expect(page.getByRole('status').filter({ hasText: '1' })).toBeVisible();
+    // Depuis le profil de Léa, pas d'interrupteur : c'est l'adulte qui choisit.
+    await expect(page.getByRole('switch', { name: /Synchroniser Léa/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Utiliser le profil de Moi' }).click();
+    expect(ecrits.some((e) => e.corps.includes('seance-lea'))).toBe(false);
+
+    await page.getByText('Synchroniser Léa avec mon compte').click();
+    await expect(
+      page.getByRole('switch', { name: 'Synchroniser Léa avec mon compte' }),
+    ).toBeChecked();
+    await expect(page.getByText('Les séances de Léa partent')).toBeVisible();
+    await expect.poll(() => ecrits.some((e) => e.corps.includes('seance-lea'))).toBe(true);
+    const seance = ecrits.find((e) => e.corps.includes('seance-lea'));
+    expect(seance?.corps).toContain('"profilId"');
+    await expect
+      .poll(() =>
+        ecrits.some(
+          (e) => e.url.includes('/profils/rows/') && e.corps.includes('"proprietaire":"u1"'),
+        ),
+      )
+      .toBe(true);
+
+    // Arrêter efface ce qui est en ligne, sans toucher à l'appareil.
+    await page.getByText('Synchroniser Léa avec mon compte').click();
+    await expect(page.getByText('Les données de Léa sont effacées de ton compte')).toBeVisible();
+    expect(ecrits.some((e) => e.methode === 'DELETE' && e.url.includes('/profils/rows/'))).toBe(
+      true,
+    );
+    await expect(page.locator('.profil').filter({ hasText: 'Léa' })).toContainText('1 séance');
+  });
 });

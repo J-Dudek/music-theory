@@ -39,11 +39,30 @@
             </button>
           }
         </div>
+        @if (synchroPossible() && !p.titulaire) {
+          <label class="j6n-toggle bascule">
+            <input
+              #bascule
+              type="checkbox"
+              role="switch"
+              [disabled]="occupe()"
+              [checked]="p.synchronise"
+              (change)="synchroniser(p.id, p.pseudo, bascule.checked)"
+            />
+            <span class="j6n-toggle__track" aria-hidden="true"></span>
+            Synchroniser {{ p.pseudo }} avec mon compte
+          </label>
+        }
         @if (aSupprimer() === p.id) {
           <div class="confirmation">
             <p>Supprimer le profil de {{ p.pseudo }} et toutes ses séances ?</p>
             <div class="actions">
-              <button type="button" class="j6n-btn danger" (click)="supprimer(p.id, p.pseudo)">
+              <button
+                type="button"
+                class="j6n-btn danger"
+                [disabled]="occupe()"
+                (click)="supprimer(p.id, p.pseudo)"
+              >
                 Oui, supprimer
               </button>
               <button
@@ -96,8 +115,8 @@
       </div>
     </div>
     <p class="j6n-muted">
-      Sans compte, sans e-mail ni âge : tout reste sur cet appareil, et ces séances ne sont pas
-      synchronisées.
+      Sans compte, sans e-mail ni âge : tout reste sur cet appareil. Si tu as un compte, tu pourras
+      choisir d’y envoyer ses séances, et revenir sur ce choix.
     </p>
     <button type="submit" class="j6n-btn" [disabled]="!pseudo().trim()">Créer le profil</button>
   </form>

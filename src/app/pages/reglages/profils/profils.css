@@ -85,3 +85,8 @@
   border-color: var(--j6n-danger);
   color: var(--j6n-text-invert);
 }
+
+.bascule {
+  inline-size: 100%;
+  min-height: var(--solfa-cible-tactile);
+}
