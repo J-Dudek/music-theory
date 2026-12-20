@@ -267,6 +267,46 @@
     (touches)="noterTouches($event)"
     (terminee)="repondreMelodie($event)"
   />
+} @else if (piano(); as q) {
+  @if (q.variante === 'vers-clavier') {
+    <p class="consigne">Touche cette note sur le clavier.</p>
+    <app-portee-notes [hauteurs]="[q.note]" [cle]="q.cle" libelle="Une note sur la portée" />
+    <app-clavier-piano
+      [premier]="q.premier"
+      [dernier]="q.dernier"
+      [actif]="!verrouillee()"
+      [correcte]="verrouillee() ? q.note.midi : null"
+      [choisie]="toucheChoisie()"
+      (touche)="repondreClavier($event)"
+    />
+  } @else {
+    <p class="consigne">Quelle est la note de la touche en couleur ?</p>
+    <app-clavier-piano
+      [premier]="q.premier"
+      [dernier]="q.dernier"
+      [actif]="false"
+      [marquee]="verrouillee() ? null : q.note.midi"
+      [correcte]="verrouillee() ? q.note.midi : null"
+    />
+    <div class="choix" role="group" aria-label="Noms de notes">
+      @for (nom of nomsNaturels; track nom; let i = $index) {
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--secondary choix__bouton"
+          [class.est-choisi]="reponse() === i"
+          [class.est-correct]="verrouillee() && nom === q.note.nom"
+          [attr.aria-disabled]="verrouillee()"
+          (click)="repondreChoix(i)"
+        >
+          <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+          {{ nomAffiche[nom] }}
+          @if (verrouillee() && nom === q.note.nom) {
+            <span aria-hidden="true">✓</span>
+          }
+        </button>
+      }
+    </div>
+  }
 } @else if (dictee(); as q) {
   <p class="consigne">Écoute la mesure, puis écris-la figure par figure.</p>
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterDictee()">

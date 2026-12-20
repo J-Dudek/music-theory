@@ -118,6 +118,15 @@ export const schemaExercice = z.discriminatedUnion('type', [
     }),
   }),
   z.strictObject({
+    type: z.literal('clavier'),
+    nombre,
+    params: z.strictObject({
+      variante: z.enum(['vers-clavier', 'depuis-clavier']),
+      cle,
+      notes,
+    }),
+  }),
+  z.strictObject({
     type: z.literal('valeurs'),
     nombre,
     params: z.strictObject({

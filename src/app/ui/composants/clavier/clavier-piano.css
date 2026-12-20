@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+}
+
+/* Un piano garde ses touches blanches claires et ses noires sombres, quel que soit le mode. */
+.clavier {
+  --blanche: light-dark(var(--j6n-surface), var(--j6n-text));
+  --noire: light-dark(var(--j6n-text), var(--j6n-bg));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--blanches), 1fr);
+  block-size: 9rem;
+  touch-action: manipulation;
+}
+
+.touche {
+  appearance: none;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  border: var(--j6n-border-width) solid var(--j6n-border-strong);
+  cursor: pointer;
+  transition: background-color var(--j6n-dur-1) var(--j6n-ease);
+}
+
+.touche:focus-visible {
+  outline: 3px solid var(--j6n-ring);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.touche[aria-disabled='true'] {
+  cursor: default;
+}
+
+.touche--blanche {
+  position: relative;
+  background: var(--blanche);
+  border-radius: 0 0 var(--j6n-radius-sm) var(--j6n-radius-sm);
+}
+
+.touche--noire {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--apres) * 100% / var(--blanches) - 100% / var(--blanches) * 0.3);
+  inline-size: calc(100% / var(--blanches) * 0.6);
+  block-size: 60%;
+  z-index: 1;
+  background: var(--noire);
+  border-color: var(--noire);
+  border-radius: 0 0 var(--j6n-radius-sm) var(--j6n-radius-sm);
+}
+
+.repere {
+  position: absolute;
+  inset-block-end: var(--j6n-space-2);
+  inset-inline: 0;
+  font-size: var(--j6n-text-xs);
+  color: light-dark(var(--j6n-text-muted), var(--j6n-text-invert));
+}
+
+.est-marquee {
+  background: var(--j6n-accent);
+  border-color: var(--j6n-accent-strong);
+}
+
+.est-correcte {
+  background: var(--j6n-success);
+  border-color: var(--j6n-success);
+}
+
+.est-fausse {
+  background: var(--j6n-danger);
+  border-color: var(--j6n-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touche {
+    transition: none;
+  }
+}

@@ -53,6 +53,8 @@ import { AmbianceService } from '../ambiances/ambiance';
 import { nomPosition, PorteePositions } from '../composants/dessins/portee-positions';
 import { PorteeNotes } from '../composants/dessins/portee-notes';
 import { RythmeEcrit } from '../composants/dessins/rythme-ecrit';
+import { ClavierPiano } from '../composants/clavier/clavier-piano';
+import { clavier } from '../../domaine/exercices/clavier/clavier';
 import { ZoneFrappe } from '../composants/zone-frappe/zone-frappe';
 
 export interface Correction {
@@ -137,6 +139,8 @@ function solutionValeurs(q: QuestionValeurs): string {
   return q.unite ? `${v} = ${n} ${VALEUR_AFFICHE[q.unite].pluriel}.` : `${v} dure ${n} temps.`;
 }
 
+const NOMS_NATURELS: readonly NomNote[] = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
+
 /** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
 const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
 
@@ -167,7 +171,7 @@ function nombreMesures(
 
 @Component({
   selector: 'app-question',
-  imports: [PorteeNotes, PorteePositions, RythmeEcrit, ZoneFrappe],
+  imports: [ClavierPiano, PorteeNotes, PorteePositions, RythmeEcrit, ZoneFrappe],
   templateUrl: './question.html',
   styleUrl: './question.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -242,6 +246,10 @@ export class QuestionExercice {
   protected readonly doigter = computed(() => this.si('doigte'));
   protected readonly valeur = computed(() => this.si('valeurs'));
   protected readonly dictee = computed(() => this.si('dictee-rythmique'));
+  protected readonly piano = computed(() => this.si('clavier'));
+  /** E14 : touche jouée. */
+  protected readonly toucheChoisie = signal<number | null>(null);
+  protected readonly nomsNaturels = NOMS_NATURELS;
   /** E12 : figures écrites jusqu'ici. */
   protected readonly ecrites = signal<Figure[]>([]);
   protected readonly vueDictee = computed(() => {
@@ -291,6 +299,7 @@ export class QuestionExercice {
   });
   protected readonly nombreChoix = computed(() => {
     const q = this.question();
+    if (q.type === 'clavier') return q.variante === 'depuis-clavier' ? NOMS_NATURELS.length : 0;
     return q.type === 'nommer-note' ||
       q.type === 'monte-descend' ||
       q.type === 'choisir-rythme' ||
@@ -405,6 +414,12 @@ export class QuestionExercice {
       this.emettre(resultat, `Il manquait : ${FIGURE_AFFICHE[figure].toLowerCase()}.`);
       return;
     }
+    const p = this.piano();
+    if (p) {
+      const nom = NOMS_NATURELS[indice] as NomNote;
+      this.emettre(clavier.corriger(p, { nom, tempsMs }), `C’était un ${nomComplet(p.note)}.`);
+      return;
+    }
     const v = this.valeur();
     if (v) {
       this.emettre(valeurs.corriger(v, { choix: indice, tempsMs }), solutionValeurs(v));
@@ -474,6 +489,15 @@ export class QuestionExercice {
     this.reponse.set(0);
     const resultat = doigte.corriger(q, { pistons: this.pistons(), tempsMs: this.temps() });
     this.emettre(resultat, `Le ${nomComplet(q.note)} se joue ${libellePistons(q.pistons)}.`);
+  }
+
+  protected repondreClavier(touche: number): void {
+    const q = this.piano();
+    if (!q || this.verrouillee()) return;
+    this.reponse.set(0);
+    this.toucheChoisie.set(touche);
+    const resultat = clavier.corriger(q, { touche, tempsMs: this.temps() });
+    this.emettre(resultat, `Le ${nomComplet(q.note)} était la touche en vert.`);
   }
 
   protected peutEcrire(figure: Figure): boolean {
