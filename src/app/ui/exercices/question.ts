@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
   input,
   output,
@@ -28,7 +27,6 @@ import { Question } from '../../domaine/exercices/registre';
 import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/toucher-ligne';
 import { Resultat } from '../../domaine/exercices/types';
 import { POURQUOI } from '../contenu/pourquoi';
-import { Voix } from '../../infra/audio/voix';
 import { positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { duree } from '../../domaine/rythme/duree';
@@ -147,12 +145,6 @@ export class QuestionExercice {
     this.ambiance.config().pourquoi ? POURQUOI[this.question().type] : null,
   );
   private readonly ecoute = inject(Ecoute);
-  private readonly voix = inject(Voix);
-  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
-  private detruite = false;
-  protected readonly consignesLues = computed(
-    () => this.ambiance.config().consignesLues && this.voix.disponible,
-  );
   private readonly debut = performance.now();
   private minuteur = 0;
   private tempsSuite: number[] = [];
@@ -257,26 +249,16 @@ export class QuestionExercice {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.detruite = true;
-      this.voix.taire();
       this.metronome.arreter();
       this.ecoute.arreter();
       clearInterval(this.minuteur);
     });
-    afterNextRender(async () => {
+    afterNextRender(() => {
       const q = this.question();
-      // Le temps compté ne commence qu'une fois la consigne entendue.
-      if (this.consignesLues()) await this.lireConsigne();
-      if (this.detruite) return;
       if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
       // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
       if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
     });
-  }
-
-  protected lireConsigne(): Promise<void> {
-    const consigne = this.hote.nativeElement.querySelector('.consigne')?.textContent ?? '';
-    return this.voix.dire(consigne.replace(/\s+/g, ' ').trim());
   }
 
   private si<T extends Question['type']>(type: T): Extract<Question, { type: T }> | null {

@@ -1,5 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { Voix } from './voix';
+import { Injectable, signal } from '@angular/core';
 
 /** Correspondance entre l'horloge audio (s) et celle des événements (ms, base performance.now). */
 export interface RepereSortie {
@@ -34,13 +33,10 @@ export function versTempsAudio(horodatageMs: number, repere: RepereSortie): numb
 @Injectable({ providedIn: 'root' })
 export class HorlogeAudio {
   private contexteAudio: AudioContext | null = null;
-  private readonly voix = inject(Voix);
   readonly active = signal(false);
 
   /** À appeler dans le gestionnaire d'un geste : le navigateur bloque le son avant. */
   async activer(): Promise<AudioContext> {
-    // Une consigne lue par-dessus la musique gênerait l'écoute et les frappes.
-    this.voix.taire();
     this.contexteAudio ??= new AudioContext({ latencyHint: 'interactive' });
     await this.contexteAudio.resume();
     this.active.set(true);
