@@ -118,6 +118,17 @@ export const schemaExercice = z.discriminatedUnion('type', [
     }),
   }),
   z.strictObject({
+    type: z.literal('dictee-notes'),
+    nombre,
+    params: z.strictObject({
+      cle,
+      notes,
+      longueur: z.number().int().min(2).max(4),
+      sautMax: z.number().int().min(1).max(4),
+      positions: z.strictObject({ min: z.number().int(), max: z.number().int() }),
+    }),
+  }),
+  z.strictObject({
     type: z.literal('clavier'),
     nombre,
     params: z.strictObject({

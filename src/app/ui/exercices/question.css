@@ -185,6 +185,12 @@
   font-weight: 600;
 }
 
+.dictee-etat {
+  margin: 0;
+  text-align: center;
+  color: var(--j6n-text-muted);
+}
+
 .dictee-actions {
   display: flex;
   flex-wrap: wrap;

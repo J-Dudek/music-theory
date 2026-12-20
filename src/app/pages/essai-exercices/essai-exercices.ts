@@ -99,6 +99,19 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E15 · Dictée de notes',
+    exercice: {
+      type: 'dictee-notes',
+      params: {
+        cle: 'sol',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3'),
+        longueur: 3,
+        sautMax: 2,
+        positions: { min: -2, max: 4 },
+      },
+    },
+  },
+  {
     libelle: 'E14 · Clavier : de la portée',
     exercice: {
       type: 'clavier',

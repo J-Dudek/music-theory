@@ -128,3 +128,26 @@ test.describe('clavier de piano (E14)', () => {
     await expect(page.getByRole('status')).toContainText(/Juste|C’était un/);
   });
 });
+
+test.describe('dictée de notes (E15)', () => {
+  test('placer les notes entendues, effacer, puis valider', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E15 · Dictée de notes' }).click();
+    await expect(page.getByText('Note 2 sur 3 : touche sa place.')).toBeVisible();
+    const bandes = page.getByRole('group', { name: 'Lignes et interlignes de la portée' });
+    await bandes.locator('[data-position="0"]').dispatchEvent('pointerdown');
+    await expect(page.getByText('Note 3 sur 3 : touche sa place.')).toBeVisible();
+    await capturer(page, 'dictee-notes', info.project.name);
+
+    // Retour arrière : on efface la dernière note placée.
+    await page.keyboard.press('Backspace');
+    await expect(page.getByText('Note 2 sur 3 : touche sa place.')).toBeVisible();
+    await bandes.locator('[data-position="1"]').dispatchEvent('pointerdown');
+    await bandes.locator('[data-position="2"]').dispatchEvent('pointerdown');
+    await expect(page.getByText('Toutes les notes sont placées.')).toBeVisible();
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.getByRole('img', { name: /^Ce qui était joué : / })).toBeVisible();
+    await capturer(page, 'dictee-notes-corrigee', info.project.name);
+  });
+});

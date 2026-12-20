@@ -358,6 +358,67 @@
       libelle="La mesure qui était jouée"
     />
   }
+} @else if (dicteeN(); as q) {
+  <p class="consigne">
+    Écoute les {{ q.notes.length }} notes. La première est un
+    <strong>{{ nomsDesNotes(q.notes.slice(0, 1)) }}</strong> : place les suivantes une à une.
+  </p>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterDicteeNotes()">
+    Écouter
+  </button>
+  @if (verrouillee()) {
+    <p class="dictee-etat">Ta réponse</p>
+  }
+  <app-portee-notes
+    [hauteurs]="notesPlacees()"
+    [cle]="q.cle"
+    [libelle]="'Tes notes : ' + nomsDesNotes(notesPlacees())"
+  />
+  @if (!verrouillee()) {
+    <p class="dictee-etat" aria-live="polite">
+      @if (dicteeNotesPleine()) {
+        Toutes les notes sont placées.
+      } @else {
+        Note {{ placees().length + 2 }} sur {{ q.notes.length }} : touche sa place.
+      }
+    </p>
+    <app-portee-positions
+      [cle]="q.cle"
+      [min]="q.positions.min"
+      [max]="q.positions.max"
+      [note]="null"
+      [choisie]="null"
+      [correcte]="null"
+      [verrouillee]="dicteeNotesPleine()"
+      (touchee)="placerNoteDictee($event)"
+    />
+  }
+  <div class="dictee-actions">
+    <button
+      type="button"
+      class="j6n-btn j6n-btn--ghost"
+      [attr.aria-disabled]="verrouillee() || placees().length === 0"
+      (click)="effacerNote()"
+    >
+      Effacer la dernière
+    </button>
+    <button
+      type="button"
+      class="j6n-btn j6n-btn--lg"
+      [attr.aria-disabled]="verrouillee() || !dicteeNotesPleine()"
+      (click)="validerDicteeNotes()"
+    >
+      Valider
+    </button>
+  </div>
+  @if (verrouillee()) {
+    <p class="dictee-etat">Ce qui était joué</p>
+    <app-portee-notes
+      [hauteurs]="q.notes"
+      [cle]="q.cle"
+      [libelle]="'Ce qui était joué : ' + nomsDesNotes(q.notes)"
+    />
+  }
 } @else if (valeur(); as q) {
   <p class="consigne">{{ consigneValeurs(q) }}</p>
   <div class="valeurs">

@@ -16,6 +16,7 @@ import {
   QuestionDicteeRythmique,
 } from './dictee-rythmique/dictee-rythmique';
 import { clavier, ParamsClavier, QuestionClavier } from './clavier/clavier';
+import { dicteeNotes, ParamsDicteeNotes, QuestionDicteeNotes } from './dictee-notes/dictee-notes';
 import { doigte, ParamsDoigte, QuestionDoigte } from './doigte/doigte';
 import { lireMelodie, ParamsLireMelodie, QuestionLireMelodie } from './lire-melodie/lire-melodie';
 import { lireSuite, ParamsLireSuite, QuestionLireSuite } from './lire-suite/lire-suite';
@@ -60,7 +61,8 @@ export type ExerciceParametre =
   | { type: 'doigte'; params: ParamsDoigte }
   | { type: 'valeurs'; params: ParamsValeurs }
   | { type: 'dictee-rythmique'; params: ParamsDicteeRythmique }
-  | { type: 'clavier'; params: ParamsClavier };
+  | { type: 'clavier'; params: ParamsClavier }
+  | { type: 'dictee-notes'; params: ParamsDicteeNotes };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -79,7 +81,8 @@ export type Question =
   | QuestionDoigte
   | QuestionValeurs
   | QuestionDicteeRythmique
-  | QuestionClavier;
+  | QuestionClavier
+  | QuestionDicteeNotes;
 
 function sansDoublon(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -116,6 +119,7 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       return sansDoublon(exercice.params.figures.map((f) => `rythme:${f}`));
     case 'lire-suite':
     case 'clavier':
+    case 'dictee-notes':
       return sansDoublon(exercice.params.notes.map(competenceNote));
     case 'oreille':
       return [`oreille:${exercice.params.variante}`];
@@ -170,5 +174,7 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return dicteeRythmique.generer(exercice.params, graine);
     case 'clavier':
       return clavier.generer(exercice.params, graine);
+    case 'dictee-notes':
+      return dicteeNotes.generer(exercice.params, graine);
   }
 }
