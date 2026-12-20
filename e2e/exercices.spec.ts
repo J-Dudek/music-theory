@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 test.describe('banc d’essai des exercices de la phase 2', () => {
   test.beforeEach(async ({ page }) => {

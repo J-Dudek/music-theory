@@ -1,11 +1,19 @@
 import { Routes } from '@angular/router';
+import { premiereOuverture } from './pages/bienvenue/premiere-ouverture';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: 'Parcours · solfa',
+    canActivate: [premiereOuverture],
     loadComponent: () => import('./pages/accueil/accueil').then((m) => m.Accueil),
+  },
+  {
+    path: 'bienvenue',
+    title: 'solfa',
+    data: { pleinEcran: true },
+    loadComponent: () => import('./pages/bienvenue/bienvenue').then((m) => m.Bienvenue),
   },
   {
     path: 'etape/:id',

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { capturer, regler } from './outils';
 
 test.describe('parcours et séance', () => {

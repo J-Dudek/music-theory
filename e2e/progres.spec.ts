@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 const MAINTENANT = new Date('2026-12-16T12:00:00');
 const JOUR = 86_400_000;
