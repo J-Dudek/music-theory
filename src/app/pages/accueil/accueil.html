@@ -37,6 +37,23 @@
   </dl>
 </section>
 
+@if (invitation.carte() && !debut()) {
+  <section class="j6n-card invitation" aria-labelledby="titre-invitation">
+    <div>
+      <h2 id="titre-invitation" class="invitation__titre">Garde tes progrès partout</h2>
+      <p class="j6n-muted">
+        Un compte gratuit, sans pub ni traçage, pour retrouver ton parcours sur tous tes appareils.
+      </p>
+    </div>
+    <div class="invitation__actions">
+      <a class="j6n-btn" routerLink="/compte">Découvrir le compte</a>
+      <button type="button" class="j6n-btn j6n-btn--ghost" (click)="invitation.fermerCarte()">
+        Plus tard
+      </button>
+    </div>
+  </section>
+}
+
 @if (parcours.revisionPossible()) {
   <section class="j6n-card revision" aria-labelledby="titre-revision">
     <div>

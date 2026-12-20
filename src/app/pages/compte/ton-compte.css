@@ -1,0 +1,66 @@
+:host {
+  display: grid;
+  gap: var(--j6n-space-5);
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.entete {
+  display: grid;
+  gap: var(--j6n-space-2);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--j6n-text-2xl);
+}
+
+.chapo {
+  font-size: var(--j6n-text-lg);
+  max-width: 40rem;
+}
+
+.engagements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--j6n-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.engagement {
+  display: grid;
+  gap: var(--j6n-space-2);
+  align-content: start;
+}
+
+.engagement__icone {
+  font-size: var(--j6n-text-2xl);
+  line-height: 1;
+}
+
+.engagement__titre {
+  font-size: var(--j6n-text-lg);
+}
+
+.surnom {
+  display: grid;
+  gap: var(--j6n-space-3);
+}
+
+.surnom__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--j6n-space-3);
+}
+
+.surnom__ligne .j6n-field {
+  flex: 1 1 14rem;
+}

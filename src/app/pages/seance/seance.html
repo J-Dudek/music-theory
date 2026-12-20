@@ -119,6 +119,12 @@
               </p>
             }
           }
+          @if (invitation.proposer() && enregistrement() === 'fait') {
+            <p class="j6n-muted invitation">
+              Garde tes progrès sur tous tes appareils :
+              <a class="j6n-link" routerLink="/compte">crée ton compte</a>, sans pub ni traçage.
+            </p>
+          }
           <div class="actions">
             @if (suivante(); as s) {
               @if (s.id !== etape.id) {

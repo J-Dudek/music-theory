@@ -1,4 +1,5 @@
 import { expect, test } from './test';
+import { capturer, regler } from './outils';
 
 test.describe('compte facultatif', () => {
   test('sans compte, l’application ne contacte jamais le serveur', async ({ page }) => {
@@ -153,5 +154,62 @@ test.describe('compte facultatif', () => {
       true,
     );
     await expect(page.locator('.profil').filter({ hasText: 'Léa' })).toContainText('1 séance');
+  });
+});
+
+test.describe('compte mis en avant', () => {
+  test('après une première séance : bilan, carte du parcours, puis la page du compte', async ({
+    page,
+  }, info) => {
+    await page.goto('/');
+    // Avant toute séance, le parcours ne parle pas encore de compte.
+    await expect(page.getByRole('heading', { name: 'Garde tes progrès partout' })).toHaveCount(0);
+
+    await page.getByRole('link', { name: 'Commencer' }).click();
+    await page.getByRole('button', { name: 'Suite' }).click();
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    for (let i = 1; i <= 10; i++) {
+      await expect(page.getByText(`Question ${i} sur 10`)).toBeVisible();
+      await page.locator('.bande[tabindex="0"]').focus();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('status')).toBeVisible();
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.getByRole('link', { name: 'crée ton compte' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Parcours', exact: true }).first().click();
+    const carte = page.getByRole('region', { name: 'Garde tes progrès partout' });
+    await expect(carte).toBeVisible();
+    await capturer(page, 'invitation-parcours', info.project.name);
+    await carte.getByRole('link', { name: 'Découvrir le compte' }).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ton compte solfa');
+    await expect(page.getByRole('heading', { name: 'Aucune publicité' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Aucun traçage' })).toBeVisible();
+    await expect(page.getByLabel('Ton adresse e-mail')).toBeVisible();
+    for (const mode of ['Clair', 'Sombre'] as const) {
+      await regler(page, 'Adulte', mode);
+      await capturer(page, `compte-${mode.toLowerCase()}`, info.project.name);
+    }
+
+    await page.getByLabel('Le nom qui s’affiche').fill('Jo');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByText('C’est noté.')).toBeVisible();
+
+    // « Plus tard » range la carte pour de bon.
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Plus tard' }).click();
+    await expect(carte).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Les interlignes' })).toBeVisible();
+    await expect(carte).toHaveCount(0);
+  });
+
+  test('aucune invitation dans l’ambiance Enfant', async ({ page }) => {
+    await page.goto('/compte');
+    await regler(page, 'Enfant', 'Clair');
+    await expect(page.getByLabel('Ton adresse e-mail')).toHaveCount(0);
+    await expect(page.getByText('Dans cette ambiance, pas de compte en ligne')).toBeVisible();
   });
 });

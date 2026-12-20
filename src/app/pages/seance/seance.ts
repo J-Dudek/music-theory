@@ -22,6 +22,7 @@ import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { InvitationCompte } from '../../ui/compte/invitation';
 import { bilanSeance, verdict } from '../../ui/contenu/ton';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
@@ -48,6 +49,7 @@ export class Seance {
   private readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
   private readonly ambiance = inject(AmbianceService);
+  protected readonly invitation = inject(InvitationCompte);
 
   // Une révision est figée à l'ouverture : le journal qui change en fin de séance ne la relance pas.
   protected readonly etape = computed(() => this.parcours.etape(this.id()), {
