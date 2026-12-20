@@ -21,6 +21,7 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
     case 'monte-descend':
     case 'oreille':
     case 'lire-suite':
+    case 'clavier':
       return {
         type: json.type,
         params: { ...json.params, notes: json.params.notes.map(lireNote) },

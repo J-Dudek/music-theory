@@ -26,6 +26,8 @@ export const POURQUOI: Record<TypeExercice, string> = {
     'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
   'dictee-rythmique':
     'Écrire ce qu’on entend, c’est le chemin inverse de la lecture. Le faire aide à reconnaître les rythmes d’un coup d’œil.',
+  clavier:
+    'Le clavier montre l’ordre des notes d’un seul coup d’œil : les touches noires rangées par deux et par trois servent de repères pour toutes les autres.',
   valeurs:
     'Savoir qu’une blanche vaut deux noires, c’est pouvoir compter n’importe quelle mesure. Les figures deviennent des nombres qu’on additionne sans y penser.',
   doigte:

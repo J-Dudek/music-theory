@@ -154,6 +154,24 @@
                 "cle": "sol",
                 "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
               }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "depuis-clavier",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3"]
+              }
             }
           ]
         }

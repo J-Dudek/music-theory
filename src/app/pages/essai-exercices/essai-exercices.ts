@@ -99,6 +99,28 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E14 · Clavier : de la portée',
+    exercice: {
+      type: 'clavier',
+      params: {
+        variante: 'vers-clavier',
+        cle: 'sol',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'),
+      },
+    },
+  },
+  {
+    libelle: 'E14 · Clavier : nommer la touche',
+    exercice: {
+      type: 'clavier',
+      params: {
+        variante: 'depuis-clavier',
+        cle: 'sol',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3'),
+      },
+    },
+  },
+  {
     libelle: 'E13 · Valeurs : équivalences',
     exercice: {
       type: 'valeurs',

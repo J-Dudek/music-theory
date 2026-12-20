@@ -96,3 +96,35 @@ test.describe('dictée rythmique (E12)', () => {
     await capturer(page, 'dictee-corrigee', info.project.name);
   });
 });
+
+test.describe('clavier de piano (E14)', () => {
+  test('de la portée au clavier, au toucher puis au clavier', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E14 · Clavier : de la portée' }).click();
+    const piano = page.getByRole('group', { name: 'Clavier de piano' });
+    await expect(piano.getByRole('button')).toHaveCount(24);
+    await capturer(page, 'clavier-portee', info.project.name);
+    await piano.getByRole('button', { name: 'mi 3' }).dispatchEvent('pointerdown');
+    await expect(page.getByRole('status')).toBeVisible();
+    await capturer(page, 'clavier-corrige', info.project.name);
+
+    // Au clavier : flèches puis Entrée.
+    await page.getByRole('button', { name: 'Une autre' }).click();
+    // La question suivante remplace le clavier : on attend qu'elle soit là.
+    await expect(page.getByRole('status')).toHaveCount(0);
+    await piano.getByRole('button', { name: 'do 3' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(piano.getByRole('button', { name: 'do♯ ou ré♭ 3' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toBeVisible();
+  });
+
+  test('nommer la touche montrée avec les chiffres', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E14 · Clavier : nommer la touche' }).click();
+    await expect(page.locator('.est-marquee')).toHaveCount(1);
+    await capturer(page, 'clavier-nommer', info.project.name);
+    await page.keyboard.press('3');
+    await expect(page.getByRole('status')).toContainText(/Juste|C’était un/);
+  });
+});
