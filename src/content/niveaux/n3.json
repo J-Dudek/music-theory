@@ -530,6 +530,23 @@
                   "sol4"
                 ]
               }
+            },
+            {
+              "type": "valeurs",
+              "nombre": 2,
+              "params": {
+                "variante": "equivalence",
+                "figures": [
+                  "ronde",
+                  "blanche",
+                  "noire",
+                  "deux-croches",
+                  "pause",
+                  "demi-pause",
+                  "soupir"
+                ],
+                "choix": 4
+              }
             }
           ]
         }

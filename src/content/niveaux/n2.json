@@ -362,6 +362,23 @@
                 "figures": ["blanche-pointee", "blanche", "noire", "soupir"],
                 "choix": 3
               }
+            },
+            {
+              "type": "valeurs",
+              "nombre": 2,
+              "params": {
+                "variante": "temps",
+                "figures": [
+                  "ronde",
+                  "blanche",
+                  "blanche-pointee",
+                  "noire",
+                  "pause",
+                  "demi-pause",
+                  "soupir"
+                ],
+                "choix": 4
+              }
             }
           ]
         },

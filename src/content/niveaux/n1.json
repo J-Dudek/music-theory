@@ -470,6 +470,15 @@
                 "tempos": [72],
                 "choix": 3
               }
+            },
+            {
+              "type": "valeurs",
+              "nombre": 2,
+              "params": {
+                "variante": "equivalence",
+                "figures": ["ronde", "blanche", "noire"],
+                "choix": 3
+              }
             }
           ]
         },
@@ -509,6 +518,15 @@
                 "mesures": 1,
                 "figures": ["noire", "blanche", "soupir"],
                 "tempos": [72],
+                "choix": 3
+              }
+            },
+            {
+              "type": "valeurs",
+              "nombre": 2,
+              "params": {
+                "variante": "temps",
+                "figures": ["ronde", "blanche", "noire", "soupir"],
                 "choix": 3
               }
             }
