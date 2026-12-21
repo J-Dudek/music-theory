@@ -147,9 +147,10 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
       const frappe = index >= 0 ? restantes.splice(index, 1)[0] : undefined;
       const reussi = frappe?.nom === note.nom;
       reussies.push(reussi);
-      return [competenceNote(note), ...competencesDeLecture(note, question.armure)].map((id) =>
-        resultatCompetence(id, reussi, undefined),
-      );
+      return [
+        competenceNote(note, question.cle),
+        ...competencesDeLecture(note, question.armure),
+      ].map((id) => resultatCompetence(id, reussi, undefined));
     });
     const mesures = decouper(question).map((m) => m.length);
     const attaquesAvant = (nombre: number) =>

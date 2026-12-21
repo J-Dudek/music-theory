@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { verifierContenu } from '../app/domaine/contenu/verifier';
-import { NIVEAUX } from './parcours';
+import { MODULE_CLE_DE_FA, NIVEAUX } from './parcours';
 
 describe('contenu pédagogique', () => {
   it('respecte les règles du parcours, sur 1 000 graines par exercice', () => {
     const erreurs = verifierContenu(NIVEAUX).map((e) => `${e.chemin} : ${e.message}`);
     expect(erreurs).toEqual([]);
+  });
+
+  it('le module de clé de fa ne demande que le niveau 0', () => {
+    const erreurs = verifierContenu([NIVEAUX[0], MODULE_CLE_DE_FA]);
+    expect(erreurs.map((e) => `${e.chemin} : ${e.message}`)).toEqual([]);
   });
 });

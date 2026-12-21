@@ -2,13 +2,13 @@ import { computed, inject, Injectable } from '@angular/core';
 import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
 import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
-import { doigteDe } from '../../domaine/instruments/trompette';
+import { direDoigte, instrumentDe } from '../../domaine/instruments/instruments';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
 import { bilanJournal, seancesFaites } from '../../domaine/seance/journal';
 import { catalogueRevision, composerRevision } from '../../domaine/seance/revision';
 import { Journal } from '../../infra/stockage/journal';
-import { NIVEAUX } from '../../../content/parcours';
+import { MODULE_CLE_DE_FA, NIVEAUX } from '../../../content/parcours';
 import { AmbianceService } from '../ambiances/ambiance';
 import { jourLocal } from './libelles';
 
@@ -44,6 +44,17 @@ function etapeDe(
   };
 }
 
+/** Leçons, bilans et défi d'un niveau, dans l'ordre. */
+function etapesDuNiveau(n: NiveauJson, rang: number): Etape[] {
+  return [
+    ...n.unites.flatMap((u) => [
+      ...u.lecons.map((l) => etapeDe(rang, 'lecon', l)),
+      etapeDe(rang, 'bilan', u.bilan),
+    ]),
+    etapeDe(rang, 'defi', n.defi),
+  ];
+}
+
 /** Le parcours tel que l'utilisateur le voit : contenu + ce que dit le journal. */
 @Injectable({ providedIn: 'root' })
 export class Parcours {
@@ -52,13 +63,13 @@ export class Parcours {
 
   readonly niveaux = NIVEAUX;
   /** Toutes les étapes dans l'ordre du parcours. */
-  readonly etapes: readonly Etape[] = NIVEAUX.flatMap((n, i) => [
-    ...n.unites.flatMap((u) => [
-      ...u.lecons.map((l) => etapeDe(i, 'lecon', l)),
-      etapeDe(i, 'bilan', u.bilan),
-    ]),
-    etapeDe(i, 'defi', n.defi),
-  ]);
+  readonly etapes: readonly Etape[] = NIVEAUX.flatMap(etapesDuNiveau);
+
+  /** Clé de fa : facultative, à côté des niveaux. Jugée comme le niveau 1, où l'on apprend à lire. */
+  readonly module = MODULE_CLE_DE_FA;
+  private readonly etapesModule: readonly Etape[] = etapesDuNiveau(MODULE_CLE_DE_FA, 1);
+
+  private readonly toutes: readonly Etape[] = [...this.etapes, ...this.etapesModule];
 
   private readonly vitesse = computed(() => this.ambiance.config().vitesseJugee);
 
@@ -68,20 +79,50 @@ export class Parcours {
     }),
   );
 
+  /**
+   * Deux clés à la fois embrouillent un débutant : le module attend le niveau 3, sauf pour qui
+   * joue d'un instrument écrit en clé de fa. Une fois commencé, il reste ouvert.
+   */
+  readonly moduleOuvert = computed(() => {
+    const ouvert = (rang: number) => this.etats().get(NIVEAUX[rang]?.id ?? '') !== 'verrouillee';
+    const ids = new Set(this.etapesModule.map((e) => e.id));
+    return (
+      ouvert(3) ||
+      (this.instrument()?.cle === 'fa' && ouvert(1)) ||
+      this.journal.seances().some((s) => ids.has(s.leconId))
+    );
+  });
+
+  readonly instrument = computed(() => instrumentDe(this.journal.profil().instrument));
+
+  private readonly etatsModule = computed(() =>
+    this.moduleOuvert()
+      ? etatParcours([etapesDe(MODULE_CLE_DE_FA)], seancesFaites(this.journal.seances()), {
+          vitesse: this.vitesse(),
+        })
+      : new Map<string, EtatEtape>(),
+  );
+
   readonly bilan = computed(() =>
     bilanJournal(this.journal.seances(), { vitesse: this.vitesse() }),
   );
 
   /** Première étape ouverte ou ratée : celle à proposer en premier. */
-  readonly prochaine = computed(() => {
-    const etats = this.etats();
-    return this.etapes.find((e) => ['ouverte', 'ratee'].includes(etats.get(e.id) ?? '')) ?? null;
-  });
+  readonly prochaine = computed(() => this.aFaire(this.etapes));
+  readonly prochaineDuModule = computed(() => this.aFaire(this.etapesModule));
+
+  private aFaire(etapes: readonly Etape[]): Etape | null {
+    return etapes.find((e) => ['ouverte', 'ratee'].includes(this.etat(e.id))) ?? null;
+  }
+
+  estDuModule(id: string): boolean {
+    return this.etapesModule.some((e) => e.id === id);
+  }
 
   /** Exercices des étapes déjà ouvertes : la révision ne montre rien de neuf. */
   private readonly catalogue = computed(() =>
     catalogueRevision(
-      this.etapes
+      this.toutes
         .filter((e) => this.etat(e.id) !== 'verrouillee')
         .flatMap((e) => e.exercices.map((x) => x.exercice)),
     ),
@@ -89,12 +130,13 @@ export class Parcours {
 
   /** Notes des étapes déjà faites, que l'instrument choisi sait jouer. */
   readonly notesAJouer = computed(() => {
-    const trompette = this.journal.profil().instrument === 'trompette-sib';
+    const instrument = this.instrument();
     return notesAJouer(
-      this.etapes
+      this.toutes
         .filter((e) => !['verrouillee', 'ouverte'].includes(this.etat(e.id)))
         .flatMap((e) => e.exercices.map((x) => x.exercice)),
-      (note) => !trompette || doigteDe(note) !== null,
+      instrument?.cle ?? 'sol',
+      (note) => instrument === null || direDoigte(instrument, note) !== null,
     );
   });
 
@@ -135,11 +177,11 @@ export class Parcours {
         exercices: [],
       };
     }
-    return this.etapes.find((e) => e.id === id) ?? null;
+    return this.toutes.find((e) => e.id === id) ?? null;
   }
 
   etat(id: string): EtatEtape {
     if (id === REVISION) return this.revisionPossible() ? 'ouverte' : 'verrouillee';
-    return this.etats().get(id) ?? 'verrouillee';
+    return this.etats().get(id) ?? this.etatsModule().get(id) ?? 'verrouillee';
   }
 }

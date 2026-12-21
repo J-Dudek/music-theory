@@ -100,10 +100,12 @@
         (ngModelChange)="choisirInstrument({ instrument: $event })"
       >
         <option ngValue="aucun">D’aucun instrument</option>
-        <option ngValue="trompette-sib">De la trompette en si♭</option>
+        @for (i of instruments; track i.id) {
+          <option [ngValue]="i.id">{{ i.je }}</option>
+        }
       </select>
     </div>
-    @if (journal.profil().instrument === 'trompette-sib') {
+    @if (instrument()) {
       <div class="j6n-field">
         <label class="j6n-label" for="entendre">Je veux entendre</label>
         <select
@@ -118,10 +120,15 @@
       </div>
     }
   </div>
-  @if (journal.profil().instrument === 'trompette-sib') {
+  @if (instrument(); as i) {
     <p class="j6n-muted">
-      Un do écrit sonne si♭ sur ta trompette. Ce réglage ne change que le son : le nom attendu reste
-      celui de la note écrite.
+      @if (i.transposition !== 0) {
+        Un do écrit sonne si♭ sur {{ i.tien }}. Ce réglage ne change que le son : le nom attendu
+        reste celui de la note écrite.
+      } @else {
+        Les notes de {{ i.tien }} s’écrivent en clé de fa, telles qu’elles sonnent.
+        <a class="j6n-link" routerLink="/cle-de-fa">Apprendre la clé de fa</a>
+      }
     </p>
   }
   @if (ambiance.config().micro) {

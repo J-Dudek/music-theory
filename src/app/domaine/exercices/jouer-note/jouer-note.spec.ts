@@ -190,10 +190,16 @@ describe('notesAJouer', () => {
   ];
 
   it('reprend les notes déjà lues en clé de sol, sans doublon, du grave à l’aigu', () => {
-    expect(notesAJouer(exercices, () => true)).toEqual(['mi3', 'sol3', 'la3', 'la4'].map(lireNote));
+    expect(notesAJouer(exercices, 'sol', () => true)).toEqual(
+      ['mi3', 'sol3', 'la3', 'la4'].map(lireNote),
+    );
+  });
+
+  it('ou en clé de fa, pour les instruments graves', () => {
+    expect(notesAJouer(exercices, 'fa', () => true)).toEqual([lireNote('fa2')]);
   });
 
   it('écarte ce que l’instrument ne joue pas encore', () => {
-    expect(notesAJouer(exercices, (n) => n.midi < 80)).toHaveLength(3);
+    expect(notesAJouer(exercices, 'sol', (n) => n.midi < 80)).toHaveLength(3);
   });
 });

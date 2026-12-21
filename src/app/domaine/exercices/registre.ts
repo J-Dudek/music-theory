@@ -116,13 +116,13 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       const armure = exercice.params.armure ?? 0;
       return sansDoublon(
         exercice.params.notes.flatMap((n) => [
-          competenceNote(n),
+          competenceNote(n, exercice.params.cle),
           ...competencesDeLecture(n, armure),
         ]),
       );
     }
     case 'placer-note':
-      return sansDoublon(exercice.params.notes.map(competenceNote));
+      return sansDoublon(exercice.params.notes.map((n) => competenceNote(n, exercice.params.cle)));
     case 'toucher-ligne':
       return sansDoublon(exercice.params.genres.map((g) => `portee:${g}s`));
     case 'monte-descend':
@@ -144,7 +144,7 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
     case 'lire-suite':
     case 'clavier':
     case 'dictee-notes':
-      return sansDoublon(exercice.params.notes.map(competenceNote));
+      return sansDoublon(exercice.params.notes.map((n) => competenceNote(n, exercice.params.cle)));
     case 'oreille':
       return [`oreille:${exercice.params.variante}`];
     case 'metre':
@@ -164,7 +164,7 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
         ...exercice.params.evenements.flatMap((e) =>
           e.type === 'note'
             ? [
-                competenceNote(e.hauteur),
+                competenceNote(e.hauteur, exercice.params.cle),
                 ...competencesDeLecture(e.hauteur, exercice.params.armure ?? 0),
               ]
             : [],
@@ -179,7 +179,7 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
         'lecture:vue',
         ...figures.map((f) => `rythme:${f}`),
         ...gammeEntre(ambitus.min, ambitus.max, cle, armure).flatMap((n) => [
-          competenceNote(n),
+          competenceNote(n, cle),
           ...competencesDeLecture(n, armure),
         ]),
       ]);

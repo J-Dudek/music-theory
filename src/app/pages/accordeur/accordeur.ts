@@ -6,7 +6,7 @@ import {
   lireFrequence,
   nomsDuMidi,
 } from '../../domaine/accordage/accordage';
-import { TRANSPOSITION_TROMPETTE } from '../../domaine/instruments/trompette';
+import { instrumentDe } from '../../domaine/instruments/instruments';
 import { Hauteur, libelleNote } from '../../domaine/notes/hauteur';
 import { Micro } from '../../infra/micro/micro';
 import { Journal } from '../../infra/stockage/journal';
@@ -36,21 +36,23 @@ export class Accordeur {
   protected readonly permis = computed(() => this.ambiance.config().micro);
   protected readonly etatAffiche = ETAT_AFFICHE;
 
-  protected readonly trompette = computed(
-    () => this.journal.profil().instrument === 'trompette-sib',
-  );
+  /** Seulement s'il ne sonne pas comme il est écrit. */
+  protected readonly transpositeur = computed(() => {
+    const instrument = instrumentDe(this.journal.profil().instrument);
+    return instrument?.transposition ? instrument : null;
+  });
   protected readonly lecture = computed(() => {
     const f = this.micro.frequence();
     return f === null ? null : lireFrequence(f);
   });
-  /** La trompette lit des notes écrites : un ton au-dessus de ce qui sonne. */
+  /** Un instrument en si♭ lit des notes écrites : un ton au-dessus de ce qui sonne. */
   protected readonly note = computed(() => {
     const l = this.lecture();
     if (!l) return null;
-    const ecrit = this.trompette() ? l.midi - TRANSPOSITION_TROMPETTE : l.midi;
+    const ecrit = l.midi - (this.transpositeur()?.transposition ?? 0);
     return {
       nom: noms(nomsDuMidi(ecrit)),
-      sonReel: this.trompette() ? noms(nomsDuMidi(l.midi)) : null,
+      sonReel: this.transpositeur() ? noms(nomsDuMidi(l.midi)) : null,
       cents: l.cents,
       etat: etatAccord(l.cents),
     };

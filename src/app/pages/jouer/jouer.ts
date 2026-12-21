@@ -23,7 +23,7 @@ import {
   TOLERANCES,
 } from '../../domaine/exercices/jouer-note/jouer-note';
 import { Resultat } from '../../domaine/exercices/types';
-import { doigteDe, Pistons, TRANSPOSITION_TROMPETTE } from '../../domaine/instruments/trompette';
+import { direDoigte } from '../../domaine/instruments/instruments';
 import { libelleNote } from '../../domaine/notes/hauteur';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Micro } from '../../infra/micro/micro';
@@ -33,7 +33,7 @@ import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { graineAuHasard, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
-import { libellePistons, nomComplet } from '../../ui/exercices/question';
+import { nomComplet } from '../../ui/exercices/question';
 
 /** Identifiant dans le journal : ce n'est pas une étape du parcours. */
 const SEANCE_JOUER = 'jouer';
@@ -47,12 +47,6 @@ interface Correction {
   juste: boolean;
   titre: string;
   explication: string;
-}
-
-/** « à vide », « piston 1 », « pistons 1-3 ». */
-function direPistons(pistons: Pistons): string {
-  const mot = pistons.length === 0 ? '' : pistons.length === 1 ? 'piston ' : 'pistons ';
-  return mot + libellePistons(pistons);
 }
 
 @Component({
@@ -70,13 +64,16 @@ export class Jouer {
   private readonly ambiance = inject(AmbianceService);
 
   protected readonly permis = computed(() => this.ambiance.config().micro);
-  protected readonly trompette = computed(
-    () => this.journal.profil().instrument === 'trompette-sib',
-  );
+  protected readonly instrument = this.parcours.instrument;
+  protected readonly cle = computed(() => this.instrument()?.cle ?? 'sol');
+  protected readonly jeu = computed(() => {
+    const instrument = this.instrument();
+    return instrument ? `joues sur ${instrument.tien}` : 'joues ou la chantes';
+  });
   protected readonly assezDeNotes = computed(
     () => this.parcours.notesAJouer().length >= NOTES_POUR_JOUER,
   );
-  private readonly transposition = computed(() => (this.trompette() ? TRANSPOSITION_TROMPETTE : 0));
+  private readonly transposition = computed(() => this.instrument()?.transposition ?? 0);
 
   protected readonly phase = signal<Phase>('pret');
   protected readonly questions = signal<QuestionJouerNote[]>([]);
@@ -151,7 +148,7 @@ export class Jouer {
         transposition: this.transposition(),
         toleranceCents: TOLERANCES[this.journal.profil().justesse],
         // Sans instrument déclaré, on peut chanter : chaque voix a son octave.
-        octaveLibre: !this.trompette(),
+        octaveLibre: this.instrument() === null,
       },
       QUESTIONS,
       graineAuHasard(),
@@ -187,8 +184,9 @@ export class Jouer {
     const resultat = jouerNote.corriger(q, { midiExact: exact });
     this.resultats.update((r) => [...r, resultat]);
     const juste = resultat.score === 1;
-    const doigte = this.trompette() ? doigteDe(q.note) : null;
-    const attendu = `${libelleNote(q.note)}${doigte ? `, ${direPistons(doigte)}` : ''}`;
+    const instrument = this.instrument();
+    const doigte = instrument && direDoigte(instrument, q.note);
+    const attendu = `${libelleNote(q.note)}${doigte ? `, ${doigte}` : ''}`;
     this.correction.set({
       juste,
       titre: juste ? `Oui, c’est ${nomComplet(q.note)} !` : 'Pas encore',

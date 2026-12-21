@@ -3,7 +3,9 @@
     <section class="j6n-card message">
       <h1>{{ etape.titre }}</h1>
       <p>Cette étape s’ouvrira quand les précédentes seront faites.</p>
-      <a class="j6n-btn" routerLink="/">Revenir au parcours</a>
+      <a class="j6n-btn" [routerLink]="duModule() ? '/cle-de-fa' : '/'">{{
+        duModule() ? 'Revenir à la clé de fa' : 'Revenir au parcours'
+      }}</a>
     </section>
   } @else {
     <header class="entete">
@@ -97,7 +99,9 @@
             </button>
           </div>
         }
-        <p class="quitter"><a class="j6n-link" routerLink="/">Quitter la séance</a></p>
+        <p class="quitter">
+          <a class="j6n-link" [routerLink]="duModule() ? '/cle-de-fa' : '/'">Quitter la séance</a>
+        </p>
       }
       @case ('fin') {
         <section class="j6n-card fin" aria-live="polite">
@@ -148,7 +152,9 @@
             <button type="button" class="j6n-btn j6n-btn--secondary" (click)="recommencer()">
               Refaire
             </button>
-            <a class="j6n-btn j6n-btn--ghost" routerLink="/">Parcours</a>
+            <a class="j6n-btn j6n-btn--ghost" [routerLink]="duModule() ? '/cle-de-fa' : '/'">{{
+              duModule() ? 'La clé de fa' : 'Parcours'
+            }}</a>
           </div>
         </section>
       }

@@ -40,7 +40,9 @@
       }
     </p>
     @if (note()?.sonReel; as reel) {
-      <p class="j6n-muted">Noté pour ta trompette en si♭ ; il sonne {{ reel }}.</p>
+      <p class="j6n-muted">
+        Noté pour {{ transpositeur()?.tien }} {{ transpositeur()?.ton }} ; il sonne {{ reel }}.
+      </p>
     }
 
     @if (micro.etat() === 'ecoute' || micro.etat() === 'demande') {

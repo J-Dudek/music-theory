@@ -32,13 +32,23 @@ const REFERENCE: readonly [string, Pistons][] = [
   ['si♭3', [1]],
   ['si3', [2]],
   ['do4', []],
+  ['do♯4', [1, 2]],
   ['ré4', [1]],
+  ['ré♯4', [2]],
   ['mi4', []],
   ['fa4', [1]],
+  ['fa♯4', [2]],
   ['sol4', []],
 ];
 
 const DOIGTES = new Map(REFERENCE.map(([note, pistons]) => [cleHauteur(lireNote(note)), pistons]));
+
+/** Les mêmes, par numéro MIDI écrit : l'orthographe ne change pas ce que font les doigts. */
+const PAR_MIDI = new Map(REFERENCE.map(([note, pistons]) => [lireNote(note).midi, pistons]));
+
+export function pistonsDuMidi(midi: number): Pistons | null {
+  return PAR_MIDI.get(midi) ?? null;
+}
 
 export const NOTES_TROMPETTE: readonly Hauteur[] = REFERENCE.map(([note]) => lireNote(note));
 

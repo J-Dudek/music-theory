@@ -49,7 +49,9 @@ export const placerNote: Generateur<ParamsPlacerNote, QuestionPlacerNote, Repons
     const reussi = position === positionSurPortee(question.note, question.cle);
     return {
       score: reussi ? 1 : 0,
-      competences: [resultatCompetence(competenceNote(question.note), reussi, tempsMs)],
+      competences: [
+        resultatCompetence(competenceNote(question.note, question.cle), reussi, tempsMs),
+      ],
     };
   },
 };

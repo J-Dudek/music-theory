@@ -33,42 +33,41 @@ export interface ReponseDicteeNotes {
 const ESSAIS = 100;
 
 /** E15 : on entend quelques notes, la première est donnée, on place les suivantes. */
-export const dicteeNotes: Generateur<ParamsDicteeNotes, QuestionDicteeNotes, ReponseDicteeNotes> =
-  {
-    generer({ cle, notes, longueur, sautMax, positions }, graine) {
-      verifierNotesNaturelles(notes);
-      if (!Number.isInteger(longueur) || longueur < 2 || longueur > 4) {
-        throw new RangeError('De 2 à 4 notes.');
+export const dicteeNotes: Generateur<ParamsDicteeNotes, QuestionDicteeNotes, ReponseDicteeNotes> = {
+  generer({ cle, notes, longueur, sautMax, positions }, graine) {
+    verifierNotesNaturelles(notes);
+    if (!Number.isInteger(longueur) || longueur < 2 || longueur > 4) {
+      throw new RangeError('De 2 à 4 notes.');
+    }
+    const position = (n: Hauteur) => positionSurPortee(n, cle);
+    if (notes.some((n) => position(n) < positions.min || position(n) > positions.max)) {
+      throw new RangeError('Une note sort de la plage des positions.');
+    }
+    const hasard = creerHasard(graine);
+    for (let essai = 0; essai < ESSAIS; essai++) {
+      const suite = [hasard.choisir(notes)];
+      while (suite.length < longueur) {
+        const derniere = position(suite[suite.length - 1] as Hauteur);
+        const voisines = notes.filter((n) => {
+          const ecart = Math.abs(position(n) - derniere);
+          return ecart >= 1 && ecart <= sautMax;
+        });
+        if (voisines.length === 0) break;
+        suite.push(hasard.choisir(voisines));
       }
-      const position = (n: Hauteur) => positionSurPortee(n, cle);
-      if (notes.some((n) => position(n) < positions.min || position(n) > positions.max)) {
-        throw new RangeError('Une note sort de la plage des positions.');
-      }
-      const hasard = creerHasard(graine);
-      for (let essai = 0; essai < ESSAIS; essai++) {
-        const suite = [hasard.choisir(notes)];
-        while (suite.length < longueur) {
-          const derniere = position(suite[suite.length - 1] as Hauteur);
-          const voisines = notes.filter((n) => {
-            const ecart = Math.abs(position(n) - derniere);
-            return ecart >= 1 && ecart <= sautMax;
-          });
-          if (voisines.length === 0) break;
-          suite.push(hasard.choisir(voisines));
-        }
-        if (suite.length === longueur) return { type: 'dictee-notes', cle, notes: suite, positions };
-      }
-      throw new RangeError('Ces notes sont trop écartées pour s’enchaîner.');
-    },
+      if (suite.length === longueur) return { type: 'dictee-notes', cle, notes: suite, positions };
+    }
+    throw new RangeError('Ces notes sont trop écartées pour s’enchaîner.');
+  },
 
-    corriger(question, { positions, tempsMs }) {
-      const aPlacer = question.notes.slice(1);
-      const verdicts = aPlacer.map((n, i) => positions[i] === positionSurPortee(n, question.cle));
-      return {
-        score: verdicts.filter(Boolean).length / aPlacer.length,
-        competences: aPlacer.map((n, i) =>
-          resultatCompetence(competenceNote(n), verdicts[i] ?? false, tempsMs),
-        ),
-      };
-    },
-  };
+  corriger(question, { positions, tempsMs }) {
+    const aPlacer = question.notes.slice(1);
+    const verdicts = aPlacer.map((n, i) => positions[i] === positionSurPortee(n, question.cle));
+    return {
+      score: verdicts.filter(Boolean).length / aPlacer.length,
+      competences: aPlacer.map((n, i) =>
+        resultatCompetence(competenceNote(n, question.cle), verdicts[i] ?? false, tempsMs),
+      ),
+    };
+  },
+};

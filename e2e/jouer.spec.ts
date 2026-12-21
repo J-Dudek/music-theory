@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { serieAJouer } from '../src/app/domaine/exercices/jouer-note/jouer-note';
 import { lireNote } from '../src/app/domaine/notes/hauteur';
-import { capturer, regler } from './outils';
+import { capturer, importerSeances, regler } from './outils';
 import { expect, test } from './test';
 
 const GRAINE = 7;
@@ -45,32 +45,7 @@ const souffler = (page: Page, midi: number | null) =>
 
 /** Tout le niveau 0 et la première unité de lecture : mi, fa et sol sont connus. */
 async function savoirLireTroisNotes(page: Page, trompette: boolean): Promise<void> {
-  const lecons = ['n0-defi', 'n1-u1-l1', 'n1-u1-l2', 'n1-u1-l3'];
-  await page.goto('/reglages');
-  await page.getByLabel('Importer une sauvegarde').setInputFiles({
-    name: 'sauvegarde.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(
-      JSON.stringify({
-        format: 'solfa',
-        version: 1,
-        exporteeLe: 0,
-        profil: {},
-        seances: lecons.map((leconId, i) => ({
-          id: `s${i}`,
-          leconId,
-          debutMs: (i + 1) * 1_000,
-          dureeS: 60,
-          versionContenu: 1,
-          resultats: Array(10).fill({
-            type: 'nommer-note',
-            resultat: { score: 1, competences: [{ id: 'note:sol:67', reussi: true }] },
-          }),
-        })),
-      }),
-    ),
-  });
-  await expect(page.getByRole('status')).toContainText('4');
+  await importerSeances(page, ['n0-defi', 'n1-u1-l1', 'n1-u1-l2', 'n1-u1-l3']);
   if (trompette) {
     await page.getByLabel('Je joue').selectOption({ label: 'De la trompette en si♭' });
     await expect(page.getByLabel('Je veux entendre')).toBeVisible();

@@ -1,0 +1,69 @@
+<header class="entete">
+  <h1>La clé de fa</h1>
+  <p class="chapo">
+    La clé des instruments graves : trombone, euphonium, tuba, main gauche du piano.
+  </p>
+</header>
+
+<section class="j6n-card bloc">
+  <app-portee-notes [hauteurs]="fa" cle="fa" libelle="Un fa en clé de fa, sur la 4e ligne" />
+  @if (!parcours.moduleOuvert()) {
+    <p>
+      Ce module s’ouvrira au niveau 3, quand la clé de sol sera bien installée. Tu joues du trombone
+      ou de l’euphonium ? <a class="j6n-link" routerLink="/reglages">Choisis ton instrument</a> : il
+      s’ouvrira dès le niveau 1.
+    </p>
+    <div><a class="j6n-btn" routerLink="/">Retour au parcours</a></div>
+  } @else if (prochaine(); as p) {
+    <h2>{{ p.titre }}</h2>
+    <div>
+      <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
+        {{ defiPropose() ? 'Commencer' : 'Continuer' }}
+      </a>
+    </div>
+    @if (defiPropose()) {
+      <p class="j6n-muted">
+        Tu la lis déjà ?
+        <a class="j6n-link" [routerLink]="['/etape', module.defi.id]">Tente le défi</a> : réussi, il
+        te fait passer tout le module.
+      </p>
+    }
+  } @else {
+    <h2>Module terminé, bravo !</h2>
+    <p>Les notes en clé de fa reviennent maintenant dans tes révisions.</p>
+  }
+</section>
+
+@for (unite of module.unites; track unite.id) {
+  <section class="unite" [attr.aria-labelledby]="unite.id">
+    <h2 class="unite__titre" [id]="unite.id">{{ unite.titre }}</h2>
+    <ol class="etapes">
+      @for (lecon of unite.lecons; track lecon.id) {
+        <li><ng-container *ngTemplateOutlet="ligne; context: { e: lecon }" /></li>
+      }
+      <li><ng-container *ngTemplateOutlet="ligne; context: { e: unite.bilan }" /></li>
+    </ol>
+  </section>
+}
+<ol class="etapes etapes--defi">
+  <li><ng-container *ngTemplateOutlet="ligne; context: { e: module.defi }" /></li>
+</ol>
+
+<ng-template #ligne let-e="e">
+  @let s = etat(e.id);
+  @if (s.accessible) {
+    <a class="etape" [routerLink]="['/etape', e.id]" [attr.data-etat]="s.etat">
+      <span>{{ e.titre }}</span>
+      <span class="etat"
+        ><span aria-hidden="true">{{ s.icone }}</span> {{ s.libelle }}</span
+      >
+    </a>
+  } @else {
+    <span class="etape est-verrouillee">
+      <span>{{ e.titre }}</span>
+      <span class="etat"
+        ><span aria-hidden="true">{{ s.icone }}</span> {{ s.libelle }}</span
+      >
+    </span>
+  }
+</ng-template>

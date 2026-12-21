@@ -5,7 +5,12 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  Router,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+} from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { Capacitor } from '@capacitor/core';
 import { routes } from './app.routes';
@@ -42,7 +47,12 @@ async function chargerProfil(): Promise<void> {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      // Une nouvelle page commence en haut ; « retour » retrouve l'endroit quitté.
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+    ),
     provideAppInitializer(chargerProfil),
     // Dans l'APK, les fichiers sont déjà sur l'appareil : le cache du service worker
     // ne ferait que retarder les mises à jour.

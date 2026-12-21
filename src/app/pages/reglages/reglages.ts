@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Rappel } from '../../infra/natif/rappel';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
+import { instrumentDe, INSTRUMENTS } from '../../domaine/instruments/instruments';
 import { But, Entendre, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
@@ -57,6 +58,9 @@ export class Reglages {
     this.ambiance.choisirAmbiance(ambiance);
     void this.journal.modifierProfil({ ambiance });
   }
+
+  protected readonly instruments = Object.entries(INSTRUMENTS).map(([id, { je }]) => ({ id, je }));
+  protected readonly instrument = computed(() => instrumentDe(this.journal.profil().instrument));
 
   protected choisirMode(mode: ModeCouleur): void {
     this.ambiance.choisirMode(mode);

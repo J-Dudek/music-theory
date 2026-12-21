@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { midiReel } from '../../domaine/instruments/trompette';
+import { instrumentDe } from '../../domaine/instruments/instruments';
 import { Hauteur } from '../../domaine/notes/hauteur';
 import { Journal } from '../stockage/journal';
 import { HorlogeAudio } from './horloge';
@@ -17,11 +17,11 @@ export class Ecoute {
 
   private readonly instrument = computed(() => {
     const { instrument, entendre } = this.journal.profil();
-    return instrument === 'trompette-sib' && entendre === 'instrument';
+    return entendre === 'instrument' ? instrumentDe(instrument) : null;
   });
 
   midiEntendu(h: Hauteur): number {
-    return this.instrument() ? midiReel(h) : h.midi;
+    return h.midi + (this.instrument()?.transposition ?? 0);
   }
 
   get timbre(): Timbre {

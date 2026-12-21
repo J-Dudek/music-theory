@@ -14,7 +14,7 @@ import { ParcoursPaliers } from '../../ui/parcours/parcours-paliers';
   selector: 'app-accueil',
   imports: [RouterLink, NgTemplateOutlet, ParcoursCarte, ParcoursPaliers],
   templateUrl: './accueil.html',
-  styleUrl: './accueil.css',
+  styleUrls: ['../../ui/parcours/etapes.css', './accueil.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Accueil {
@@ -57,7 +57,7 @@ export class Accueil {
   protected readonly jouerPropose = computed(
     () =>
       this.ambiance.config().micro &&
-      this.journal.profil().instrument !== 'aucun' &&
+      this.parcours.instrument() !== null &&
       this.parcours.notesAJouer().length >= NOTES_POUR_JOUER,
   );
   protected readonly debut = computed(() => this.journal.vide());
