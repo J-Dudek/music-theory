@@ -28,6 +28,8 @@ export class Micro {
 
   private flux: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  /** Change à chaque démarrage et arrêt : une autorisation tardive se reconnaît périmée. */
+  private session = 0;
   private image = 0;
   private lectures: number[] = [];
   private derniereMs = 0;
@@ -40,22 +42,29 @@ export class Micro {
       return;
     }
     this.etat.set('demande');
+    const session = ++this.session;
     const contexte = await this.horloge.activer();
+    if (session !== this.session) return;
+    let flux: MediaStream;
     try {
       // Sans traitement : il fausserait la hauteur d'une note tenue.
-      this.flux = await navigator.mediaDevices.getUserMedia({
+      flux = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (erreur) {
+      if (session !== this.session) return;
       const nom = erreur instanceof DOMException ? erreur.name : '';
-      this.etat.set(nom === 'NotAllowedError' || nom === 'SecurityError' ? 'refuse' : 'indisponible');
+      this.etat.set(
+        nom === 'NotAllowedError' || nom === 'SecurityError' ? 'refuse' : 'indisponible',
+      );
       return;
     }
     // Arrêté pendant la demande d'autorisation.
-    if (this.etat() !== 'demande') {
-      this.couper();
+    if (session !== this.session) {
+      for (const piste of flux.getTracks()) piste.stop();
       return;
     }
+    this.flux = flux;
     this.source = contexte.createMediaStreamSource(this.flux);
     const analyseur = contexte.createAnalyser();
     analyseur.fftSize = TAILLE;
@@ -82,6 +91,7 @@ export class Micro {
   }
 
   arreter(): void {
+    this.session++;
     this.couper();
     this.etat.set('arrete');
   }
