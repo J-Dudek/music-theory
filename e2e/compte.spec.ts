@@ -39,6 +39,9 @@ test.describe('compte facultatif', () => {
         route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(corps) });
       if (r.url().endsWith('/account/sessions/token')) {
         const corps = JSON.parse(r.postData() ?? '{}') as Record<string, unknown>;
+        // Sans projet, le vrai serveur cherche le lien ailleurs et le dit invalide.
+        if (!r.headers()['x-appwrite-project'])
+          return json({ code: 401, type: 'user_invalid_token', message: 'projet' }, 401);
         return corps['userId'] === 'u1' && corps['secret'] === 'abc'
           ? json({ $id: 's1', userId: 'u1' }, 201)
           : json({ code: 400, type: 'general_argument_invalid', message: 'userId' }, 400);

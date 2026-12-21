@@ -78,7 +78,12 @@ export class ServeurAppwrite {
     try {
       if (userId) {
         const url = new URL(`${APPWRITE.endpoint}/account/sessions/token`);
-        const entetes = { 'content-type': 'application/json' };
+        // Un appel direct n'ajoute pas le projet : sans lui, tout lien passe pour invalide.
+        const entetes = {
+          'X-Appwrite-Project': APPWRITE.projet,
+          'content-type': 'application/json',
+          accept: 'application/json',
+        };
         await this.client.call('post', url, entetes, { userId, secret });
       } else {
         await this.compte.createSession({ tokenId: tokenId ?? '', secret });
