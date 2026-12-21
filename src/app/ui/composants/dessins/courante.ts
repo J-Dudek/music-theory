@@ -6,6 +6,19 @@ export function marquerCourant(
   elements.forEach((el, i) => el?.classList.toggle('est-courante', i === courant));
 }
 
+export type Marque = 'jouee' | 'ratee';
+
+/** Garde la trace des notes déjà jouées. */
+export function marquerJouees(
+  elements: readonly (SVGElement | null)[],
+  marques: ReadonlyMap<number, Marque>,
+): void {
+  elements.forEach((el, i) => {
+    el?.classList.toggle('est-jouee', marques.get(i) === 'jouee');
+    el?.classList.toggle('est-ratee', marques.get(i) === 'ratee');
+  });
+}
+
 /** Bande de l'écran où la note en cours se lit bien, au-dessus des boutons collés en bas. */
 const HAUT_LISIBLE = 0.1;
 const BAS_LISIBLE = 0.55;

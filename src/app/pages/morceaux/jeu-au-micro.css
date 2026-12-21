@@ -1,0 +1,41 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--j6n-space-4);
+}
+
+p {
+  margin: 0;
+}
+
+.consigne,
+.guide {
+  text-align: center;
+  font-size: var(--j6n-text-lg);
+  font-weight: 600;
+}
+
+/* Sous les yeux même quand la partition dépasse l'écran. */
+.commandes {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--j6n-space-3);
+  padding-block: var(--j6n-space-3);
+  background: var(--j6n-bg);
+  text-align: center;
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--j6n-space-3);
+}
+
+.j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}

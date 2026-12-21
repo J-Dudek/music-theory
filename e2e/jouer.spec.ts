@@ -1,47 +1,10 @@
 import type { Page } from '@playwright/test';
 import { serieAJouer } from '../src/app/domaine/exercices/jouer-note/jouer-note';
 import { lireNote } from '../src/app/domaine/notes/hauteur';
-import { capturer, importerSeances, regler } from './outils';
+import { capturer, importerSeances, installerInstrument, regler, souffler } from './outils';
 import { expect, test } from './test';
 
 const GRAINE = 7;
-
-type Fenetre = Window & { solfaSouffler?: (hz: number | null) => void };
-
-/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
-async function installerInstrument(page: Page): Promise<void> {
-  await page.addInitScript((graine) => {
-    const tirer = crypto.getRandomValues.bind(crypto);
-    crypto.getRandomValues = <T extends ArrayBufferView | null>(t: T): T => {
-      if (t instanceof Uint32Array) {
-        t.fill(graine);
-        return t;
-      }
-      return tirer(t as never) as T;
-    };
-    navigator.mediaDevices.getUserMedia = async () => {
-      const contexte = new AudioContext();
-      await contexte.resume();
-      const source = contexte.createOscillator();
-      const volume = contexte.createGain();
-      const sortie = contexte.createMediaStreamDestination();
-      volume.gain.value = 0;
-      source.connect(volume).connect(sortie);
-      source.start();
-      (window as Fenetre).solfaSouffler = (hz) => {
-        volume.gain.value = hz === null ? 0 : 0.4;
-        if (hz !== null) source.frequency.value = hz;
-      };
-      return sortie.stream;
-    };
-  }, GRAINE);
-}
-
-const souffler = (page: Page, midi: number | null) =>
-  page.evaluate(
-    (hz) => (window as Fenetre).solfaSouffler?.(hz),
-    midi === null ? null : 440 * 2 ** ((midi - 69) / 12),
-  );
 
 /** Tout le niveau 0 et la première unité de lecture : mi, fa et sol sont connus. */
 async function savoirLireTroisNotes(page: Page, trompette: boolean): Promise<void> {
@@ -68,7 +31,7 @@ test.describe('joue la note', () => {
   test('à la trompette : juste, fausse, puis passée, et la série est gardée', async ({
     page,
   }, info) => {
-    await installerInstrument(page);
+    await installerInstrument(page, GRAINE);
     await savoirLireTroisNotes(page, true);
     await page.goto('/');
     await capturer(page, 'jouer-accueil', info.project.name);
@@ -126,7 +89,7 @@ test.describe('joue la note', () => {
   });
 
   test('sans instrument, une autre octave convient', async ({ page }, info) => {
-    await installerInstrument(page);
+    await installerInstrument(page, GRAINE);
     await savoirLireTroisNotes(page, false);
     await page.goto('/jouer');
     await regler(page, 'Ado', 'Sombre');

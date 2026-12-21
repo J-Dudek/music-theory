@@ -22,13 +22,19 @@ import { Ecoute } from '../../infra/audio/ecoute';
 import { Journal } from '../../infra/stockage/journal';
 import { BibliothequeMorceaux } from '../../infra/stockage/morceaux';
 import { nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
+import { JeuAuMicro } from './jeu-au-micro';
+
+type Maniere = 'toucher' | 'micro';
 
 /** Battements par minute proposés ⚙️ On commence lentement. */
 const TEMPOS = [40, 50, 60, 72, 84, 96, 108, 120, 132];
 const TEMPO_DE_DEPART = 60;
+/** Dans le journal, un passage joué au micro se distingue du même passage lu. */
+const PREFIXE_JOUE = 'joue-';
 const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
   '1/8': 'à la croche',
   '1/4': 'à la noire',
@@ -38,7 +44,7 @@ const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-morceau',
-  imports: [FormsModule, RouterLink, QuestionExercice, RythmeEcrit],
+  imports: [FormsModule, JeuAuMicro, RouterLink, QuestionExercice, RythmeEcrit],
   templateUrl: './morceau.html',
   styleUrl: './morceaux.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,7 +57,12 @@ export class Morceau {
   private readonly journal = inject(Journal);
   private readonly parcours = inject(Parcours);
   private readonly ecoute = inject(Ecoute);
+  private readonly ambiance = inject(AmbianceService);
 
+  protected readonly microPermis = computed(() => this.ambiance.config().micro);
+  private readonly voulue = signal<Maniere>('toucher');
+  /** Toucher le nom des notes en rythme, ou les jouer au micro à sa vitesse. */
+  protected readonly maniere = computed(() => (this.microPermis() ? this.voulue() : 'toucher'));
   protected readonly tempos = TEMPOS;
   protected readonly bpm = signal(TEMPO_DE_DEPART);
   protected readonly rang = signal<number | null>(null);
@@ -137,7 +148,8 @@ export class Morceau {
   }
 
   /** Un bloc d'un seul passage est ce passage : même suivi. */
-  protected lire(place: number): void {
+  protected lire(place: number, maniere: Maniere): void {
+    this.voulue.set(maniere);
     const bloc = this.blocs()[place];
     const rang = this.morceau()?.passages.findIndex((p) => p.de === bloc?.de && p.a === bloc?.a);
     this.rang.set(rang === undefined || rang < 0 ? null : rang);
@@ -147,7 +159,17 @@ export class Morceau {
 
   protected blocReussi(bloc: Passage): boolean {
     const rang = this.morceau()?.passages.findIndex((p) => p.de === bloc.de && p.a === bloc.a);
-    return this.reussis().has(rang === undefined || rang < 0 ? this.suffixe(bloc) : `${rang}`);
+    return this.estReussi(rang === undefined || rang < 0 ? this.suffixe(bloc) : `${rang}`);
+  }
+
+  /** Lu ou joué au micro : les deux comptent. */
+  protected estReussi(suffixe: string): boolean {
+    return this.reussis().has(suffixe) || this.reussis().has(`${PREFIXE_JOUE}${suffixe}`);
+  }
+
+  protected choisirManiere(maniere: Maniere): void {
+    this.voulue.set(maniere);
+    this.reprendre();
   }
 
   protected allerAuxPassages(): void {
@@ -171,6 +193,8 @@ export class Morceau {
   protected ecouter(): void {
     const p = this.passage();
     if (!p) return;
+    // Le micro entendrait l'exemple : le jeu en cours repart de zéro.
+    if (this.maniere() === 'micro') this.reprendre();
     const sons = sonsDuPassage(p, this.bpm()).map(({ hauteur, debutMs, dureeMs }) => ({
       midi: this.ecoute.midiEntendu(hauteur),
       debutMs,
@@ -193,15 +217,18 @@ export class Morceau {
     if (!passage) return;
     const rang = this.rang();
     const suffixe = rang === null ? this.suffixe(passage) : `${rang}`;
+    const auMicro = this.maniere() === 'micro';
     this.correction.set(correction);
     try {
       await this.journal.ajouter({
         id: nouvelIdentifiant(),
-        leconId: this.cle(suffixe),
+        leconId: this.cle(`${auMicro ? PREFIXE_JOUE : ''}${suffixe}`),
         debutMs: this.debutMs,
         dureeS: Math.round((Date.now() - this.debutMs) / 1000),
         versionContenu: VERSION_CONTENU,
-        resultats: [{ type: 'lire-melodie', resultat: correction.resultat }],
+        resultats: [
+          { type: auMicro ? 'jouer-note' : 'lire-melodie', resultat: correction.resultat },
+        ],
       });
     } catch (erreur) {
       console.error(erreur);

@@ -54,6 +54,7 @@ import {
   estCompose,
   Evenement,
   pulsationDe,
+  indicesAttaques,
 } from '../../domaine/rythme/mesure';
 import {
   dessinDe,
@@ -392,15 +393,7 @@ export class QuestionExercice {
   /** Indice, dans les événements de la mélodie, de chaque note attaquée. */
   private readonly indicesAttaques = computed(() => {
     const q = this.melodie();
-    if (!q) return [];
-    const indices: number[] = [];
-    let prolongee = false;
-    q.evenements.forEach((e, i) => {
-      if (e.type !== 'note') return;
-      if (!prolongee) indices.push(i);
-      prolongee = e.lieeASuivante === true;
-    });
-    return indices;
+    return q ? indicesAttaques(q.evenements) : [];
   });
   protected readonly evenementCourant = computed(() => {
     const a = this.attaqueCourante();

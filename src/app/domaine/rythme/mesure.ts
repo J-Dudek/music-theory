@@ -10,6 +10,18 @@ export interface Chiffrage {
   unite: number;
 }
 
+/** Rang des notes à attaquer : une note liée à la précédente ne se rejoue pas. */
+export function indicesAttaques(evenements: readonly Evenement[]): number[] {
+  const indices: number[] = [];
+  let prolongee = false;
+  evenements.forEach((e, i) => {
+    if (e.type !== 'note') return;
+    if (!prolongee) indices.push(i);
+    prolongee = e.lieeASuivante === true;
+  });
+  return indices;
+}
+
 const UNITES = [1, 2, 4, 8, 16, 32];
 
 export function chiffrage(temps: number, unite: number): Chiffrage {

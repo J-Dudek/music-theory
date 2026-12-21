@@ -1,0 +1,81 @@
+<p class="consigne">
+  Joue{{ instrument() ? '' : ' ou chante' }} les notes dans l’ordre, à ta vitesse. La partition
+  avance quand la note est juste.
+</p>
+@let p = passage();
+<app-rythme-ecrit
+  [cle]="p.cle"
+  [armure]="p.armure"
+  [chiffrage]="p.chiffrage"
+  [evenements]="p.evenements"
+  [anacrouse]="p.anacrouse"
+  [mesures]="p.a - p.de + 1"
+  [numero]="p.de"
+  [courant]="courant()"
+  [marques]="marques()"
+  libelle="Partition à jouer"
+/>
+@switch (phase()) {
+  @case ('pret') {
+    <div class="commandes">
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--lg"
+        [attr.aria-disabled]="micro.etat() === 'demande'"
+        (click)="commencer()"
+      >
+        Activer le micro
+      </button>
+      @switch (micro.etat()) {
+        @case ('refuse') {
+          <p role="alert">
+            Le micro n’est pas autorisé. Tu peux le permettre dans les réglages du navigateur ou du
+            téléphone, puis réessayer.
+          </p>
+        }
+        @case ('indisponible') {
+          <p role="alert">Aucun micro n’est disponible sur cet appareil ou dans ce navigateur.</p>
+        }
+      }
+      <p class="j6n-muted">Le son est analysé sur ton appareil, ni enregistré ni envoyé.</p>
+    </div>
+    <div class="j6n-field">
+      <label class="j6n-label" for="justesse">Justesse demandée</label>
+      <select
+        id="justesse"
+        class="j6n-select"
+        [ngModel]="journal.profil().justesse"
+        (ngModelChange)="choisirJustesse($event)"
+      >
+        <option ngValue="souple">Souple, la bonne note suffit</option>
+        <option ngValue="moyenne">Moyenne, assez juste</option>
+        <option ngValue="precise">Précise, très juste</option>
+      </select>
+    </div>
+    @if (!instrument()) {
+      <p class="j6n-muted">
+        Toutes les octaves conviennent. Avec une trompette ou un autre instrument,
+        <a class="j6n-link" routerLink="/reglages">choisis-le d’abord</a> : le micro saura quelles
+        notes attendre.
+      </p>
+    }
+  }
+  @case ('jeu') {
+    <div #zone tabindex="-1" class="commandes" role="group" aria-label="Jeu au micro">
+      <p class="guide" aria-live="polite">{{ guide() }}</p>
+      @if (indice(); as i) {
+        <p>{{ i }}</p>
+      }
+      <p class="j6n-muted">Note {{ rang() + 1 }} sur {{ questions().length }}</p>
+      <div class="actions">
+        <button type="button" class="j6n-btn j6n-btn--secondary" (click)="passer()">
+          Passer cette note
+        </button>
+        <button type="button" class="j6n-btn j6n-btn--ghost" (click)="arreter()">Arrêter</button>
+      </div>
+    </div>
+  }
+  @case ('fini') {
+    <p class="j6n-muted">Le micro est coupé.</p>
+  }
+}
