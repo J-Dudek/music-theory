@@ -1,11 +1,12 @@
 import Dexie, { Table } from 'dexie';
 import type { Exigence } from '../../domaine/exercices/jouer-note/jouer-note';
+import type { IdInstrument } from '../../domaine/instruments/instruments';
 import type { ObjectifHebdo } from '../../domaine/progression/serie';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Passage } from '../../domaine/partition/musicxml';
 import type { Ambiance, ModeCouleur } from '../../ui/ambiances/ambiance';
 
-export type Instrument = 'aucun' | 'trompette-sib';
+export type Instrument = 'aucun' | IdInstrument;
 /** Le réglage n'agit que sur le son, jamais sur le nom attendu. */
 export type Entendre = 'piano' | 'instrument';
 

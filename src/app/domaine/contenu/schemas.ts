@@ -266,7 +266,7 @@ const intro = z.array(ecran).max(2, 'Deux écrans de théorie au plus.');
 const exercices = z.array(schemaExercice).min(1);
 
 const lecon = z.strictObject({
-  id: z.string().regex(/^n\d+-u\d+-l\d+$/),
+  id: z.string().regex(/^[nf]\d+-u\d+-l\d+$/),
   titre: texte,
   nouveaute: z.string().nullable(),
   intro,
@@ -277,17 +277,17 @@ const epreuve = (motif: RegExp) =>
   z.strictObject({ id: z.string().regex(motif), titre: texte, intro: intro.optional(), exercices });
 
 const unite = z.strictObject({
-  id: z.string().regex(/^n\d+-u\d+$/),
+  id: z.string().regex(/^[nf]\d+-u\d+$/),
   titre: texte,
   lecons: z.array(lecon).min(3, 'De 3 à 5 leçons par unité.').max(5, 'De 3 à 5 leçons par unité.'),
-  bilan: epreuve(/^n\d+-u\d+-bilan$/),
+  bilan: epreuve(/^[nf]\d+-u\d+-bilan$/),
 });
 
 export const schemaNiveau = z.strictObject({
-  id: z.string().regex(/^n\d+$/),
+  id: z.string().regex(/^[nf]\d+$/),
   titre: texte,
   unites: z.array(unite).min(1),
-  defi: epreuve(/^n\d+-defi$/),
+  defi: epreuve(/^[nf]\d+-defi$/),
 });
 
 export type ExerciceJson = z.infer<typeof schemaExercice>;

@@ -26,7 +26,10 @@ export type ReponseClavier = ({ touche: number } | { nom: NomNote }) & { tempsMs
 
 const NOIRES = new Set([1, 3, 6, 8, 10]);
 
-export function touchesDuClavier(premier: number, dernier: number): { midi: number; noire: boolean }[] {
+export function touchesDuClavier(
+  premier: number,
+  dernier: number,
+): { midi: number; noire: boolean }[] {
   return Array.from({ length: dernier - premier + 1 }, (_, i) => {
     const midi = premier + i;
     return { midi, noire: NOIRES.has(midi % 12) };
@@ -53,10 +56,14 @@ export const clavier: Generateur<ParamsClavier, QuestionClavier, ReponseClavier>
 
   corriger(question, reponse) {
     const reussi =
-      'touche' in reponse ? reponse.touche === question.note.midi : reponse.nom === question.note.nom;
+      'touche' in reponse
+        ? reponse.touche === question.note.midi
+        : reponse.nom === question.note.nom;
     return {
       score: reussi ? 1 : 0,
-      competences: [resultatCompetence(competenceNote(question.note), reussi, reponse.tempsMs)],
+      competences: [
+        resultatCompetence(competenceNote(question.note, question.cle), reussi, reponse.tempsMs),
+      ],
     };
   },
 };

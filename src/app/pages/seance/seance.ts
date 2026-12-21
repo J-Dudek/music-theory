@@ -113,7 +113,10 @@ export class Seance {
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
   );
-  protected readonly suivante = computed(() => this.parcours.prochaine());
+  protected readonly duModule = computed(() => this.parcours.estDuModule(this.id()));
+  protected readonly suivante = computed(() =>
+    this.duModule() ? this.parcours.prochaineDuModule() : this.parcours.prochaine(),
+  );
 
   private readonly boutonContinuer = viewChild<ElementRef<HTMLButtonElement>>('boutonSuite');
   private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });

@@ -1,9 +1,10 @@
+import { Cle } from '../notes/cle';
 import { Hauteur } from '../notes/hauteur';
 import { ResultatCompetence } from './types';
 
-/** Exemple : « note:sol:67 ». */
-export function competenceNote(h: Hauteur): string {
-  return `note:${h.nom}:${h.midi}`;
+/** « note:sol:67 », ou « note:sol:55:fa » : chaque clé s'apprend à part. */
+export function competenceNote(h: Hauteur, cle: Cle): string {
+  return `note:${h.nom}:${h.midi}${cle === 'sol' ? '' : `:${cle}`}`;
 }
 
 export function resultatCompetence(

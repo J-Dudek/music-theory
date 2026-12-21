@@ -48,7 +48,7 @@ export const lireSuite: Generateur<ParamsLireSuite, QuestionLireSuite, ReponseLi
 
   corriger(question, { noms, tempsMs }) {
     const competences = question.notes.map((note, i) =>
-      resultatCompetence(competenceNote(note), noms[i] === note.nom, tempsMs?.[i]),
+      resultatCompetence(competenceNote(note, question.cle), noms[i] === note.nom, tempsMs?.[i]),
     );
     return {
       score: competences.filter((c) => c.reussi).length / competences.length,

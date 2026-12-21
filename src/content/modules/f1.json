@@ -1,0 +1,792 @@
+{
+  "id": "f1",
+  "titre": "La clé de fa",
+  "unites": [
+    {
+      "id": "f1-u1",
+      "titre": "Le fa, note repère",
+      "lecons": [
+        {
+          "id": "f1-u1-l1",
+          "titre": "Une autre clé",
+          "nouveaute": "note:fa:53:fa",
+          "intro": [
+            {
+              "titre": "La clé de fa",
+              "texte": [
+                "Les instruments graves, comme le trombone, s’écrivent avec la clé de fa. Ses deux points entourent la 4e ligne : la note posée dessus s’appelle fa."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["fa2"]
+              }
+            },
+            {
+              "titre": "Un nouveau repère",
+              "texte": [
+                "La portée ne change pas, mais les notes changent de place. Ici, on compte à partir du fa."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "placer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2"],
+                "positions": {
+                  "min": 3,
+                  "max": 9
+                }
+              }
+            },
+            {
+              "type": "toucher-ligne",
+              "nombre": 2,
+              "params": {
+                "genres": ["ligne", "interligne"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u1-l2",
+          "titre": "Le sol",
+          "nouveaute": "note:sol:55:fa",
+          "intro": [
+            {
+              "titre": "Le sol",
+              "texte": ["Juste au-dessus du fa, dans le dernier interligne : le sol."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["fa2", "sol2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2"],
+                "positions": {
+                  "min": 3,
+                  "max": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u1-l3",
+          "titre": "Le la",
+          "nouveaute": "note:la:57:fa",
+          "intro": [
+            {
+              "titre": "Le la",
+              "texte": [
+                "On monte encore d’une place : le la, sur la 5e ligne, tout en haut de la portée."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"],
+                "positions": {
+                  "min": 3,
+                  "max": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u1-l4",
+          "titre": "Fa, sol, la",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Révision",
+              "texte": ["Trois notes qui se suivent, en haut de la portée. Pars du fa et compte."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "monte-descend",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "f1-u1-bilan",
+        "titre": "Bilan : fa, sol, la",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 8,
+            "params": {
+              "cle": "fa",
+              "notes": ["fa2", "sol2", "la2"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 4,
+            "params": {
+              "cle": "fa",
+              "notes": ["fa2", "sol2", "la2"],
+              "positions": {
+                "min": 3,
+                "max": 9
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "f1-u2",
+      "titre": "Au milieu de la portée",
+      "lecons": [
+        {
+          "id": "f1-u2-l1",
+          "titre": "Le mi",
+          "nouveaute": "note:mi:52:fa",
+          "intro": [
+            {
+              "titre": "Le mi",
+              "texte": ["Juste sous le fa, dans le 3e interligne : le mi."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["mi2", "fa2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["mi2", "fa2"],
+                "positions": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u2-l2",
+          "titre": "Le ré",
+          "nouveaute": "note:re:50:fa",
+          "intro": [
+            {
+              "titre": "Le ré",
+              "texte": ["Sur la 3e ligne, au centre de la portée : le ré."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["ré2", "mi2", "fa2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["ré2", "mi2", "fa2"],
+                "positions": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u2-l3",
+          "titre": "Le do",
+          "nouveaute": "note:do:48:fa",
+          "intro": [
+            {
+              "titre": "Le do",
+              "texte": [
+                "Dans le 2e interligne : le do. Tu connais maintenant six notes qui se suivent."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["do2", "ré2", "mi2", "fa2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["do2", "ré2", "mi2"],
+                "positions": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u2-l4",
+          "titre": "Lire à la suite",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Plusieurs notes",
+              "texte": [
+                "Lis de gauche à droite, sans revenir en arrière. Prends ton temps, puis accélère."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "fa",
+                "notes": ["do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": ["do2", "ré2", "mi2", "fa2", "sol2", "la2"],
+                "longueur": 5,
+                "limiteMs": 25000
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "f1-u2-bilan",
+        "titre": "Bilan : de do à la",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 9,
+            "params": {
+              "cle": "fa",
+              "notes": ["do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+            }
+          },
+          {
+            "type": "placer-note",
+            "nombre": 3,
+            "params": {
+              "cle": "fa",
+              "notes": ["do2", "ré2", "mi2", "fa2", "sol2", "la2"],
+              "positions": {
+                "min": 2,
+                "max": 8
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "f1-u3",
+      "titre": "Vers le grave",
+      "lecons": [
+        {
+          "id": "f1-u3-l1",
+          "titre": "Le si",
+          "nouveaute": "note:si:47:fa",
+          "intro": [
+            {
+              "titre": "Le si",
+              "texte": ["Sur la 2e ligne, sous le do : le si."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["si1", "do2", "ré2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["si1", "do2", "ré2"],
+                "positions": {
+                  "min": 0,
+                  "max": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u3-l2",
+          "titre": "Le la grave",
+          "nouveaute": "note:la:45:fa",
+          "intro": [
+            {
+              "titre": "Le la grave",
+              "texte": [
+                "Dans le 1er interligne : encore un la, une octave sous celui de la 5e ligne."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["la1", "la2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["la1", "si1", "do2"],
+                "positions": {
+                  "min": 0,
+                  "max": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u3-l3",
+          "titre": "Le sol grave",
+          "nouveaute": "note:sol:43:fa",
+          "intro": [
+            {
+              "titre": "Le sol grave",
+              "texte": ["Sur la 1re ligne, tout en bas : le sol."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["sol1", "la1", "si1"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 7,
+              "params": {
+                "cle": "fa",
+                "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["sol1", "la1", "si1"],
+                "positions": {
+                  "min": 0,
+                  "max": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u3-l4",
+          "titre": "Toute la portée",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Toute la portée",
+              "texte": [
+                "Du sol de la 1re ligne au la de la 5e, tu sais tout lire. Le fa reste ton repère."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["sol1", "fa2", "la2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "fa",
+                "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"],
+                "longueur": 6,
+                "limiteMs": 28000
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "f1-u3-bilan",
+        "titre": "Bilan : toute la portée",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 9,
+            "params": {
+              "cle": "fa",
+              "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"]
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 2,
+            "params": {
+              "cle": "fa",
+              "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2"],
+              "longueur": 6,
+              "limiteMs": 28000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "f1-u4",
+      "titre": "Le do du milieu",
+      "lecons": [
+        {
+          "id": "f1-u4-l1",
+          "titre": "Le si aigu",
+          "nouveaute": "note:si:59:fa",
+          "intro": [
+            {
+              "titre": "Au-dessus de la portée",
+              "texte": ["Le si se pose sur la portée, juste au-dessus de la 5e ligne."],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["la2", "si2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2", "si2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": ["sol2", "la2", "si2"],
+                "positions": {
+                  "min": 4,
+                  "max": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u4-l2",
+          "titre": "Le do du milieu",
+          "nouveaute": "note:do:60:fa",
+          "intro": [
+            {
+              "titre": "Le do du milieu",
+              "texte": [
+                "Sur une petite ligne ajoutée au-dessus de la portée : le do. C’est le do du milieu du piano, celui où les deux clés se rejoignent."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["si2", "do3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "fa",
+                "notes": ["fa2", "sol2", "la2", "si2", "do3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "fa",
+                "notes": ["la2", "si2", "do3"],
+                "positions": {
+                  "min": 4,
+                  "max": 10
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "fa",
+                "notes": ["la2", "si2", "do3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "f1-u4-l3",
+          "titre": "Lire la clé de fa",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Onze notes",
+              "texte": [
+                "Du sol grave au do du milieu : de quoi lire tes premières partitions en clé de fa."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "fa",
+                "notes": ["sol1", "fa2", "do3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "fa",
+                "notes": [
+                  "sol1",
+                  "la1",
+                  "si1",
+                  "do2",
+                  "ré2",
+                  "mi2",
+                  "fa2",
+                  "sol2",
+                  "la2",
+                  "si2",
+                  "do3"
+                ]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 5,
+              "params": {
+                "cle": "fa",
+                "notes": [
+                  "sol1",
+                  "la1",
+                  "si1",
+                  "do2",
+                  "ré2",
+                  "mi2",
+                  "fa2",
+                  "sol2",
+                  "la2",
+                  "si2",
+                  "do3"
+                ],
+                "longueur": 7,
+                "limiteMs": 30000
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "f1-u4-bilan",
+        "titre": "Bilan : jusqu’au do du milieu",
+        "intro": [],
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 10,
+            "params": {
+              "cle": "fa",
+              "notes": [
+                "sol1",
+                "la1",
+                "si1",
+                "do2",
+                "ré2",
+                "mi2",
+                "fa2",
+                "sol2",
+                "la2",
+                "si2",
+                "do3"
+              ]
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 2,
+            "params": {
+              "cle": "fa",
+              "notes": [
+                "sol1",
+                "la1",
+                "si1",
+                "do2",
+                "ré2",
+                "mi2",
+                "fa2",
+                "sol2",
+                "la2",
+                "si2",
+                "do3"
+              ],
+              "longueur": 7,
+              "limiteMs": 30000
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "f1-defi",
+    "titre": "Défi : la clé de fa",
+    "intro": [],
+    "exercices": [
+      {
+        "type": "nommer-note",
+        "nombre": 12,
+        "params": {
+          "cle": "fa",
+          "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2", "si2", "do3"]
+        }
+      },
+      {
+        "type": "lire-suite",
+        "nombre": 4,
+        "params": {
+          "cle": "fa",
+          "notes": ["sol1", "la1", "si1", "do2", "ré2", "mi2", "fa2", "sol2", "la2", "si2", "do3"],
+          "longueur": 8,
+          "limiteMs": 30000
+        }
+      }
+    ]
+  }
+}

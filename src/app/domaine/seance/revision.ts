@@ -23,7 +23,9 @@ function cible(exercice: ExerciceParametre, competence: string): ExerciceParamet
     return genres.length === 0 ? exercice : { type: exercice.type, params: { genres } };
   }
   if (exercice.type !== 'nommer-note' && exercice.type !== 'placer-note') return exercice;
-  const notes = exercice.params.notes.filter((n) => competenceNote(n) === competence);
+  const notes = exercice.params.notes.filter(
+    (n) => competenceNote(n, exercice.params.cle) === competence,
+  );
   if (notes.length === 0) return exercice;
   return exercice.type === 'nommer-note'
     ? { type: exercice.type, params: { ...exercice.params, notes } }

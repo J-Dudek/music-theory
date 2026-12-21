@@ -78,7 +78,10 @@ function nomDeNote(nom: string, midi: number): string {
 /** « le fa », « la noire »… pour dire ce qui reste à consolider. */
 export function libelleCompetence(id: string): string {
   const [famille, nom] = id.split(':');
-  if (famille === 'note') return `le ${nomDeNote(nom ?? '', Number(id.split(':')[2]))}`;
+  if (famille === 'note') {
+    const [, , midi, cle] = id.split(':');
+    return `le ${nomDeNote(nom ?? '', Number(midi))}${cle === 'fa' ? ' en clé de fa' : ''}`;
+  }
   if (famille === 'armure') return `l’armure de ${nomAltere(nom ?? '')} majeur`;
   if (id === 'alteration:becarre') return 'le bécarre';
   if (famille === 'rythme') return FIGURES[nom ?? ''] ?? nom ?? id;

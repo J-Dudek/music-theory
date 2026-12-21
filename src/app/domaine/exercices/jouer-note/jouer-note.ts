@@ -1,4 +1,5 @@
 import { creerHasard } from '../../hasard/hasard';
+import { Cle } from '../../notes/cle';
 import { cleHauteur, Hauteur } from '../../notes/hauteur';
 import { resultatCompetence } from '../competences';
 import type { ExerciceParametre } from '../registre';
@@ -129,15 +130,16 @@ export function serieAJouer(
   return serie;
 }
 
-/** Notes déjà lues en clé de sol dans ces exercices et jouables sur l'instrument. */
+/** Notes déjà lues dans cette clé et jouables sur l'instrument. */
 export function notesAJouer(
   exercices: readonly ExerciceParametre[],
+  cle: Cle,
   jouable: (note: Hauteur) => boolean,
 ): Hauteur[] {
   const notes = new Map<string, Hauteur>();
   for (const { type, params } of exercices) {
     if (type !== 'nommer-note' && type !== 'placer-note') continue;
-    if (params.cle !== 'sol') continue;
+    if (params.cle !== cle) continue;
     for (const n of params.notes) if (jouable(n)) notes.set(cleHauteur(n), n);
   }
   return [...notes.values()].sort((a, b) => a.midi - b.midi);

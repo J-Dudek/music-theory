@@ -64,11 +64,29 @@
   </section>
 }
 
+@if (parcours.moduleOuvert()) {
+  <section class="j6n-card revision" aria-labelledby="titre-fa">
+    <div>
+      <h2 id="titre-fa" class="revision__titre">La clé de fa</h2>
+      <p class="j6n-muted">
+        @if (parcours.instrument()?.cle === 'fa') {
+          La clé de {{ parcours.instrument()?.tien }}, de zéro.
+        } @else {
+          En plus du parcours, si tu veux : la clé des instruments graves.
+        }
+      </p>
+    </div>
+    <a class="j6n-btn j6n-btn--secondary" routerLink="/cle-de-fa">Voir les leçons</a>
+  </section>
+}
+
 @if (jouerPropose()) {
   <section class="j6n-card revision" aria-labelledby="titre-jouer">
     <div>
       <h2 id="titre-jouer" class="revision__titre">Joue la note</h2>
-      <p class="j6n-muted">Les notes que tu sais lire, sur ta trompette. Le micro vérifie.</p>
+      <p class="j6n-muted">
+        Les notes que tu sais lire, sur {{ parcours.instrument()?.tien }}. Le micro vérifie.
+      </p>
     </div>
     <a class="j6n-btn j6n-btn--secondary" routerLink="/jouer">Jouer</a>
   </section>

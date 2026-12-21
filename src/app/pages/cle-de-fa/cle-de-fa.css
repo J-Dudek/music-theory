@@ -1,0 +1,36 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--j6n-space-5);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.entete {
+  display: grid;
+  gap: var(--j6n-space-2);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--j6n-text-2xl);
+}
+
+.chapo {
+  font-size: var(--j6n-text-lg);
+}
+
+.bloc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--j6n-space-3);
+}
+
+.bloc .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}

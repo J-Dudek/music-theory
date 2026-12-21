@@ -55,7 +55,7 @@ export const nommerNote: Generateur<ParamsNommerNote, QuestionNommerNote, Repons
   corriger(question, { nom, alteration = 0, tempsMs }) {
     const reussi = nom === question.note.nom && alteration === question.note.alteration;
     const competences: ResultatCompetence[] = [
-      competenceNote(question.note),
+      competenceNote(question.note, question.cle),
       ...competencesDeLecture(question.note, question.armure),
     ].map((id) => resultatCompetence(id, reussi, tempsMs));
     return { score: reussi ? 1 : 0, competences };
