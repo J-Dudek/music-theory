@@ -1,8 +1,6 @@
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Journal } from '../stockage/journal';
-import type { LienConnexion, ServeurAppwrite } from './appwrite';
-import { SITE } from './config';
+import type { DemandeConnexion, LienConnexion, ServeurAppwrite } from './appwrite';
 import { Local, synchroniser } from './synchroniser';
 
 const CURSEUR = 'curseur';
@@ -10,6 +8,15 @@ const CURSEUR = 'curseur';
 const COMPTE = 'compte';
 /** Profils d'enfants que le serveur avait à la dernière synchro. */
 const PROFILS_EN_LIGNE = 'profilsEnLigne';
+/** Code demandé et pas encore saisi. */
+const CODE_ATTENDU = 'codeAttendu';
+/** Durée de validité du code, fixée par le serveur. */
+const VALIDITE_CODE_MS = 15 * 60_000;
+
+interface CodeAttendu extends DemandeConnexion {
+  email: string;
+  expireMs: number;
+}
 
 export type EtatSynchro =
   | { etat: 'deconnecte' }
@@ -19,7 +26,7 @@ export type EtatSynchro =
       enCours: boolean;
       derniere: number | null;
       erreur: boolean;
-      /** La session n'est plus valable : il faut redemander un lien. */
+      /** La session n'est plus valable : il faut redemander un code. */
       sessionPerdue: boolean;
     };
 
@@ -38,6 +45,10 @@ export class Synchro {
   private passe: Promise<void> | null = null;
 
   readonly etat = this.courant.asReadonly();
+
+  private readonly attente = signal<CodeAttendu | null>(null);
+  /** Adresse à laquelle un code vient de partir. */
+  readonly codeEnvoyeA = computed(() => this.attente()?.email ?? null);
 
   /** Le SDK n'est chargé que si un compte sert : sans compte, il ne pèse rien. */
   private serveur(): Promise<ServeurAppwrite> {
@@ -61,6 +72,7 @@ export class Synchro {
 
   /** Retrouve une session ouverte, sans bloquer le démarrage. */
   async demarrer(): Promise<void> {
+    await this.reprendreAttente();
     // Sans compte, l'application ne contacte jamais le serveur.
     const compte = await this.journal.lireEtatSynchro(COMPTE);
     if (!compte) return;
@@ -81,16 +93,51 @@ export class Synchro {
     await this.synchroniser();
   }
 
-  async envoyerLien(email: string): Promise<void> {
-    // Dans l'APK, l'origine est https://localhost : le lien doit viser le vrai site, que
-    // Android rouvre dans l'application.
-    const origine = Capacitor.isNativePlatform() ? SITE : location.origin;
-    await (await this.serveur()).envoyerLien(email, new URL('/connexion', origine).href);
+  /**
+   * Un code plutôt qu'un lien : un lien s'ouvre dans le navigateur de la messagerie, et
+   * connecte ce navigateur au lieu de l'application.
+   */
+  async envoyerCode(email: string): Promise<void> {
+    const demande = await (await this.serveur()).envoyerCode(email);
+    const attente = { ...demande, email, expireMs: Date.now() + VALIDITE_CODE_MS };
+    this.attente.set(attente);
+    // Le système peut fermer l'application pendant la lecture de l'e-mail.
+    await this.journal.ecrireEtatSynchro(CODE_ATTENDU, JSON.stringify(attente));
+  }
+
+  /** « refuse » : code faux ou trop vieux. Toute autre panne est levée. */
+  async validerCode(code: string): Promise<'ok' | 'refuse'> {
+    const attente = this.attente();
+    if (!attente) return 'refuse';
+    const issue = await (await this.serveur()).ouvrirSessionParCode(attente, code);
+    if (issue === 'refuse') return 'refuse';
+    await this.accueillir();
+    await this.oublierCode();
+    return 'ok';
+  }
+
+  async oublierCode(): Promise<void> {
+    this.attente.set(null);
+    await this.journal.ecrireEtatSynchro(CODE_ATTENDU, null);
+  }
+
+  private async reprendreAttente(): Promise<void> {
+    const valeur = await this.journal.lireEtatSynchro(CODE_ATTENDU);
+    if (!valeur) return;
+    const attente = JSON.parse(valeur) as CodeAttendu;
+    if (attente.expireMs > Date.now()) this.attente.set(attente);
+    else await this.oublierCode();
   }
 
   /** « refuse » : le lien a déjà servi ou il est trop vieux. Toute autre panne est levée. */
   async terminerConnexion(lien: LienConnexion): Promise<'ok' | 'refuse'> {
     if ((await (await this.serveur()).ouvrirSession(lien)) === 'refuse') return 'refuse';
+    await this.accueillir();
+    return 'ok';
+  }
+
+  /** La session vient de s'ouvrir : retient le compte et lance la première synchro. */
+  private async accueillir(): Promise<void> {
     const utilisateur = await (await this.serveur()).utilisateur();
     if (typeof utilisateur === 'string') throw new Error('Session introuvable après connexion.');
     this.connecter(utilisateur);
@@ -99,7 +146,6 @@ export class Synchro {
       JSON.stringify([utilisateur.id, utilisateur.email]),
     );
     await this.synchroniser();
-    return 'ok';
   }
 
   async deconnecter(): Promise<void> {

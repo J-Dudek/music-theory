@@ -15,7 +15,7 @@ test.describe('compte facultatif', () => {
     expect(appels).toEqual([]);
   });
 
-  test('propose le lien de connexion en Adulte, pas en Enfant', async ({ page }) => {
+  test('propose la connexion par e-mail en Adulte, pas en Enfant', async ({ page }) => {
     await page.goto('/reglages');
     await expect(page.getByLabel('Ton adresse e-mail')).toBeVisible();
     await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
@@ -54,6 +54,62 @@ test.describe('compte facultatif', () => {
     await page.goto('/connexion?userId=u1&secret=abc&expire=2099-01-01');
     await expect(page.getByText('C’est fait')).toBeVisible();
     expect(page.url()).not.toContain('secret');
+  });
+
+  test('le code reçu par e-mail connecte l’appareil où on le tape', async ({ page }, info) => {
+    let demandes = 0;
+    await page.route('https://appwrite.byj6n.fr/**', async (route) => {
+      const r = route.request();
+      const json = (corps: unknown, status = 200) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(corps) });
+      if (r.url().endsWith('/account/tokens/email')) {
+        demandes++;
+        return json({ $id: 'jeton1', userId: 'u1', secret: '' }, 201);
+      }
+      if (r.url().endsWith('/account/sessions/token')) {
+        const corps = JSON.parse(r.postData() ?? '{}') as Record<string, unknown>;
+        // Comme le serveur 2.7 : « userId » obligatoire, « tokenId » inconnu.
+        if (corps['userId'] !== 'u1')
+          return json({ code: 400, type: 'general_argument_invalid', message: 'userId' }, 400);
+        return corps['secret'] === '123456'
+          ? json({ $id: 's1', userId: 'u1' }, 201)
+          : json({ code: 401, type: 'user_invalid_token', message: 'code' }, 401);
+      }
+      if (r.url().endsWith('/account')) return json({ $id: 'u1', email: 'julien@example.com' });
+      if (r.method() === 'GET' && /\/rows(\?|$)/.test(r.url())) return json({ total: 0, rows: [] });
+      if (r.method() === 'GET') return json({ code: 404, type: 'row_not_found' }, 404);
+      return json({ $id: 'x' }, 201);
+    });
+    await page.goto('/compte');
+    await page.getByLabel('Ton adresse e-mail').fill('julien@example.com');
+    await page.getByRole('button', { name: 'Recevoir un code' }).click();
+    const code = page.getByLabel('Code reçu par e-mail');
+    await expect(code).toBeFocused();
+    for (const mode of ['Clair', 'Sombre'] as const) {
+      await regler(page, 'Adulte', mode);
+      await expect(code).toBeVisible();
+      await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+      await capturer(page, `code-${mode.toLowerCase()}`, info.project.name);
+    }
+
+    // Aucun bouton n'élargit la page, même sur un petit téléphone.
+    const { width, height } = page.viewportSize() ?? { width: 1440, height: 900 };
+    await page.setViewportSize({ width: 320, height });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.setViewportSize({ width, height });
+
+    // Le téléphone a fermé l'application pendant la lecture de l'e-mail.
+    await page.reload();
+    await code.fill('000000');
+    await page.getByRole('button', { name: 'Me connecter' }).click();
+    await expect(page.getByRole('alert')).toContainText('Ce code ne marche pas');
+    await code.fill(' 123 456 ');
+    await page.getByRole('button', { name: 'Me connecter' }).click();
+    await expect(page.getByText('Connecté avec')).toBeVisible();
+    await expect(code).toHaveCount(0);
+    expect(demandes).toBe(1);
+    await page.reload();
+    await expect(page.getByText('Connecté avec')).toBeVisible();
   });
 
   test('un lien refusé et une panne du serveur ne se confondent pas', async ({ page }) => {
