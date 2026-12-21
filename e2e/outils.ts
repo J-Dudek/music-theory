@@ -43,3 +43,32 @@ export async function regler(page: Page, ambiance: NomAmbiance, mode: Mode): Pro
 export async function capturer(page: Page, nom: string, projet: string): Promise<void> {
   await page.screenshot({ path: `e2e/captures/${projet}/${nom}.png`, fullPage: true });
 }
+
+/** Importe une sauvegarde où ces étapes sont réussies ; laisse sur la page des réglages. */
+export async function importerSeances(page: Page, lecons: readonly string[]): Promise<void> {
+  await page.goto('/reglages');
+  await page.getByLabel('Importer une sauvegarde').setInputFiles({
+    name: 'sauvegarde.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: 'solfa',
+        version: 1,
+        exporteeLe: 0,
+        profil: {},
+        seances: lecons.map((leconId, i) => ({
+          id: `s${i}`,
+          leconId,
+          debutMs: (i + 1) * 1_000,
+          dureeS: 60,
+          versionContenu: 1,
+          resultats: Array(10).fill({
+            type: 'nommer-note',
+            resultat: { score: 1, competences: [{ id: 'note:sol:67', reussi: true }] },
+          }),
+        })),
+      }),
+    ),
+  });
+  await expect(page.getByRole('status')).toContainText(String(lecons.length));
+}

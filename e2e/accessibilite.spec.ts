@@ -13,6 +13,7 @@ const PAGES = [
   '/accordeur',
   '/jouer',
   '/morceaux',
+  '/cle-de-fa',
   '/connexion',
   '/essai/exercices',
 ];
