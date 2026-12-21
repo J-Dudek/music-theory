@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { instantsReguliers, periodeMs } from './pulsation';
+import { instantsReguliers, periodeMs, lireTempo } from './pulsation';
 
 describe('periodeMs', () => {
   it('convertit un tempo en durée d’un temps', () => {
@@ -27,5 +27,19 @@ describe('instantsReguliers', () => {
   it('refuse un nombre de temps négatif ou fractionnaire', () => {
     expect(() => instantsReguliers({ debutMs: 0, bpm: 90, nombre: -1 })).toThrow(RangeError);
     expect(() => instantsReguliers({ debutMs: 0, bpm: 90, nombre: 2.5 })).toThrow(RangeError);
+  });
+});
+
+describe('lireTempo', () => {
+  it('garde un tempo raisonnable, arrondi', () => {
+    expect(lireTempo('95')).toBe(95);
+    expect(lireTempo(' 72,6 ')).toBe(73);
+  });
+
+  it('ramène les extrêmes dans les bornes et refuse le reste', () => {
+    expect(lireTempo('0')).toBe(20);
+    expect(lireTempo('999')).toBe(240);
+    expect(lireTempo('')).toBeNull();
+    expect(lireTempo('vite')).toBeNull();
   });
 });

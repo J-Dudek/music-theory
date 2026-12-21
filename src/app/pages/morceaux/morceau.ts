@@ -17,6 +17,7 @@ import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { enchainer, Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
 import { pulsationDe } from '../../domaine/rythme/mesure';
+import { lireTempo, TEMPO_MAX, TEMPO_MIN } from '../../domaine/rythme/pulsation';
 import { resumerSeance } from '../../domaine/seance/resume';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Journal } from '../../infra/stockage/journal';
@@ -30,9 +31,9 @@ import { JeuAuMicro } from './jeu-au-micro';
 
 type Maniere = 'toucher' | 'micro';
 
-/** Battements par minute proposés ⚙️ On commence lentement. */
-const TEMPOS = [40, 50, 60, 72, 84, 96, 108, 120, 132];
+/** Battements par minute ⚙️ On commence lentement. */
 const TEMPO_DE_DEPART = 60;
+const PAS_TEMPO = 5;
 /** Dans le journal, un passage joué au micro se distingue du même passage lu. */
 const PREFIXE_JOUE = 'joue-';
 const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
@@ -63,7 +64,9 @@ export class Morceau {
   private readonly voulue = signal<Maniere>('toucher');
   /** Toucher le nom des notes en rythme, ou les jouer au micro à sa vitesse. */
   protected readonly maniere = computed(() => (this.microPermis() ? this.voulue() : 'toucher'));
-  protected readonly tempos = TEMPOS;
+  protected readonly tempoMin = TEMPO_MIN;
+  protected readonly tempoMax = TEMPO_MAX;
+  protected readonly pasTempo = PAS_TEMPO;
   protected readonly bpm = signal(TEMPO_DE_DEPART);
   protected readonly rang = signal<number | null>(null);
   /** Lecture d'une traite : place dans `blocs`. */
@@ -178,7 +181,27 @@ export class Morceau {
     titre?.focus({ preventScroll: true });
   }
 
-  protected choisirTempo(bpm: number): void {
+  /**
+   * Pris en compte dès la frappe : attendre la sortie du champ redessinerait l'exercice au moment
+   * de toucher « Commencer », et ce toucher serait perdu.
+   */
+  protected saisirTempo(champ: HTMLInputElement): void {
+    const bpm = lireTempo(champ.value);
+    if (bpm !== null && `${bpm}` === champ.value) this.choisirTempo(bpm);
+  }
+
+  /** En quittant le champ, une saisie hors bornes ou illisible se corrige. */
+  protected finirTempo(champ: HTMLInputElement): void {
+    this.choisirTempo(lireTempo(champ.value) ?? this.bpm());
+    champ.value = `${this.bpm()}`;
+  }
+
+  protected changerTempo(pas: number): void {
+    this.choisirTempo(Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, this.bpm() + pas)));
+  }
+
+  private choisirTempo(bpm: number): void {
+    if (bpm === this.bpm()) return;
     this.bpm.set(bpm);
     this.reprendre();
   }
