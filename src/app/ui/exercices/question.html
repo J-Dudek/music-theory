@@ -404,7 +404,12 @@
   </div>
 } @else if (melodie(); as q) {
   <p class="consigne">
-    Suis la mélodie : touche le nom de chaque note au moment où elle tombe ({{ q.bpm }} à la
+    @if (q.aVue) {
+      Mélodie inconnue. Regarde l’armure et la mesure, puis lance-toi sans t’arrêter.
+    } @else {
+      Suis la mélodie.
+    }
+    Touche le nom de chaque note au moment où elle tombe ({{ q.bpm }} à la
     {{ uniteBattue(q.chiffrage) }}).
     @if (q.anacrouse) {
       Anacrouse : laisse passer la mesure de clics, puis entre juste avant le premier temps d’après.

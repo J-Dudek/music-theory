@@ -376,3 +376,18 @@ test.describe('niveau 7', () => {
     await capturer(page, 'longue-melodie', info.project.name);
   });
 });
+
+test('E21 : une mélodie inconnue s’affiche, se joue et se corrige', async ({ page }, info) => {
+  await page.goto('/essai/exercices');
+  await page.getByRole('button', { name: 'E21 · Déchiffrer' }).click();
+  await expect(page.getByText('Mélodie inconnue.')).toBeVisible();
+  await expect(page.locator('app-rythme-ecrit .vf-stavenote').first()).toBeAttached();
+  await capturer(page, 'dechiffrer', info.project.name);
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.locator('app-rythme-ecrit .est-courante')).toBeAttached();
+  await page.keyboard.press('1');
+  // Huit mesures à trois temps, plus l'amorce, à 60 à la noire.
+  await expect(page.getByText(/\d+ notes sur \d+, justes et à temps/)).toBeVisible({
+    timeout: 28_000,
+  });
+});

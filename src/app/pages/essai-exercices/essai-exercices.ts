@@ -198,6 +198,23 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E21 · Déchiffrer',
+    exercice: {
+      type: 'dechiffrer',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(3, 4),
+        mesures: 8,
+        figures: ['noire', 'blanche', 'deux-croches', 'blanche-pointee'],
+        armure: -2,
+        mode: 'majeur',
+        ambitus: { min: lireNote('si♭2'), max: lireNote('sol4') },
+        sautMax: 4,
+        tempos: [60],
+      },
+    },
+  },
+  {
     libelle: 'E9 · Longue mélodie',
     exercice: {
       type: 'lire-melodie',

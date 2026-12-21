@@ -31,6 +31,8 @@ export const POURQUOI: Record<TypeExercice, string> = {
     'Les notes disent quoi jouer, ces signes disent comment. Les reconnaître d’un coup d’œil permet de donner du caractère sans quitter les notes des yeux.',
   ordre:
     'Une partition ne se lit pas toujours tout droit. Repérer les reprises avant de jouer évite de se perdre au milieu du morceau, surtout à plusieurs.',
+  dechiffrer:
+    'Lire une partition inconnue, c’est le but de tout ce parcours. L’important n’est pas de tout réussir, mais de garder la pulsation et de continuer après une erreur.',
   'lire-melodie':
     'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
   'dictee-rythmique':

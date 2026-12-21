@@ -55,6 +55,7 @@ const LECTURE: Record<string, string> = {
   reprise: 'les barres de reprise',
   volta: 'la 1re et la 2e fois',
   'da-capo': 'le da capo',
+  vue: 'la lecture à vue',
 };
 
 /** « sib » → « si♭ » ; l'octave n'est pas dite, le contexte suffit. */

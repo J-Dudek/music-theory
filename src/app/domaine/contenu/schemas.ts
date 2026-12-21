@@ -162,6 +162,21 @@ export const schemaExercice = z.discriminatedUnion('type', [
     params: z.strictObject({ ...champsPartition, tempos }),
   }),
   z.strictObject({
+    type: z.literal('dechiffrer'),
+    nombre,
+    params: z.strictObject({
+      cle,
+      chiffrage: z.string(),
+      mesures: z.number().int().min(2).max(8),
+      figures: z.array(figure).min(1),
+      armure,
+      mode: z.enum(['majeur', 'mineur']),
+      ambitus: z.strictObject({ min: z.string(), max: z.string() }),
+      sautMax: z.number().int().min(1).max(4),
+      tempos,
+    }),
+  }),
+  z.strictObject({
     type: z.literal('mode'),
     nombre,
     params: z.strictObject({ forme: z.enum(['gamme', 'accord']), toniques: notes }),
