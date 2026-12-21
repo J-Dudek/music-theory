@@ -14,12 +14,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { illustrationDe } from '../../domaine/contenu/convertir';
-import { composerSeance, QuestionPrevue } from '../../domaine/seance/composer';
+import { composerSeance, ExerciceDeLecon, QuestionPrevue } from '../../domaine/seance/composer';
 import { Journal } from '../../infra/stockage/journal';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
-import { Parcours } from '../../ui/contenu/parcours';
+import { Etape, Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, seanceFinie } from '../../ui/contenu/libelles';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { InvitationCompte } from '../../ui/compte/invitation';
@@ -33,6 +33,13 @@ const TITRE_GENRE = {
   bilan: 'Bilan d’unité',
   defi: 'Défi du niveau',
   revision: 'Points faibles et acquis',
+  libre: 'Entraînement',
+} as const;
+
+const ORIGINES = {
+  parcours: { lien: '/', nom: 'Parcours', revenir: 'Revenir au parcours' },
+  cleDeFa: { lien: '/cle-de-fa', nom: 'La clé de fa', revenir: 'Revenir à la clé de fa' },
+  exercices: { lien: '/exercices', nom: 'Autres exercices', revenir: 'Revenir aux exercices' },
 } as const;
 
 @Component({
@@ -112,10 +119,16 @@ export class Seance {
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
   );
-  protected readonly duModule = computed(() => this.parcours.estDuModule(this.id()));
-  protected readonly suivante = computed(() =>
-    this.duModule() ? this.parcours.prochaineDuModule() : this.parcours.prochaine(),
-  );
+  private readonly duModule = computed(() => this.parcours.estDuModule(this.id()));
+  /** D'où vient la séance, et où l'on revient. */
+  protected readonly origine = computed(() => {
+    if (this.etape()?.genre === 'libre') return ORIGINES.exercices;
+    return this.duModule() ? ORIGINES.cleDeFa : ORIGINES.parcours;
+  });
+  protected readonly suivante = computed(() => {
+    if (this.etape()?.genre === 'libre') return null;
+    return this.duModule() ? this.parcours.prochaineDuModule() : this.parcours.prochaine();
+  });
 
   private readonly boutonContinuer = viewChild<ElementRef<HTMLButtonElement>>('boutonSuite');
   private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });
@@ -135,10 +148,7 @@ export class Seance {
   protected recommencer(): void {
     const etape = this.etape();
     if (!etape) return;
-    const exercices =
-      etape.genre === 'revision'
-        ? this.parcours.exercicesRevision(graineAuHasard())
-        : etape.exercices;
+    const exercices = this.exercicesDe(etape);
     if (exercices.length === 0) return;
     const max = this.ambiance.config().questionsMax;
     const prevues = composerSeance(exercices, graineAuHasard());
@@ -151,6 +161,17 @@ export class Seance {
     this.enregistrement.set('en-cours');
     this.phase.set(etape.intro.length > 0 ? 'intro' : 'question');
     this.debutMs = Date.now();
+  }
+
+  private exercicesDe(etape: Etape): readonly ExerciceDeLecon[] {
+    switch (etape.genre) {
+      case 'revision':
+        return this.parcours.exercicesRevision(graineAuHasard());
+      case 'libre':
+        return this.parcours.exercicesLibres(etape.id, graineAuHasard());
+      default:
+        return etape.exercices;
+    }
   }
 
   protected ecranSuivant(): void {

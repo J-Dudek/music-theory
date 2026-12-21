@@ -1,0 +1,81 @@
+<header class="entete">
+  <h1>Exercices</h1>
+  <p class="chapo">Choisis ce que tu veux travailler. Tout est ouvert, sans suivre le parcours.</p>
+</header>
+
+<div class="reglages">
+  <fieldset class="groupe">
+    <legend class="j6n-label">Difficulté</legend>
+    <div class="segments">
+      @for (d of difficultes; track d) {
+        <label class="segment">
+          <input
+            class="j6n-sr-only"
+            type="radio"
+            name="difficulte"
+            [value]="d"
+            [(ngModel)]="difficulte"
+          />
+          <span>{{ difficulteAffichee[d].nom }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+  @if (choixDuNombre()) {
+    <fieldset class="groupe">
+      <legend class="j6n-label">Questions</legend>
+      <div class="segments">
+        @for (n of nombres; track n) {
+          <label class="segment">
+            <input
+              class="j6n-sr-only"
+              type="radio"
+              name="nombre"
+              [value]="n"
+              [(ngModel)]="nombre"
+            />
+            <span>{{ n }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+  }
+  <p class="j6n-muted precision" aria-live="polite">
+    {{ difficulteAffichee[difficulte()].precision }}
+  </p>
+</div>
+
+<ul class="themes">
+  @for (t of themes(); track t.id; let i = $index) {
+    <li [style.--rang]="i">
+      @if (t.lien) {
+        <a class="theme" [routerLink]="t.lien">
+          <span class="theme__icone"><app-icone [nom]="t.id" /></span>
+          <span class="theme__texte">
+            <span class="theme__titre">{{ t.titre }}</span>
+            <span class="theme__detail">{{ t.detail }}</span>
+          </span>
+        </a>
+      } @else {
+        <div class="theme est-absent">
+          <span class="theme__icone"><app-icone [nom]="t.id" /></span>
+          <span class="theme__texte">
+            <span class="theme__titre">{{ t.titre }}</span>
+            <span class="theme__detail">Existe en {{ t.ailleurs }}.</span>
+          </span>
+        </div>
+      }
+    </li>
+  }
+  @if (jouerPropose()) {
+    <li [style.--rang]="themes().length">
+      <a class="theme" routerLink="/jouer">
+        <span class="theme__icone"><app-icone nom="accordeur" /></span>
+        <span class="theme__texte">
+          <span class="theme__titre">Joue la note</span>
+          <span class="theme__detail">Avec ton instrument ou ta voix, au micro.</span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>

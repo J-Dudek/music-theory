@@ -18,7 +18,13 @@ export const routes: Routes = [
   {
     path: 'etape/:id',
     title: 'Séance · solfa',
+    data: { concentration: true },
     loadComponent: () => import('./pages/seance/seance').then((m) => m.Seance),
+  },
+  {
+    path: 'exercices',
+    title: 'Exercices · solfa',
+    loadComponent: () => import('./pages/entrainement/entrainement').then((m) => m.Entrainement),
   },
   {
     path: 'progres',

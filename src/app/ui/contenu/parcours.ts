@@ -7,18 +7,29 @@ import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
 import { bilanJournal, seancesFaites } from '../../domaine/seance/journal';
 import { catalogueRevision, composerRevision } from '../../domaine/seance/revision';
+import {
+  composerEntrainement,
+  Difficulte,
+  difficultesDe,
+  ExerciceSitue,
+  lireEntrainement,
+  niveauDe,
+  Theme,
+} from '../../domaine/seance/entrainement';
 import { Journal } from '../../infra/stockage/journal';
 import { MODULE_CLE_DE_FA, NIVEAUX } from '../../../content/parcours';
 import { AmbianceService } from '../ambiances/ambiance';
-import { jourLocal } from './libelles';
+import { DIFFICULTE_AFFICHEE, jourLocal, THEME_AFFICHE } from './libelles';
 
-export type GenreEtape = 'lecon' | 'bilan' | 'defi' | 'revision';
+export type GenreEtape = 'lecon' | 'bilan' | 'defi' | 'revision' | 'libre';
 
 export const REVISION = 'revision';
 /** Une révision n'a de sens qu'avec quelques compétences déjà travaillées ⚙️ */
 const COMPETENCES_POUR_REVISER = 3;
 /** En dessous, la série se répéterait trop ⚙️ */
 export const NOTES_POUR_JOUER = 3;
+
+const NIVEAUX_PAR_UNITE_DU_MODULE = 2;
 
 export interface Etape {
   id: string;
@@ -70,6 +81,22 @@ export class Parcours {
   private readonly etapesModule: readonly Etape[] = etapesDuNiveau(MODULE_CLE_DE_FA, 1);
 
   private readonly toutes: readonly Etape[] = [...this.etapes, ...this.etapesModule];
+
+  /** Tout le contenu, ouvert ou non : l'entraînement libre ne suit pas le parcours. */
+  private readonly situes: readonly ExerciceSitue[] = [
+    ...this.etapes.flatMap((e) =>
+      e.exercices.map(({ exercice }) => ({ niveau: e.niveau, exercice })),
+    ),
+    // Le module n'a pas de niveaux : ses unités s'étalent du facile à l'avancé.
+    ...MODULE_CLE_DE_FA.unites.flatMap((u, rang) =>
+      [...u.lecons, u.bilan].flatMap((e) =>
+        e.exercices.map((x) => ({
+          niveau: rang * NIVEAUX_PAR_UNITE_DU_MODULE,
+          exercice: exerciceDe(x),
+        })),
+      ),
+    ),
+  ];
 
   private readonly vitesse = computed(() => this.ambiance.config().vitesseJugee);
 
@@ -165,6 +192,30 @@ export class Parcours {
     return composerRevision(this.etatsCompetences(), this.catalogue(), { graine });
   }
 
+  difficultesLibres(theme: Theme): Difficulte[] {
+    return difficultesDe(this.situes, theme);
+  }
+
+  /** Questions d'un entraînement libre, tirées dans tout le contenu. */
+  exercicesLibres(id: string, graine: number): ExerciceDeLecon[] {
+    const choix = lireEntrainement(id);
+    return choix ? composerEntrainement(this.situes, choix, graine) : [];
+  }
+
+  private etapeLibre(id: string): Etape | null {
+    const choix = lireEntrainement(id);
+    if (!choix || !this.difficultesLibres(choix.theme).includes(choix.difficulte)) return null;
+    const { nom } = DIFFICULTE_AFFICHEE[choix.difficulte];
+    return {
+      id,
+      genre: 'libre',
+      titre: `${THEME_AFFICHE[choix.theme].titre}, ${nom.toLowerCase()}`,
+      niveau: niveauDe(choix.difficulte),
+      intro: [],
+      exercices: [],
+    };
+  }
+
   etape(id: string): Etape | null {
     if (id === REVISION) {
       const niveau = this.prochaine()?.niveau ?? NIVEAUX.length - 1;
@@ -177,11 +228,12 @@ export class Parcours {
         exercices: [],
       };
     }
-    return this.toutes.find((e) => e.id === id) ?? null;
+    return this.toutes.find((e) => e.id === id) ?? this.etapeLibre(id);
   }
 
   etat(id: string): EtatEtape {
     if (id === REVISION) return this.revisionPossible() ? 'ouverte' : 'verrouillee';
+    if (lireEntrainement(id)) return 'ouverte';
     return this.etats().get(id) ?? this.etatsModule().get(id) ?? 'verrouillee';
   }
 }

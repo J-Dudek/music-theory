@@ -6,6 +6,7 @@ const REGLES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pr
 const PAGES = [
   '/bienvenue',
   '/',
+  '/exercices',
   '/progres',
   '/reglages',
   '/vie-privee',
@@ -17,6 +18,7 @@ const PAGES = [
   '/connexion',
   '/essai/exercices',
 ];
+const PAGES_PAR_LOT = 5;
 
 async function defauts(page: Page, ou: string): Promise<string[]> {
   // Le contraste se juge sur l'état affiché, pas au milieu d'un fondu d'apparition.
@@ -37,15 +39,26 @@ async function defauts(page: Page, ou: string): Promise<string[]> {
 test.describe('accessibilité (axe)', () => {
   for (const ambiance of ['Adulte', 'Ado', 'Enfant'] as NomAmbiance[]) {
     for (const mode of ['Clair', 'Sombre'] as Mode[]) {
-      test(`${ambiance}, ${mode} : aucun défaut WCAG AA`, async ({ page }) => {
+      // Par lots : chacun garde du temps, même sur une machine chargée.
+      for (let i = 0; i < PAGES.length; i += PAGES_PAR_LOT) {
+        const lot = PAGES.slice(i, i + PAGES_PAR_LOT);
+        test(`${ambiance}, ${mode} : aucun défaut WCAG AA, ${lot.join(' ')}`, async ({ page }) => {
+          await page.goto('/');
+          await regler(page, ambiance, mode);
+          const trouves: string[] = [];
+          for (const chemin of lot) {
+            await page.goto(chemin);
+            await expect(page.locator('h1').first()).toBeVisible();
+            trouves.push(...(await defauts(page, chemin)));
+          }
+          expect(trouves).toEqual([]);
+        });
+      }
+
+      test(`${ambiance}, ${mode} : aucun défaut WCAG AA, séance`, async ({ page }) => {
         await page.goto('/');
         await regler(page, ambiance, mode);
         const trouves: string[] = [];
-        for (const chemin of PAGES) {
-          await page.goto(chemin);
-          await expect(page.locator('h1').first()).toBeVisible();
-          trouves.push(...(await defauts(page, chemin)));
-        }
         await page.goto('/etape/n0-u1-l1');
         trouves.push(...(await defauts(page, 'introduction')));
         await page.getByRole('button', { name: 'Suite' }).click();

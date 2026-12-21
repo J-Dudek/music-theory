@@ -2,6 +2,7 @@ import { NOM_AFFICHE } from '../exercices/question';
 import { nomsDuMidi } from '../../domaine/accordage/accordage';
 import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
+import type { Difficulte, Theme } from '../../domaine/seance/entrainement';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
 
@@ -156,3 +157,20 @@ export function seanceFinie(
     resultats,
   };
 }
+
+export const THEME_AFFICHE: Record<Theme, { titre: string; detail: string }> = {
+  lecture: { titre: 'Lire les notes', detail: 'Nommer et placer les notes sur la portée.' },
+  rythme: { titre: 'Rythme', detail: 'Frapper, reconnaître et compléter des rythmes.' },
+  melodie: { titre: 'Lire une mélodie', detail: 'Les notes et le rythme ensemble.' },
+  oreille: { titre: 'Oreille', detail: 'Reconnaître ce que tu entends.' },
+  dictee: { titre: 'Dictées', detail: 'Écrire le rythme ou les notes que tu entends.' },
+  piano: { titre: 'Piano', detail: 'Trouver les notes sur le clavier.' },
+  signes: { titre: 'Signes et intervalles', detail: 'Nuances, reprises, distances entre notes.' },
+  'cle-de-fa': { titre: 'Clé de fa', detail: 'Lire les notes des instruments graves.' },
+};
+
+export const DIFFICULTE_AFFICHEE: Record<Difficulte, { nom: string; precision: string }> = {
+  facile: { nom: 'Facile', precision: 'Les bases : ce qu’on apprend au début du parcours.' },
+  moyen: { nom: 'Moyen', precision: 'Plus de notes, des altérations et des rythmes plus serrés.' },
+  avance: { nom: 'Avancé', precision: 'Tonalités, triolets, déchiffrage : la fin du parcours.' },
+};

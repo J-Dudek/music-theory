@@ -47,34 +47,66 @@
   gap: var(--j6n-space-4);
 }
 
+.navigation__icone {
+  display: none;
+}
+
 @media (max-width: 760px) {
-  /* Sur téléphone, un en-tête collant de deux lignes mangerait un quart de l'écran. */
+  /* La barre du bas suffit : l'en-tête défile avec la page. */
   .entete {
     position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0;
     padding-inline: var(--j6n-space-4);
-  }
-
-  /* Réglages et compte à côté de la marque, le reste sur la ligne du dessous. */
-  .navigation {
-    display: contents;
-  }
-
-  .navigation__groupe {
-    grid-area: 2 / 1 / auto / -1;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0;
-  }
-
-  .navigation__groupe--perso {
-    grid-area: 1 / 2;
-    justify-content: flex-end;
   }
 
   .navigation .j6n-nav__link {
     padding-inline: var(--j6n-space-2);
+  }
+
+  :host(.avec-barre) {
+    --solfa-barre-basse: calc(4rem + env(safe-area-inset-bottom));
+    padding-block-end: var(--solfa-barre-basse);
+  }
+
+  /* Les écrans principaux passent en bas, sous le pouce, comme dans une application. */
+  .navigation__groupe:not(.navigation__groupe--perso) {
+    display: none;
+  }
+
+  :host(.avec-barre) .navigation__groupe:not(.navigation__groupe--perso) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    block-size: var(--solfa-barre-basse);
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--j6n-border-width) solid var(--j6n-border);
+    background: var(--j6n-surface);
+  }
+
+  .navigation__groupe:not(.navigation__groupe--perso) .j6n-nav__link {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--j6n-space-1);
+    padding-inline: 0;
+    border-radius: 0;
+    font-size: clamp(0.625rem, 3.1vw, 0.75rem);
+  }
+
+  .navigation__groupe:not(.navigation__groupe--perso) .j6n-nav__link::after {
+    inset: 0 25% auto;
+  }
+
+  .navigation__icone {
+    display: inline-block;
+    font-size: var(--j6n-text-md);
+    transition: transform var(--j6n-dur-3) var(--j6n-ease-spring);
+  }
+
+  .is-active .navigation__icone {
+    color: var(--j6n-accent);
+    transform: translateY(-1px) scale(1.12);
   }
 }
