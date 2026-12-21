@@ -10,6 +10,10 @@ describe('mediane', () => {
     expect(mediane([40, 10, 20, 30])).toBe(25);
   });
 
+  it('écarte une mesure aberrante', () => {
+    expect(mediane([440, 441, 880, 439, 440])).toBe(440);
+  });
+
   it('ne modifie pas la série reçue', () => {
     const serie = [3, 1, 2];
     mediane(serie);
