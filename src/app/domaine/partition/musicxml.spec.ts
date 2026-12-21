@@ -3,7 +3,14 @@ import { lireNote } from '../notes/hauteur';
 import { duree } from '../rythme/duree';
 import { decouperEnMesures } from '../rythme/mesure';
 import { lireMelodie } from '../rythme/melodie';
-import { ErreurPartition, lirePartition, Noeud, passages, sonsDuPassage } from './musicxml';
+import {
+  enchainer,
+  ErreurPartition,
+  lirePartition,
+  Noeud,
+  passages,
+  sonsDuPassage,
+} from './musicxml';
 
 type Enfant = Noeud | string;
 
@@ -264,6 +271,69 @@ describe('passages', () => {
 
   it('une anacrouse seule ne se travaille pas', () => {
     expect(passages(premiere(partition([attributs(), note('D4', NOIRE)])))).toEqual([]);
+  });
+});
+
+describe('enchainer', () => {
+  const ronde = [note('G4', RONDE)];
+  const bornes = (p: { de: number; a: number }[]) => p.map(({ de, a }) => [de, a]);
+
+  it('remet bout à bout les passages qui se suivent, liaison comprise', () => {
+    const tenue = [note('G4', RONDE, lie('start'))];
+    const p = passages(
+      premiere(partition([attributs(), ...ronde], ronde, ronde, tenue, ronde, ronde)),
+    );
+    expect(p).toHaveLength(2);
+    const [entier, ...reste] = enchainer(p, []);
+    expect(reste).toEqual([]);
+    expect(entier).toMatchObject({ de: 1, a: 6 });
+    expect(entier?.evenements).toEqual(
+      lireMelodie('sol3:1/1 sol3:1/1 sol3:1/1 sol3:1/1~ sol3:1/1 sol3:1/1'),
+    );
+  });
+
+  it('garde l’anacrouse du début', () => {
+    const p = passages(
+      premiere(
+        partition([attributs(), note('D4', NOIRE)], ...Array<Noeud[]>(5).fill(ronde), [
+          note('G4', 36),
+        ]),
+      ),
+    );
+    const [entier] = enchainer(p, []);
+    expect(entier).toMatchObject({ de: 1, a: 7, anacrouse: duree(1, 4) });
+    if (!entier) return;
+    expect(decouperEnMesures(entier.evenements, entier.chiffrage, entier).ok).toBe(true);
+  });
+
+  it('rend les mesures de silence, mais s’arrête à une mesure écartée ou à un changement', () => {
+    const vide = [silence(RONDE)];
+    const p = passages(
+      premiere(
+        partition(
+          [attributs(), ...ronde],
+          ...Array<Noeud[]>(3).fill(ronde),
+          ...Array<Noeud[]>(4).fill(vide),
+          ronde,
+          [note('G4', 5)],
+          ronde,
+          [attributs({ quintes: 1 }), ...ronde],
+        ),
+      ),
+    );
+    expect(bornes(p)).toEqual([
+      [1, 4],
+      [9, 9],
+      [11, 11],
+      [12, 12],
+    ]);
+    const blocs = enchainer(p, [10]);
+    expect(bornes(blocs)).toEqual([
+      [1, 9],
+      [11, 11],
+      [12, 12],
+    ]);
+    expect(blocs[0]?.evenements.filter((e) => e.type === 'silence')).toHaveLength(4);
   });
 });
 

@@ -28,7 +28,7 @@ type Phase = 'pret' | 'amorce' | 'frappe' | 'fini';
   styleUrl: './zone-frappe.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.est-en-jeu]': "phase() === 'amorce' || phase() === 'frappe'",
+    '[class.est-collee]': "phase() !== 'fini'",
     '(document:keydown)': 'clavier($event)',
     '(document:visibilitychange)': 'visibilite()',
   },

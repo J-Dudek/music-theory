@@ -269,6 +269,8 @@ export interface OptionsRythme {
   anacrouse?: Duree;
   changements?: readonly Changement[];
   annotations?: readonly Annotation[];
+  /** Numéro de la première mesure : chaque ligne porte alors le sien. */
+  numero?: number;
 }
 
 /**
@@ -282,7 +284,7 @@ export async function dessinerRythme(
   options: OptionsRythme,
 ): Promise<(SVGElement | null)[]> {
   const { largeurPx, echelle, cle, armure = 0, trou, sansChiffrage } = options;
-  const { anacrouse, changements = [], annotations = [] } = options;
+  const { anacrouse, changements = [], annotations = [], numero } = options;
   const decoupage = decouperEnMesures(evenements, chiffrage, { anacrouse, changements });
   if (!decoupage.ok) throw new RangeError('Rythme incomplet.');
   const largeur = largeurPx / echelle;
@@ -347,6 +349,7 @@ export async function dessinerRythme(
     const change = changementA(i);
     if (change) portee.addTimeSignature(`${change.temps}/${change.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
+    if (colonne === 0 && numero !== undefined) portee.setMeasure(numero + i);
     portee.setContext(contexte).draw();
     const signes = signesDeLaMesure(
       mesure.flatMap((e) => (e.type === 'note' ? [e.hauteur] : [])),

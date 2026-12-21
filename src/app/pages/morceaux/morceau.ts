@@ -15,13 +15,14 @@ import { RouterLink } from '@angular/router';
 import { VERSION_CONTENU } from '../../../content/parcours';
 import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
-import { Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
+import { enchainer, Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
 import { pulsationDe } from '../../domaine/rythme/mesure';
 import { resumerSeance } from '../../domaine/seance/resume';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Journal } from '../../infra/stockage/journal';
 import { BibliothequeMorceaux } from '../../infra/stockage/morceaux';
 import { nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
@@ -37,7 +38,7 @@ const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-morceau',
-  imports: [FormsModule, RouterLink, QuestionExercice],
+  imports: [FormsModule, RouterLink, QuestionExercice, RythmeEcrit],
   templateUrl: './morceau.html',
   styleUrl: './morceaux.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +55,8 @@ export class Morceau {
   protected readonly tempos = TEMPOS;
   protected readonly bpm = signal(TEMPO_DE_DEPART);
   protected readonly rang = signal<number | null>(null);
+  /** Lecture d'une traite : place dans `blocs`. */
+  protected readonly entier = signal<number | null>(null);
   /** Change à chaque reprise : la même question repart de zéro. */
   private readonly essai = signal(0);
   protected readonly correction = signal<Correction | null>(null);
@@ -63,7 +66,14 @@ export class Morceau {
   protected readonly morceau = computed(
     () => this.bibliotheque.morceaux()?.find((m) => m.id === this.id()) ?? null,
   );
+  /** La partition entière : un seul bloc, sauf mesure écartée ou changement en route. */
+  protected readonly blocs = computed(() => {
+    const m = this.morceau();
+    return m ? enchainer(m.passages, m.ecartees) : [];
+  });
   protected readonly passage = computed(() => {
+    const entier = this.entier();
+    if (entier !== null) return this.blocs()[entier] ?? null;
     const rang = this.rang();
     return rang === null ? null : (this.morceau()?.passages[rang] ?? null);
   });
@@ -94,11 +104,12 @@ export class Morceau {
             s.leconId.startsWith(debut) &&
             resumerSeance(s.resultats).score >= SEUIL_REUSSITE_RYTHME,
         )
-        .map((s) => Number(s.leconId.slice(debut.length))),
+        .map((s) => s.leconId.slice(debut.length)),
     );
   });
 
   private readonly retour = viewChild<ElementRef<HTMLElement>>('retour');
+  private readonly titrePassages = viewChild<ElementRef<HTMLElement>>('titrePassages');
   private readonly travail = viewChild<ElementRef<HTMLElement>>('travail');
   private debutMs = 0;
 
@@ -110,7 +121,7 @@ export class Morceau {
     }
     effect(() => this.retour()?.nativeElement.focus());
     effect(() => {
-      if (this.rang() !== null) this.travail()?.nativeElement.focus();
+      if (this.passage()) this.travail()?.nativeElement.focus();
     });
     inject(DestroyRef).onDestroy(() => this.ecoute.arreter());
   }
@@ -120,8 +131,29 @@ export class Morceau {
   }
 
   protected choisir(rang: number | null): void {
+    this.entier.set(null);
     this.rang.set(rang);
     this.reprendre();
+  }
+
+  /** Un bloc d'un seul passage est ce passage : même suivi. */
+  protected lire(place: number): void {
+    const bloc = this.blocs()[place];
+    const rang = this.morceau()?.passages.findIndex((p) => p.de === bloc?.de && p.a === bloc?.a);
+    this.rang.set(rang === undefined || rang < 0 ? null : rang);
+    this.entier.set(this.rang() === null ? place : null);
+    this.reprendre();
+  }
+
+  protected blocReussi(bloc: Passage): boolean {
+    const rang = this.morceau()?.passages.findIndex((p) => p.de === bloc.de && p.a === bloc.a);
+    return this.reussis().has(rang === undefined || rang < 0 ? this.suffixe(bloc) : `${rang}`);
+  }
+
+  protected allerAuxPassages(): void {
+    const titre = this.titrePassages()?.nativeElement;
+    titre?.scrollIntoView();
+    titre?.focus({ preventScroll: true });
   }
 
   protected choisirTempo(bpm: number): void {
@@ -148,18 +180,24 @@ export class Morceau {
   }
 
   /** Le titre n'entre pas dans le journal, qui peut être synchronisé. */
-  private cle(rang: number | ''): string {
-    return `morceau:${this.id()}:${rang}`;
+  private cle(suffixe: string): string {
+    return `morceau:${this.id()}:${suffixe}`;
+  }
+
+  private suffixe(bloc: Passage): string {
+    return `${bloc.de}-${bloc.a}`;
   }
 
   protected async corriger(correction: Correction): Promise<void> {
+    const passage = this.passage();
+    if (!passage) return;
     const rang = this.rang();
-    if (rang === null) return;
+    const suffixe = rang === null ? this.suffixe(passage) : `${rang}`;
     this.correction.set(correction);
     try {
       await this.journal.ajouter({
         id: nouvelIdentifiant(),
-        leconId: this.cle(rang),
+        leconId: this.cle(suffixe),
         debutMs: this.debutMs,
         dureeS: Math.round((Date.now() - this.debutMs) / 1000),
         versionContenu: VERSION_CONTENU,

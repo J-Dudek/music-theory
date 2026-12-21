@@ -46,6 +46,8 @@ export class RythmeEcrit {
   readonly changements = input<readonly Changement[]>();
   /** Nuances et articulations. */
   readonly annotations = input<readonly Annotation[]>();
+  /** Numéro de la première mesure, pour numéroter les lignes. */
+  readonly numero = input<number>();
   /** Figure seule, sans chiffrage (E13). */
   readonly sansChiffrage = input(false);
   /** Événement mis en valeur (E9). */
@@ -69,6 +71,7 @@ export class RythmeEcrit {
       const anacrouse = this.anacrouse();
       const changements = this.changements();
       const annotations = this.annotations();
+      const numero = this.numero();
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
@@ -84,6 +87,7 @@ export class RythmeEcrit {
         anacrouse,
         changements,
         annotations,
+        numero,
       };
       dessinerRythme(zone, chiffrage, evenements, options).then(
         (elements) => {
