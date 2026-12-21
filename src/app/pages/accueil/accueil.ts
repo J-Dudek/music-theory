@@ -6,13 +6,24 @@ import { Journal } from '../../infra/stockage/journal';
 import { ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { PorteeAnimee } from '../../ui/composants/dessins/portee-animee';
+import { Icone } from '../../ui/composants/icone/icone';
+import { Mascotte } from '../../ui/composants/mascotte/mascotte';
 import { InvitationCompte } from '../../ui/compte/invitation';
 import { ParcoursCarte } from '../../ui/parcours/parcours-carte';
 import { ParcoursPaliers } from '../../ui/parcours/parcours-paliers';
 
 @Component({
   selector: 'app-accueil',
-  imports: [RouterLink, NgTemplateOutlet, ParcoursCarte, ParcoursPaliers],
+  imports: [
+    Icone,
+    Mascotte,
+    NgTemplateOutlet,
+    ParcoursCarte,
+    ParcoursPaliers,
+    PorteeAnimee,
+    RouterLink,
+  ],
   templateUrl: './accueil.html',
   styleUrls: ['../../ui/parcours/etapes.css', './accueil.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +35,7 @@ export class Accueil {
   protected readonly etatAffiche = ETAT_AFFICHE;
   private readonly ambiance = inject(AmbianceService);
   protected readonly vue = computed(() => this.ambiance.config().vueParcours);
+  protected readonly guide = computed(() => this.ambiance.config().guide);
   /** Avec plusieurs profils sur l'appareil, on dit à qui est ce parcours. */
   protected readonly pseudo = computed(() =>
     this.journal.profils().length > 1 ? this.journal.profil().pseudo : null,

@@ -1,0 +1,82 @@
+/* Mouvements communs. Coupés par prefers-reduced-motion (styles.css) et par Grand confort (ambiances.css). */
+
+/* Un halo d'accent en haut de page, pour que le fond ne soit pas un aplat. */
+body {
+  background-image: radial-gradient(
+    ellipse 90rem 28rem at 50% -8rem,
+    color-mix(in oklab, var(--j6n-accent) 14%, transparent),
+    transparent
+  );
+  background-repeat: no-repeat;
+}
+
+/* Les blocs d'une page arrivent l'un après l'autre. « backwards » : rien ne reste une fois en place,
+   un bloc collant garde donc son comportement. */
+main > router-outlet + * > * {
+  animation: solfa-entre var(--j6n-dur-3) var(--j6n-ease) backwards;
+}
+
+main > router-outlet + * > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+main > router-outlet + * > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+main > router-outlet + * > :nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+
+@keyframes solfa-entre {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes solfa-eclot {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes solfa-rebond {
+  35% {
+    transform: scale(1.06);
+  }
+
+  70% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes solfa-secoue {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes solfa-flotte {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes solfa-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--j6n-accent) 45%, transparent);
+  }
+
+  70%,
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}

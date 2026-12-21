@@ -103,6 +103,17 @@
       }
       @case ('fin') {
         <section class="j6n-card fin" aria-live="polite">
+          @if (fete()) {
+            <app-fete />
+          }
+          <div class="fin__score">
+            @if (justes() > 0) {
+              <app-anneau-score [justes]="justes()" [total]="questions().length" />
+            }
+            @if (guide()) {
+              <app-mascotte class="fin__guide" [taille]="80" [salue]="fete()" />
+            }
+          </div>
           <h2>{{ bilan().titre }}</h2>
           <p>{{ bilan().phrase }}</p>
           @switch (enregistrement()) {

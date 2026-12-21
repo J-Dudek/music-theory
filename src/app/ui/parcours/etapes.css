@@ -30,9 +30,13 @@
   background: var(--j6n-surface);
   color: var(--j6n-text);
   text-decoration: none;
+  transition:
+    transform var(--j6n-dur-2) var(--j6n-ease-spring),
+    border-color var(--j6n-dur-2) var(--j6n-ease);
 }
 
 a.etape:hover {
+  transform: translateX(4px);
   border-color: var(--j6n-border-interactive);
 }
 
@@ -45,12 +49,15 @@ a.etape:focus-visible {
 .etape[data-etat='ratee'] {
   border-color: var(--j6n-accent);
   border-width: 2px;
+  background: linear-gradient(90deg, var(--j6n-accent-soft), var(--j6n-surface));
+  font-weight: 600;
 }
 
 /* Le défi est ouvert dès le début du niveau : seul le chemin conseillé est mis en avant. */
 .etapes--defi .etape[data-etat='ouverte'] {
   border-color: var(--j6n-border);
   border-width: var(--j6n-border-width);
+  background: var(--j6n-surface);
 }
 
 .etape.est-verrouillee {

@@ -90,6 +90,11 @@
   font-weight: 800;
   text-decoration: none;
   box-shadow: var(--j6n-shadow-sm);
+  transition: transform var(--j6n-dur-2) var(--j6n-ease-spring);
+}
+
+a.pierre__rond:hover {
+  transform: scale(1.1);
 }
 
 .pierre__rond[data-genre='defi'] {
@@ -107,6 +112,7 @@
   box-shadow:
     0 0 0 6px var(--j6n-accent-soft),
     var(--j6n-shadow-md);
+  animation: solfa-pulse 2.4s var(--j6n-ease) infinite;
 }
 
 .pierre__rond[data-etat='verrouillee'] {

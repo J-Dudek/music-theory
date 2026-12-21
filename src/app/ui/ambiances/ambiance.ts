@@ -29,6 +29,8 @@ export interface AmbianceConfig {
   pourquoi: boolean;
   /** Accordeur et notes jouées au micro : pas pour les plus jeunes. */
   micro: boolean;
+  /** La mascotte accompagne l'accueil et la fin des séances. */
+  guide: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -46,6 +48,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     recompenses: 'collection',
     pourquoi: false,
     micro: false,
+    guide: true,
   },
   ado: {
     id: 'ado',
@@ -61,6 +64,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     recompenses: 'records',
     pourquoi: false,
     micro: true,
+    guide: false,
   },
   adulte: {
     id: 'adulte',
@@ -76,6 +80,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     recompenses: 'statistiques',
     pourquoi: true,
     micro: true,
+    guide: false,
   },
 };
 
