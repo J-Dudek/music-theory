@@ -7,12 +7,13 @@ import n4 from './niveaux/n4.json';
 import n5 from './niveaux/n5.json';
 import n6 from './niveaux/n6.json';
 import n7 from './niveaux/n7.json';
+import n8 from './niveaux/n8.json';
 
 /** Version du contenu, notée dans chaque séance : à augmenter quand une leçon change. */
-export const VERSION_CONTENU = 8;
+export const VERSION_CONTENU = 9;
 
 /**
  * Niveaux du parcours, dans l'ordre : une compétence sert dès qu'un niveau précédent l'a enseignée.
  * Le type est garanti par `npm run check:content`, qui valide ces fichiers en CI.
  */
-export const NIVEAUX = [n0, n1, n2, n3, n4, n5, n6, n7] as unknown as readonly NiveauJson[];
+export const NIVEAUX = [n0, n1, n2, n3, n4, n5, n6, n7, n8] as unknown as readonly NiveauJson[];

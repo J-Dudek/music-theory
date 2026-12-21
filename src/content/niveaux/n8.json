@@ -1,0 +1,1237 @@
+{
+  "id": "n8",
+  "titre": "Lecture à vue",
+  "unites": [
+    {
+      "id": "n8-u1",
+      "titre": "Tout le registre",
+      "lecons": [
+        {
+          "id": "n8-u1-l1",
+          "titre": "Le fa dièse aigu",
+          "nouveaute": "note:fa:78",
+          "intro": [
+            {
+              "titre": "Le même, en haut",
+              "texte": [
+                "Tu connais le fa dièse du milieu et celui du bas. Le voici sur la cinquième ligne, celle du haut."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa4", "fa♯4", "sol4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi4", "fa4", "fa♯4", "sol4", "la4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi4", "fa♯4", "sol4"],
+                "positions": {
+                  "min": 5,
+                  "max": 10
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["fa♯3", "sol3", "mi4", "fa♯4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u1-l2",
+          "titre": "Le do dièse grave",
+          "nouveaute": "note:do:61",
+          "intro": [
+            {
+              "titre": "Sous la portée",
+              "texte": [
+                "Le do du milieu, sur sa petite ligne, monte d’un demi-ton. Avec le do dièse aigu, tu couvres toute la gamme de ré majeur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "do♯3", "ré3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["si2", "do3", "do♯3", "ré3", "mi3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["do♯3", "ré3", "mi3"],
+                "positions": {
+                  "min": -4,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["do3", "do♯3", "ré3", "mi3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u1-l3",
+          "titre": "Le mi bémol grave",
+          "nouveaute": "note:mi:63",
+          "intro": [
+            {
+              "titre": "Sur la première ligne",
+              "texte": [
+                "Le mi de la première ligne descend d’un demi-ton. C’est la première note de la gamme de mi♭ majeur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "mi♭3", "ré3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi♭3", "mi3", "fa3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["ré3", "mi♭3", "fa3"],
+                "positions": {
+                  "min": -3,
+                  "max": 3
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi♭3", "fa3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u1-l4",
+          "titre": "Le si bémol grave",
+          "nouveaute": "note:si:58",
+          "intro": [
+            {
+              "titre": "La dernière pièce",
+              "texte": [
+                "Sous le do du milieu, le si descend d’un demi-ton. Avec lui, tu lis la gamme de si♭ majeur du bas jusqu’en haut."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["si♭2", "do3", "ré3", "mi♭3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["la2", "si♭2", "si2", "do3", "ré3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["la2", "si♭2", "do3"],
+                "positions": {
+                  "min": -6,
+                  "max": 0
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["la2", "si♭2", "do3", "ré3"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n8-u1-bilan",
+        "titre": "Bilan : tout le registre",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": [
+                "la2",
+                "si2",
+                "do♯3",
+                "ré3",
+                "mi3",
+                "fa♯3",
+                "sol3",
+                "la3",
+                "si3",
+                "do♯4",
+                "ré4",
+                "mi4",
+                "fa♯4",
+                "sol4",
+                "la4"
+              ],
+              "armure": 2
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": [
+                "la2",
+                "si♭2",
+                "do3",
+                "ré3",
+                "mi♭3",
+                "fa3",
+                "sol3",
+                "la3",
+                "si♭3",
+                "do4",
+                "ré4",
+                "mi♭4",
+                "fa4",
+                "sol4"
+              ],
+              "armure": -2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n8-u2",
+      "titre": "Première vue",
+      "lecons": [
+        {
+          "id": "n8-u2-l1",
+          "titre": "Lire l’inconnu",
+          "nouveaute": "lecture:vue",
+          "intro": [
+            {
+              "titre": "Une mélodie jamais vue",
+              "texte": [
+                "Ces mélodies sont inventées pour toi, à chaque fois différentes. Impossible de les apprendre par cœur : tu les lis pour de bon."
+              ]
+            },
+            {
+              "titre": "Avant de partir",
+              "texte": [
+                "Regarde l’armure, la mesure, puis la première et la dernière note. Si tu te trompes, ne reviens jamais en arrière : rattrape la note suivante."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche"],
+                "armure": 0,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "sol3"
+                },
+                "sautMax": 1,
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u2-l2",
+          "titre": "À vue, avec des dièses",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Un coup d’œil à la clé",
+              "texte": [
+                "Un dièse : pense fa♯. Deux dièses : fa♯ et do♯. Dis-les dans ta tête avant de commencer, ils valent pour toute la ligne."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "ré4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 2,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "ré4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "sol4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u2-l3",
+          "titre": "À vue, avec des bémols",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Les tonalités de la fanfare",
+              "texte": [
+                "Fa, si♭ et mi♭ majeur reviennent sans cesse dans les partitions de cuivres. Ici, les bémols de la clé deviennent un réflexe."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": -1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "fa4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": -2,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "si♭2",
+                  "max": "si♭3"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": -3,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "mi♭3",
+                  "max": "mi♭4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u2-l4",
+          "titre": "À vue, en mineur",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Trouver sa maison",
+              "texte": [
+                "Même armure, autre couleur : ces mélodies se reposent sur la, ré ou mi. Cherche la dernière note avant de partir."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 0,
+                "mode": "mineur",
+                "ambitus": {
+                  "min": "la2",
+                  "max": "la3"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": -1,
+                "mode": "mineur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "ré4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 1,
+                "mode": "mineur",
+                "ambitus": {
+                  "min": "mi3",
+                  "max": "mi4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n8-u2-bilan",
+        "titre": "Bilan : première vue",
+        "exercices": [
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 4,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "armure": 0,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "do3",
+                "max": "do4"
+              },
+              "sautMax": 2,
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 4,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "armure": 2,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "ré3",
+                "max": "ré4"
+              },
+              "sautMax": 2,
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 4,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "armure": -2,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "si♭2",
+                "max": "si♭3"
+              },
+              "sautMax": 2,
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 4,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "armure": -1,
+              "mode": "mineur",
+              "ambitus": {
+                "min": "ré3",
+                "max": "ré4"
+              },
+              "sautMax": 2,
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n8-u3",
+      "titre": "Petites dictées",
+      "lecons": [
+        {
+          "id": "n8-u3-l1",
+          "titre": "Quatre notes",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Chanter pour écrire",
+              "texte": [
+                "Écoute la phrase entière, puis rechante-la dans ta tête. Écris une note après l’autre, en te demandant : elle monte, elle descend, de combien ?"
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dictee-notes",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"],
+                "longueur": 4,
+                "sautMax": 2,
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            },
+            {
+              "type": "dictee-notes",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 4,
+                "sautMax": 2,
+                "positions": {
+                  "min": -2,
+                  "max": 6
+                }
+              }
+            },
+            {
+              "type": "oreille",
+              "nombre": 2,
+              "params": {
+                "variante": "intervalle",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u3-l2",
+          "titre": "Rythmes mêlés",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Un temps à la fois",
+              "texte": [
+                "Bats la pulsation du pied et repère ce qui se passe dans chaque temps : une note, deux, trois ou quatre ?"
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dictee-rythmique",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "quatre-doubles", "triolet"],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "3/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "croche-deux-doubles", "demi-soupir"],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 1,
+                "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+                "tempos": [50]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u3-l3",
+          "titre": "Des sauts à l’oreille",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Quand la mélodie saute",
+              "texte": [
+                "Pour un saut, chante les notes intermédiaires dans ta tête : tu compteras les marches."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dictee-notes",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 3,
+                "sautMax": 4,
+                "positions": {
+                  "min": -2,
+                  "max": 6
+                }
+              }
+            },
+            {
+              "type": "dictee-notes",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 4,
+                "sautMax": 3,
+                "positions": {
+                  "min": -2,
+                  "max": 6
+                }
+              }
+            },
+            {
+              "type": "lire-intervalle",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n8-u3-bilan",
+        "titre": "Bilan : petites dictées",
+        "exercices": [
+          {
+            "type": "dictee-notes",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+              "longueur": 4,
+              "sautMax": 2,
+              "positions": {
+                "min": -2,
+                "max": 6
+              }
+            }
+          },
+          {
+            "type": "dictee-rythmique",
+            "nombre": 3,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 1,
+              "figures": ["noire", "deux-croches", "quatre-doubles", "triolet"],
+              "tempos": [50]
+            }
+          },
+          {
+            "type": "dictee-rythmique",
+            "nombre": 2,
+            "params": {
+              "chiffrage": "6/8",
+              "mesures": 1,
+              "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+              "tempos": [50]
+            }
+          },
+          {
+            "type": "oreille",
+            "nombre": 2,
+            "params": {
+              "variante": "intervalle",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n8-u4",
+      "titre": "Sans s’arrêter",
+      "lecons": [
+        {
+          "id": "n8-u4-l1",
+          "titre": "Rythmes serrés",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Lire en avance",
+              "texte": [
+                "Pendant que tu joues une note, ton œil est déjà sur la suivante. Commence par repérer le rythme le plus difficile de la ligne."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": [
+                  "noire",
+                  "deux-croches",
+                  "noire-pointee-croche",
+                  "demi-soupir",
+                  "blanche",
+                  "syncope"
+                ],
+                "armure": 0,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "do4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 4,
+                "figures": [
+                  "noire",
+                  "deux-croches",
+                  "noire-pointee-croche",
+                  "demi-soupir",
+                  "blanche",
+                  "syncope"
+                ],
+                "armure": -1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "fa4"
+                },
+                "sautMax": 2,
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u4-l2",
+          "titre": "Doubles croches et triolets",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Des paquets de notes",
+              "texte": [
+                "Quand les notes se serrent, ne lis plus une à une : regarde si le groupe monte, descend ou revient."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "mesures": 4,
+                "figures": [
+                  "noire",
+                  "deux-croches",
+                  "quatre-doubles",
+                  "croche-deux-doubles",
+                  "deux-doubles-croche",
+                  "triolet"
+                ],
+                "armure": 0,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "do4"
+                },
+                "sautMax": 2,
+                "tempos": [44]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "mesures": 4,
+                "figures": [
+                  "noire",
+                  "deux-croches",
+                  "quatre-doubles",
+                  "croche-deux-doubles",
+                  "deux-doubles-croche",
+                  "triolet"
+                ],
+                "armure": 1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "sol4"
+                },
+                "sautMax": 2,
+                "tempos": [44]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u4-l3",
+          "titre": "À vue, à 6/8",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Deux grands temps",
+              "texte": [
+                "Cherche les deux temps de chaque mesure et pose-toi dessus. Le reste se balance autour."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "6/8",
+                "mesures": 4,
+                "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+                "armure": 0,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "do3",
+                  "max": "do4"
+                },
+                "sautMax": 2,
+                "tempos": [44]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "6/8",
+                "mesures": 4,
+                "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+                "armure": -2,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "si♭2",
+                  "max": "si♭3"
+                },
+                "sautMax": 2,
+                "tempos": [44]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n8-u4-l4",
+          "titre": "Huit mesures",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Tenir la distance",
+              "texte": [
+                "Huit mesures, tout le registre. Une fausse note n’en coûte qu’une, un arrêt en coûte plusieurs. Garde la pulsation quoi qu’il arrive."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "mesures": 8,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": 1,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "ré3",
+                  "max": "la4"
+                },
+                "sautMax": 3,
+                "tempos": [66]
+              }
+            },
+            {
+              "type": "dechiffrer",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "mesures": 8,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "armure": -2,
+                "mode": "majeur",
+                "ambitus": {
+                  "min": "si♭2",
+                  "max": "sol4"
+                },
+                "sautMax": 3,
+                "tempos": [66]
+              }
+            },
+            {
+              "type": "ordre",
+              "nombre": 2,
+              "params": {
+                "formes": ["reprise", "volta", "da-capo"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n8-u4-bilan",
+        "titre": "Bilan : sans s’arrêter",
+        "exercices": [
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 4,
+              "figures": [
+                "noire",
+                "deux-croches",
+                "noire-pointee-croche",
+                "demi-soupir",
+                "blanche",
+                "syncope"
+              ],
+              "armure": -1,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "do3",
+                "max": "fa4"
+              },
+              "sautMax": 2,
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "2/4",
+              "mesures": 4,
+              "figures": [
+                "noire",
+                "deux-croches",
+                "quatre-doubles",
+                "croche-deux-doubles",
+                "deux-doubles-croche",
+                "triolet"
+              ],
+              "armure": 0,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "do3",
+                "max": "do4"
+              },
+              "sautMax": 2,
+              "tempos": [44]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "6/8",
+              "mesures": 4,
+              "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+              "armure": 0,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "do3",
+                "max": "do4"
+              },
+              "sautMax": 2,
+              "tempos": [44]
+            }
+          },
+          {
+            "type": "dechiffrer",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "mesures": 8,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "armure": 2,
+              "mode": "majeur",
+              "ambitus": {
+                "min": "ré3",
+                "max": "fa♯4"
+              },
+              "sautMax": 3,
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n8-defi",
+    "titre": "Défi : partition inconnue",
+    "intro": [
+      {
+        "titre": "Le dernier défi",
+        "texte": [
+          "Quatre partitions de huit mesures, que personne n’a jamais jouées. Prends le temps de les regarder, puis va jusqu’au bout sans t’arrêter."
+        ]
+      },
+      {
+        "titre": "Et après ?",
+        "texte": [
+          "Tu sais lire la musique. Reviens quand tu veux : les mélodies seront toujours nouvelles, et tes partitions t’attendent."
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "dechiffrer",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "mesures": 8,
+          "figures": [
+            "noire",
+            "deux-croches",
+            "noire-pointee-croche",
+            "demi-soupir",
+            "blanche",
+            "syncope"
+          ],
+          "armure": -2,
+          "mode": "majeur",
+          "ambitus": {
+            "min": "si♭2",
+            "max": "sol4"
+          },
+          "sautMax": 3,
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "dechiffrer",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "3/4",
+          "mesures": 8,
+          "figures": ["noire", "blanche", "deux-croches"],
+          "armure": 2,
+          "mode": "majeur",
+          "ambitus": {
+            "min": "la2",
+            "max": "la4"
+          },
+          "sautMax": 4,
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "dechiffrer",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "6/8",
+          "mesures": 8,
+          "figures": ["noire-pointee", "trois-croches", "noire-croche"],
+          "armure": 0,
+          "mode": "mineur",
+          "ambitus": {
+            "min": "la2",
+            "max": "mi4"
+          },
+          "sautMax": 3,
+          "tempos": [44]
+        }
+      },
+      {
+        "type": "dechiffrer",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "mesures": 8,
+          "figures": [
+            "noire",
+            "deux-croches",
+            "noire-pointee-croche",
+            "demi-soupir",
+            "blanche",
+            "syncope"
+          ],
+          "armure": -3,
+          "mode": "majeur",
+          "ambitus": {
+            "min": "si♭2",
+            "max": "sol4"
+          },
+          "sautMax": 3,
+          "tempos": [60]
+        }
+      }
+    ]
+  }
+}
