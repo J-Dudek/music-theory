@@ -28,14 +28,20 @@ import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 import { JeuAuMicro } from './jeu-au-micro';
+import { LectureLibre } from './lecture-libre';
 
-type Maniere = 'toucher' | 'micro';
+type Maniere = 'toucher' | 'libre' | 'micro';
 
 /** Battements par minute ⚙️ On commence lentement. */
 const TEMPO_DE_DEPART = 60;
 const PAS_TEMPO = 5;
-/** Dans le journal, un passage joué au micro se distingue du même passage lu. */
-const PREFIXE_JOUE = 'joue-';
+/** Dans le journal, le même passage se distingue selon la façon de répondre. */
+const PREFIXES: Readonly<Record<Maniere, string>> = {
+  toucher: '',
+  libre: 'libre-',
+  micro: 'joue-',
+};
+const TYPES = { toucher: 'lire-melodie', libre: 'lire-suite', micro: 'jouer-note' } as const;
 const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
   '1/8': 'à la croche',
   '1/4': 'à la noire',
@@ -45,7 +51,7 @@ const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-morceau',
-  imports: [FormsModule, JeuAuMicro, RouterLink, QuestionExercice, RythmeEcrit],
+  imports: [FormsModule, JeuAuMicro, LectureLibre, RouterLink, QuestionExercice, RythmeEcrit],
   templateUrl: './morceau.html',
   styleUrl: './morceaux.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,8 +68,10 @@ export class Morceau {
 
   protected readonly microPermis = computed(() => this.ambiance.config().micro);
   private readonly voulue = signal<Maniere>('toucher');
-  /** Toucher le nom des notes en rythme, ou les jouer au micro à sa vitesse. */
-  protected readonly maniere = computed(() => (this.microPermis() ? this.voulue() : 'toucher'));
+  /** Toucher le nom des notes, en rythme ou non, ou les jouer au micro. */
+  protected readonly maniere = computed(() =>
+    this.voulue() === 'micro' && !this.microPermis() ? 'toucher' : this.voulue(),
+  );
   protected readonly tempoMin = TEMPO_MIN;
   protected readonly tempoMax = TEMPO_MAX;
   protected readonly pasTempo = PAS_TEMPO;
@@ -165,9 +173,9 @@ export class Morceau {
     return this.estReussi(rang === undefined || rang < 0 ? this.suffixe(bloc) : `${rang}`);
   }
 
-  /** Lu ou joué au micro : les deux comptent. */
+  /** Lu ou joué, en rythme ou non : tout compte. */
   protected estReussi(suffixe: string): boolean {
-    return this.reussis().has(suffixe) || this.reussis().has(`${PREFIXE_JOUE}${suffixe}`);
+    return Object.values(PREFIXES).some((p) => this.reussis().has(`${p}${suffixe}`));
   }
 
   protected choisirManiere(maniere: Maniere): void {
@@ -240,18 +248,16 @@ export class Morceau {
     if (!passage) return;
     const rang = this.rang();
     const suffixe = rang === null ? this.suffixe(passage) : `${rang}`;
-    const auMicro = this.maniere() === 'micro';
+    const maniere = this.maniere();
     this.correction.set(correction);
     try {
       await this.journal.ajouter({
         id: nouvelIdentifiant(),
-        leconId: this.cle(`${auMicro ? PREFIXE_JOUE : ''}${suffixe}`),
+        leconId: this.cle(`${PREFIXES[maniere]}${suffixe}`),
         debutMs: this.debutMs,
         dureeS: Math.round((Date.now() - this.debutMs) / 1000),
         versionContenu: VERSION_CONTENU,
-        resultats: [
-          { type: auMicro ? 'jouer-note' : 'lire-melodie', resultat: correction.resultat },
-        ],
+        resultats: [{ type: TYPES[maniere], resultat: correction.resultat }],
       });
     } catch (erreur) {
       console.error(erreur);

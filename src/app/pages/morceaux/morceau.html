@@ -12,20 +12,21 @@
     <section #travail tabindex="-1" class="bloc" [attr.aria-label]="titre(p)">
       <h2>{{ titre(p) }}</h2>
       <div class="reglages">
-        @if (microPermis()) {
-          <div class="j6n-field">
-            <label class="j6n-label" for="maniere">Je réponds</label>
-            <select
-              id="maniere"
-              class="j6n-select"
-              [ngModel]="maniere()"
-              (ngModelChange)="choisirManiere($event)"
-            >
-              <option ngValue="toucher">En touchant les noms, en rythme</option>
+        <div class="j6n-field">
+          <label class="j6n-label" for="maniere">Je réponds</label>
+          <select
+            id="maniere"
+            class="j6n-select"
+            [ngModel]="maniere()"
+            (ngModelChange)="choisirManiere($event)"
+          >
+            <option ngValue="toucher">En touchant les noms, en rythme</option>
+            <option ngValue="libre">En touchant les noms, à ma vitesse</option>
+            @if (microPermis()) {
               <option ngValue="micro">Au micro, à ma vitesse</option>
-            </select>
-          </div>
-        }
+            }
+          </select>
+        </div>
         <div class="j6n-field">
           <label class="j6n-label" for="tempo">Tempo ({{ battue() }})</label>
           <div class="tempo">
@@ -69,6 +70,8 @@
         @for (q of [question()]; track q) {
           @if (q && maniere() === 'micro') {
             <app-jeu-au-micro [passage]="p" (corrigee)="corriger($event)" />
+          } @else if (q && maniere() === 'libre') {
+            <app-lecture-libre [passage]="p" (corrigee)="corriger($event)" />
           } @else if (q) {
             <app-question [question]="q" [niveau]="niveau()" (corrigee)="corriger($event)" />
           }
@@ -81,9 +84,9 @@
             @if (!c.juste) {
               Ça vient.
               {{
-                maniere() === 'micro'
-                  ? 'Reprends-le quand tu veux.'
-                  : 'Reprends, plus lentement si tu veux.'
+                maniere() === 'toucher'
+                  ? 'Reprends, plus lentement si tu veux.'
+                  : 'Reprends-le quand tu veux.'
               }}
             } @else if (entier() === null) {
               Passage réussi !
