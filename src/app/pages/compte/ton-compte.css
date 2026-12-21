@@ -1,27 +1,8 @@
 :host {
-  display: grid;
-  gap: var(--j6n-space-5);
-  max-width: 56rem;
-  margin-inline: auto;
-}
-
-.entete {
-  display: grid;
-  gap: var(--j6n-space-2);
-}
-
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-h1 {
-  font-size: var(--j6n-text-2xl);
+  --page-largeur: 56rem;
 }
 
 .chapo {
-  font-size: var(--j6n-text-lg);
   max-width: 40rem;
 }
 

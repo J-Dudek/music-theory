@@ -27,7 +27,7 @@ function noms(hauteurs: readonly Hauteur[]): string {
   selector: 'app-accordeur',
   imports: [EtatMicro, RouterLink],
   templateUrl: './accordeur.html',
-  styleUrl: './accordeur.css',
+  styleUrls: ['../page.css', './accordeur.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Accordeur {

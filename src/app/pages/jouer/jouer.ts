@@ -52,7 +52,7 @@ interface Correction {
   selector: 'app-jouer',
   imports: [ChoixJustesse, EtatMicro, RouterLink, PorteeNotes],
   templateUrl: './jouer.html',
-  styleUrl: './jouer.css',
+  styleUrls: ['../page.css', './jouer.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Jouer {

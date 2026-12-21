@@ -1,0 +1,26 @@
+/* Charpente commune des pages : colonne centrée, en-tête, titres. */
+:host {
+  display: grid;
+  gap: var(--j6n-space-5);
+  max-width: var(--page-largeur, 40rem);
+  margin-inline: auto;
+}
+
+.entete {
+  display: grid;
+  gap: var(--j6n-space-2);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--j6n-text-2xl);
+}
+
+.chapo {
+  font-size: var(--j6n-text-lg);
+}
