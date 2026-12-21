@@ -12,6 +12,7 @@ import {
 import { Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
 import { dessinerRythme } from '../../../infra/partition/dessins';
 import { AmbianceService } from '../../ambiances/ambiance';
+import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';
 import { marquerCourant } from './courante';
 import { suivreLargeur, variableCss } from './largeur';
@@ -36,6 +37,7 @@ export class RythmeEcrit {
   readonly libelle = input('Rythme écrit');
   /** Avec une clé, les notes sont à leur hauteur (mélodie). */
   readonly cle = input<Cle | null>(null);
+  readonly armure = input<Armure>(0);
   /** Événement caché derrière une case vide (E6). */
   readonly trou = input<{ debut: number; taille: number } | null>(null);
   /** Figure seule, sans chiffrage (E13). */
@@ -55,6 +57,7 @@ export class RythmeEcrit {
       const chiffrage = this.chiffrage();
       const evenements = this.evenements();
       const cle = this.cle() ?? undefined;
+      const armure = this.armure();
       const trou = this.trou() ?? undefined;
       const sansChiffrage = this.sansChiffrage();
       this.ambiance.ambiance();
@@ -62,7 +65,7 @@ export class RythmeEcrit {
       if (largeur === 0) return;
       const zone = this.zone().nativeElement;
       const echelle = (cle ? 1.1 : 1.3) * variableCss(zone, '--solfa-portee-echelle', 1);
-      const options = { largeurPx: largeur, echelle, cle, trou, sansChiffrage };
+      const options = { largeurPx: largeur, echelle, cle, armure, trou, sansChiffrage };
       dessinerRythme(zone, chiffrage, evenements, options).then(
         (elements) => {
           this.erreur.set(false);

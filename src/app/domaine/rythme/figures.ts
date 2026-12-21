@@ -16,7 +16,8 @@ export type Figure =
   | 'soupir'
   | 'deux-croches'
   | 'demi-soupir'
-  | 'noire-pointee-croche';
+  | 'noire-pointee-croche'
+  | 'syncope';
 
 export interface Morceau {
   duree: Duree;
@@ -38,6 +39,7 @@ const MORCEAUX: Record<Figure, readonly Morceau[]> = {
   // Le demi-soupir s'apprend avec la croche qui le suit : il occupe un temps entier.
   'demi-soupir': [silence(CROCHE), note(CROCHE)],
   'noire-pointee-croche': [note(pointee(NOIRE)), note(CROCHE)],
+  syncope: [note(CROCHE), note(NOIRE), note(CROCHE)],
 };
 
 export const FIGURES: Record<

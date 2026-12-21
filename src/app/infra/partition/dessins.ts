@@ -51,7 +51,15 @@ async function preparer(
 }
 
 const SIGNE_VEXFLOW: Record<Signe, string> = { diese: '#', bemol: 'b', becarre: 'n' };
-const ARMURE_VEXFLOW: Record<Armure, string> = { [-1]: 'F', 0: 'C', 1: 'G' };
+const ARMURE_VEXFLOW: Record<Armure, string> = {
+  [-3]: 'Eb',
+  [-2]: 'Bb',
+  [-1]: 'F',
+  0: 'C',
+  1: 'G',
+  2: 'D',
+  3: 'A',
+};
 
 function noteDe(vf: ModuleVexflow, h: Hauteur, cle: Cle, duree: string, armure: Armure = 0) {
   const note = new vf.StaveNote({ keys: [cleVexflow(h)], duration: duree, clef: CLE_VEXFLOW[cle] });
@@ -64,6 +72,7 @@ function noteDe(vf: ModuleVexflow, h: Hauteur, cle: Cle, duree: string, armure: 
 const NOTE_MIN = 42;
 const CLE_LARGEUR = 40;
 const CHIFFRAGE_LARGEUR = 25;
+const ALTERATION_LARGEUR = 11;
 
 /**
  * Quelques notes isolées (rondes) sur une portée, sans chiffrage : à lire, pas à toucher.
@@ -82,7 +91,12 @@ export async function dessinerNotes(
   const largeur = largeurPx / echelle;
   const parLigne = Math.max(
     1,
-    Math.min(hauteurs.length, Math.floor((largeur - 2 * MARGE - CLE_LARGEUR) / NOTE_MIN)),
+    Math.min(
+      hauteurs.length,
+      Math.floor(
+        (largeur - 2 * MARGE - CLE_LARGEUR - ALTERATION_LARGEUR * Math.abs(armure)) / NOTE_MIN,
+      ),
+    ),
   );
   const lignes = Math.max(1, Math.ceil(hauteurs.length / parLigne));
   const hauteurLigne = 110;
@@ -199,6 +213,8 @@ export interface OptionsRythme {
   echelle: number;
   /** Avec une clé, les notes sont à leur hauteur ; sans, sur la ligne du milieu. */
   cle?: Cle;
+  /** Avec une clé : rappelée au début de chaque ligne. */
+  armure?: Armure;
   /** Événements remplacés par une case vide (E6). */
   trou?: { debut: number; taille: number };
   /** Une figure seule (E13) : le chiffrage trahirait sa durée. */
@@ -213,14 +229,15 @@ export async function dessinerRythme(
   conteneur: HTMLElement,
   chiffrage: Chiffrage,
   evenements: readonly Evenement[],
-  { largeurPx, echelle, cle, trou, sansChiffrage }: OptionsRythme,
+  { largeurPx, echelle, cle, armure = 0, trou, sansChiffrage }: OptionsRythme,
 ): Promise<(SVGElement | null)[]> {
   const decoupage = decouperEnMesures(evenements, chiffrage);
   if (!decoupage.ok) throw new RangeError('Rythme incomplet.');
   const largeur = largeurPx / echelle;
   // La première mesure de chaque ligne porte la clé (et le chiffrage) : elle reçoit leur place.
   const debutLigne = (ligne: number) =>
-    (cle ? CLE_LARGEUR : 0) + (ligne === 0 && !sansChiffrage ? CHIFFRAGE_LARGEUR : 0);
+    (cle ? CLE_LARGEUR + ALTERATION_LARGEUR * Math.abs(armure) : 0) +
+    (ligne === 0 && !sansChiffrage ? CHIFFRAGE_LARGEUR : 0);
   const disponible = largeur - 2 * MARGE;
   // Chaque mesure demande de la place selon son nombre de figures ; on passe à la ligne au-delà.
   const besoin = (mesure: readonly Evenement[]) => MESURE_MIN + PAR_EVENEMENT * mesure.length;
@@ -263,7 +280,10 @@ export async function dessinerRythme(
     const { ligne, colonne, x, l } = placement[i] as (typeof placement)[number];
     const y = ligne * hauteurLigne + (cle ? 15 : 5);
     const portee = new vf.Stave(x, y, l);
-    if (colonne === 0 && cle) portee.addClef(CLE_VEXFLOW[cle]);
+    if (colonne === 0 && cle) {
+      portee.addClef(CLE_VEXFLOW[cle]);
+      if (armure !== 0) portee.addKeySignature(ARMURE_VEXFLOW[armure]);
+    }
     if (i === 0 && !sansChiffrage) portee.addTimeSignature(`${chiffrage.temps}/${chiffrage.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
     portee.setContext(contexte).draw();
@@ -275,7 +295,7 @@ export async function dessinerRythme(
       }
       const note =
         e.type === 'note' && cle
-          ? noteDe(vf, e.hauteur, cle, code)
+          ? noteDe(vf, e.hauteur, cle, code, armure)
           : new vf.StaveNote({
               keys: [e.type === 'note' ? cleVexflow(e.hauteur) : e.duree.den === 1 ? 'd/5' : 'b/4'],
               duration: code,

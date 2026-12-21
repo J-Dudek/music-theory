@@ -126,7 +126,12 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
     case 'lire-melodie':
       return sansDoublon(
         exercice.params.evenements.flatMap((e) =>
-          e.type === 'note' ? [competenceNote(e.hauteur)] : [],
+          e.type === 'note'
+            ? [
+                competenceNote(e.hauteur),
+                ...competencesDeLecture(e.hauteur, exercice.params.armure ?? 0),
+              ]
+            : [],
         ),
       );
     case 'doigte':

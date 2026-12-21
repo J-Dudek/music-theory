@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type NomInstrument = 'tambour' | 'flute' | 'xylophone' | 'violon' | 'trompette';
+export type NomInstrument = 'tambour' | 'flute' | 'xylophone' | 'violon' | 'trompette' | 'piano';
 
 /** Dessins simples, au trait, dans la couleur du texte : purement décoratifs. */
 @Component({
@@ -38,6 +38,11 @@ export type NomInstrument = 'tambour' | 'flute' | 'xylophone' | 'violon' | 'trom
           <path d="M14 22 V16 M20 22 V16 M26 22 V16 M12 16 H16 M18 16 H22 M24 16 H28" />
           <path d="M10 26 C10 34 26 34 26 26" />
         }
+        @case ('piano') {
+          <rect x="6" y="12" width="36" height="26" rx="3" />
+          <path d="M15 28 V38 M24 28 V38 M33 28 V38 M6 18 H42" />
+          <path d="M15 18 V28 M24 18 V28 M33 18 V28" class="touche" />
+        }
       }
     </svg>
   `,
@@ -52,6 +57,10 @@ export type NomInstrument = 'tambour' | 'flute' | 'xylophone' | 'violon' | 'trom
       stroke-width: 2.4;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+    svg .touche {
+      stroke-width: 5;
+      stroke-linecap: butt;
     }
     svg .plein {
       fill: currentColor;

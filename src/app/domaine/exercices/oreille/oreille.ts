@@ -8,10 +8,21 @@ import { Generateur } from '../types';
  * - `hauteur` : la seconde note est-elle plus grave, pareille ou plus aiguë ?
  * - `mouvement` : passe-t-on à la note voisine (conjoint) ou saute-t-on ?
  * - `ton` : entre deux notes voisines, un ton ou un demi-ton ?
+ * - `intervalle` : seconde, tierce, quinte juste ou octave ?
  */
-export type VarianteOreille = 'hauteur' | 'mouvement' | 'ton';
+export type VarianteOreille = 'hauteur' | 'mouvement' | 'ton' | 'intervalle';
 export type ReponseEntendue =
-  'plus-grave' | 'pareil' | 'plus-aigu' | 'conjoint' | 'saut' | 'ton' | 'demi-ton';
+  | 'plus-grave'
+  | 'pareil'
+  | 'plus-aigu'
+  | 'conjoint'
+  | 'saut'
+  | 'ton'
+  | 'demi-ton'
+  | 'seconde'
+  | 'tierce'
+  | 'quinte'
+  | 'octave';
 
 export interface ParamsOreille {
   variante: VarianteOreille;
@@ -35,6 +46,7 @@ const CHOIX: Record<VarianteOreille, readonly ReponseEntendue[]> = {
   hauteur: ['plus-grave', 'pareil', 'plus-aigu'],
   mouvement: ['conjoint', 'saut'],
   ton: ['demi-ton', 'ton'],
+  intervalle: ['seconde', 'tierce', 'quinte', 'octave'],
 };
 
 /** Écart en degrés : do-ré = 1, quelle que soit l'altération. */
@@ -54,6 +66,21 @@ export function entendu(variante: VarianteOreille, a: Hauteur, b: Hauteur): Repo
       if (Math.abs(degres(a, b)) !== 1) return null;
       const demiTons = Math.abs(b.midi - a.midi);
       return demiTons === 1 ? 'demi-ton' : demiTons === 2 ? 'ton' : null;
+    }
+    case 'intervalle': {
+      const demiTons = Math.abs(b.midi - a.midi);
+      switch (Math.abs(degres(a, b))) {
+        case 1:
+          return demiTons === 1 || demiTons === 2 ? 'seconde' : null;
+        case 2:
+          return demiTons === 3 || demiTons === 4 ? 'tierce' : null;
+        case 4:
+          return demiTons === 7 ? 'quinte' : null;
+        case 7:
+          return demiTons === 12 ? 'octave' : null;
+        default:
+          return null;
+      }
     }
   }
 }

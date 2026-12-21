@@ -1,5 +1,5 @@
 import { Hasard } from '../hasard/hasard';
-import { additionner, comparer, duree, egales } from '../rythme/duree';
+import { additionner, comparer, Duree, duree, egales } from '../rythme/duree';
 import { evenementsDe, Figure, FIGURES } from '../rythme/figures';
 import { Chiffrage, dureeMesure, Evenement } from '../rythme/mesure';
 
@@ -14,6 +14,11 @@ export interface ParamsRythme {
 const ESSAIS_PAR_MESURE = 50;
 const ESSAIS_LIAISON = 50;
 
+/** Une syncope part d'un temps fort : ailleurs, elle cacherait le milieu de la mesure. */
+function bienPlacee(figure: Figure, debut: Duree): boolean {
+  return figure !== 'syncope' || (debut.num * 2) % debut.den === 0;
+}
+
 function genererMesure(
   hasard: Hasard,
   chiffrage: Chiffrage,
@@ -25,7 +30,8 @@ function genererMesure(
     let remplie = duree(0, 1);
     for (;;) {
       const possibles = figures.filter(
-        (f) => comparer(additionner(remplie, FIGURES[f].duree), pleine) <= 0,
+        (f) =>
+          bienPlacee(f, remplie) && comparer(additionner(remplie, FIGURES[f].duree), pleine) <= 0,
       );
       if (possibles.length === 0) break;
       const figure = hasard.choisir(possibles);

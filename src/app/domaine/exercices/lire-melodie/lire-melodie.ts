@@ -1,4 +1,5 @@
 import { creerHasard } from '../../hasard/hasard';
+import { Armure } from '../../notes/armure';
 import { Cle } from '../../notes/cle';
 import { Hauteur, NomNote } from '../../notes/hauteur';
 import { duree } from '../../rythme/duree';
@@ -7,6 +8,7 @@ import { attaques, Chiffrage, Evenement } from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { competenceNote, resultatCompetence } from '../competences';
 import { verifierTempos } from '../frappes';
+import { competencesDeLecture } from '../nommer-note/nommer-note';
 import { Generateur, ResultatCompetence } from '../types';
 
 export interface ParamsLireMelodie {
@@ -14,11 +16,13 @@ export interface ParamsLireMelodie {
   chiffrage: Chiffrage;
   evenements: readonly Evenement[];
   tempos: readonly number[];
+  armure?: Armure;
 }
 
 export interface QuestionLireMelodie {
   type: 'lire-melodie';
   cle: Cle;
+  armure: Armure;
   chiffrage: Chiffrage;
   evenements: readonly Evenement[];
   bpm: number;
@@ -60,7 +64,7 @@ function notesAttaquees(evenements: readonly Evenement[]): Hauteur[] {
  * Une seule frappe donne à la fois le nom et l'instant.
  */
 export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, ReponseLireMelodie> = {
-  generer({ cle, chiffrage, evenements, tempos }, graine) {
+  generer({ cle, chiffrage, evenements, tempos, armure = 0 }, graine) {
     verifierTempos(tempos);
     const bpm = creerHasard(graine).choisir(tempos);
     const debutMs = chiffrage.temps * periodeMs(bpm);
@@ -70,6 +74,7 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
     return {
       type: 'lire-melodie',
       cle,
+      armure,
       chiffrage,
       evenements,
       bpm,
@@ -93,13 +98,15 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
     });
     const restantes = [...frappes];
     let justes = 0;
-    const competences: ResultatCompetence[] = question.attaquees.map((note, i) => {
+    const competences: ResultatCompetence[] = question.attaquees.flatMap((note, i) => {
       const frappeMs = jugement.notes[i]?.frappeMs ?? null;
       const index = restantes.findIndex((f) => f.ms === frappeMs);
       const frappe = index >= 0 ? restantes.splice(index, 1)[0] : undefined;
       const reussi = frappe?.nom === note.nom;
       if (reussi) justes++;
-      return resultatCompetence(competenceNote(note), reussi, undefined);
+      return [competenceNote(note), ...competencesDeLecture(note, question.armure)].map((id) =>
+        resultatCompetence(id, reussi, undefined),
+      );
     });
     return { score: justes / (question.attaquees.length + jugement.enTrop.length), competences };
   },

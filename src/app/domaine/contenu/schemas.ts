@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 const texte = z.string().min(1);
 const cle = z.enum(['sol', 'fa']);
-const armure = z.union([z.literal(-1), z.literal(0), z.literal(1)]);
+const armure = z.literal([-3, -2, -1, 0, 1, 2, 3]);
 const figure = z.enum([
   'ronde',
   'blanche',
@@ -17,6 +17,7 @@ const figure = z.enum([
   'deux-croches',
   'demi-soupir',
   'noire-pointee-croche',
+  'syncope',
 ]);
 const notes = z.array(z.string()).min(1);
 const tempos = z.array(z.number()).min(1);
@@ -95,12 +96,21 @@ export const schemaExercice = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('oreille'),
     nombre,
-    params: z.strictObject({ variante: z.enum(['hauteur', 'mouvement', 'ton']), notes }),
+    params: z.strictObject({
+      variante: z.enum(['hauteur', 'mouvement', 'ton', 'intervalle']),
+      notes,
+    }),
   }),
   z.strictObject({
     type: z.literal('lire-melodie'),
     nombre,
-    params: z.strictObject({ cle, chiffrage: z.string(), melodie: texte, tempos }),
+    params: z.strictObject({
+      cle,
+      chiffrage: z.string(),
+      melodie: texte,
+      tempos,
+      armure: armure.optional(),
+    }),
   }),
   z.strictObject({
     type: z.literal('doigte'),

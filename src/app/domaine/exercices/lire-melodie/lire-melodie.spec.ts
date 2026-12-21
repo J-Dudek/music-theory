@@ -34,4 +34,31 @@ describe('lireMelodie', () => {
     expect(resultat.score).toBe(1 / 4);
     expect(resultat.competences[0]).toEqual({ id: 'note:sol:67', reussi: true });
   });
+
+  it('avec une armure, une note qu’elle altère entraîne aussi l’armure', () => {
+    const enRe = lireMelodie.generer(
+      {
+        cle: 'sol',
+        chiffrage: chiffrage(2, 4),
+        evenements: lireTexte('sol3:1/4 fa♯3:1/4'),
+        tempos: [60],
+        armure: 2,
+      },
+      1,
+    );
+    expect(enRe.armure).toBe(2);
+    const { score, competences } = lireMelodie.corriger(enRe, {
+      ...reglage,
+      frappes: [
+        { nom: 'sol', ms: 2000 },
+        { nom: 'fa', ms: 3000 },
+      ],
+    });
+    expect(score).toBe(1);
+    expect(competences).toEqual([
+      { id: 'note:sol:67', reussi: true },
+      { id: 'note:fa:66', reussi: true },
+      { id: 'armure:re', reussi: true },
+    ]);
+  });
 });

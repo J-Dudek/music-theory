@@ -1,0 +1,940 @@
+{
+  "id": "n5",
+  "titre": "Les gammes",
+  "unites": [
+    {
+      "id": "n5-u1",
+      "titre": "Dièses à la clé",
+      "lecons": [
+        {
+          "id": "n5-u1-l1",
+          "titre": "La gamme majeure",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Huit notes de suite",
+              "texte": [
+                "De do à do, en montant sans sauter de note : c’est la gamme de do majeur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "titre": "Son secret",
+              "texte": [
+                "Toutes les gammes majeures suivent les mêmes pas : ton, ton, demi-ton, puis ton, ton, ton, demi-ton. Écoute où tombent les demi-tons."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "oreille",
+              "nombre": 5,
+              "params": {
+                "variante": "ton",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/4 ré3:1/4 mi3:1/4 fa3:1/4 sol3:1/4 la3:1/4 si3:1/4 do4:1/4 do4:1/4 si3:1/4 la3:1/4 sol3:1/4 fa3:1/4 mi3:1/4 ré3:1/4 do3:1/4",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 3,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u1-l2",
+          "titre": "Le do dièse",
+          "nouveaute": "note:do:73",
+          "intro": [
+            {
+              "titre": "Le do dièse",
+              "texte": ["Le do dièse se trouve un demi-ton au-dessus du do, juste sous le ré."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do4", "do♯4", "ré4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["si3", "do4", "do♯4", "ré4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["si3", "do♯4", "ré4"],
+                "positions": {
+                  "min": 0,
+                  "max": 6
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["do4", "do♯4", "ré4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u1-l3",
+          "titre": "L’armure de ré majeur",
+          "nouveaute": "armure:re",
+          "intro": [
+            {
+              "titre": "Deux dièses à la clé",
+              "texte": [
+                "Pour garder les mêmes pas en partant de ré, il faut fa dièse et do dièse. L’armure les note une fois pour toutes."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3", "do♯4", "ré4"],
+                "armure": 2
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3", "do♯4", "ré4"],
+                "armure": 2
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "ré3:1/4 mi3:1/4 fa♯3:1/4 sol3:1/4 la3:1/4 si3:1/4 do♯4:1/4 ré4:1/4 ré4:1/4 do♯4:1/4 si3:1/4 la3:1/4 sol3:1/4 fa♯3:1/4 mi3:1/4 ré3:1/4",
+                "tempos": [60],
+                "armure": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u1-l4",
+          "titre": "Le sol dièse",
+          "nouveaute": "note:sol:68",
+          "intro": [
+            {
+              "titre": "Le sol dièse",
+              "texte": ["Le sol dièse est à mi-chemin entre le sol et le la."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol3", "sol♯3", "la3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa♯3", "sol3", "sol♯3", "la3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol♯3", "la3", "si3"],
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["sol3", "sol♯3", "la3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u1-l5",
+          "titre": "L’armure de la majeur",
+          "nouveaute": "armure:la",
+          "intro": [
+            {
+              "titre": "Trois dièses à la clé",
+              "texte": [
+                "Fa, do, sol : les dièses s’ajoutent toujours dans cet ordre. Avec trois dièses, on est en la majeur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa♯3", "sol♯3", "la3", "si3", "do♯4", "ré4", "mi4"],
+                "armure": 3
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi3", "fa♯3", "sol♯3", "la3", "si3", "do♯4", "ré4", "mi4"],
+                "armure": 3
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "mi3:1/4 fa♯3:1/4 sol♯3:1/4 la3:1/4 si3:1/4 do♯4:1/4 ré4:1/4 mi4:1/4 ré4:1/4 do♯4:1/4 si3:1/4 sol♯3:1/4 la3:1/1",
+                "tempos": [60],
+                "armure": 3
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n5-u1-bilan",
+        "titre": "Bilan : dièses à la clé",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": ["ré3", "mi3", "fa♯3", "sol3", "la3", "si3", "do♯4", "ré4"],
+              "armure": 2
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": ["mi3", "fa♯3", "sol♯3", "la3", "si3", "do♯4", "ré4", "mi4"],
+              "armure": 3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "ré3:1/4 mi3:1/4 fa♯3:1/4 sol3:1/4 la3:1/4 si3:1/4 do♯4:1/4 ré4:1/4 ré4:1/4 do♯4:1/4 si3:1/4 la3:1/4 sol3:1/4 fa♯3:1/4 mi3:1/4 ré3:1/4",
+              "tempos": [60],
+              "armure": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5-u2",
+      "titre": "Bémols à la clé",
+      "lecons": [
+        {
+          "id": "n5-u2-l1",
+          "titre": "Le mi bémol",
+          "nouveaute": "note:mi:75",
+          "intro": [
+            {
+              "titre": "Le mi bémol",
+              "texte": ["Le mi bémol est un demi-ton sous le mi, entre le ré et le mi."],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["ré4", "mi♭4", "mi4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["ré4", "mi♭4", "mi4", "fa4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["do4", "ré4", "mi♭4"],
+                "positions": {
+                  "min": 2,
+                  "max": 8
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["ré4", "mi♭4", "mi4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u2-l2",
+          "titre": "L’armure de si♭ majeur",
+          "nouveaute": "armure:sib",
+          "intro": [
+            {
+              "titre": "Deux bémols à la clé",
+              "texte": [
+                "Si bémol, puis mi bémol : avec ces deux bémols, on est en si♭ majeur. Beaucoup de morceaux de fanfare s’écrivent ainsi."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+                "armure": -2
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+                "armure": -2
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "si♭3:1/4 la3:1/4 sol3:1/4 fa3:1/4 sol3:1/4 la3:1/4 si♭3:1/4 do4:1/4 ré4:1/4 mi♭4:1/4 fa4:1/4 ré4:1/4 si♭3:1/1",
+                "tempos": [60],
+                "armure": -2
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u2-l3",
+          "titre": "Le la bémol",
+          "nouveaute": "note:la:68",
+          "intro": [
+            {
+              "titre": "Le la bémol",
+              "texte": [
+                "Le la bémol est un demi-ton sous le la. Sur le clavier, c’est la même touche que le sol dièse : seule l’écriture change."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol3", "la♭3", "la3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 5,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la♭3", "la3", "si♭3"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la♭3", "si♭3"],
+                "positions": {
+                  "min": -1,
+                  "max": 5
+                }
+              }
+            },
+            {
+              "type": "clavier",
+              "nombre": 2,
+              "params": {
+                "variante": "vers-clavier",
+                "cle": "sol",
+                "notes": ["sol3", "la♭3", "la3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u2-l4",
+          "titre": "L’armure de mi♭ majeur",
+          "nouveaute": "armure:mib",
+          "intro": [
+            {
+              "titre": "Trois bémols à la clé",
+              "texte": [
+                "Si, mi, la : les bémols aussi s’ajoutent toujours dans le même ordre. Avec trois bémols, on est en mi♭ majeur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la♭3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+                "armure": -3
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa3", "sol3", "la♭3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+                "armure": -3
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "mi♭4:1/4 ré4:1/4 do4:1/4 si♭3:1/4 la♭3:1/4 sol3:1/4 la♭3:1/4 si♭3:1/4 do4:1/4 ré4:1/4 mi♭4:1/4 fa4:1/4 mi♭4:1/1",
+                "tempos": [60],
+                "armure": -3
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n5-u2-bilan",
+        "titre": "Bilan : bémols à la clé",
+        "exercices": [
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": ["fa3", "sol3", "la3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+              "armure": -2
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 5,
+            "params": {
+              "cle": "sol",
+              "notes": ["fa3", "sol3", "la♭3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+              "armure": -3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "si♭3:1/4 la3:1/4 sol3:1/4 fa3:1/4 sol3:1/4 la3:1/4 si♭3:1/4 do4:1/4 ré4:1/4 mi♭4:1/4 fa4:1/4 ré4:1/4 si♭3:1/1",
+              "tempos": [60],
+              "armure": -2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5-u3",
+      "titre": "Intervalles et grand registre",
+      "lecons": [
+        {
+          "id": "n5-u3-l1",
+          "titre": "Les intervalles",
+          "nouveaute": "oreille:intervalle",
+          "intro": [
+            {
+              "titre": "Compter les notes",
+              "texte": [
+                "Un intervalle est la distance entre deux notes. On compte les deux bouts : de do à mi, do-ré-mi, cela fait trois notes, donc une tierce."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "mi3"]
+              }
+            },
+            {
+              "titre": "Quatre à reconnaître",
+              "texte": [
+                "La seconde : deux notes voisines. La tierce : trois notes. La quinte : cinq notes. L’octave : huit notes, on retrouve le même nom."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "do3", "mi3", "do3", "sol3", "do3", "do4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "oreille",
+              "nombre": 8,
+              "params": {
+                "variante": "intervalle",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "oreille",
+              "nombre": 2,
+              "params": {
+                "variante": "mouvement",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u3-l2",
+          "titre": "Le la aigu",
+          "nouveaute": "note:la:81",
+          "intro": [
+            {
+              "titre": "Au-dessus de la portée",
+              "texte": [
+                "Juste au-dessus du sol aigu, le la se pose sur une petite ligne supplémentaire."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol4", "la4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["mi4", "fa4", "sol4", "la4"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa4", "sol4", "la4"],
+                "positions": {
+                  "min": 4,
+                  "max": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u3-l3",
+          "titre": "Le fa dièse grave",
+          "nouveaute": "note:fa:54",
+          "intro": [
+            {
+              "titre": "Tout en bas",
+              "texte": [
+                "Sous le sol grave, le fa dièse se pose sur la troisième ligne supplémentaire. C’est la note la plus grave de la trompette."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["sol2", "fa♯2"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 6,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa♯2", "sol2", "la2", "si2"]
+              }
+            },
+            {
+              "type": "placer-note",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["fa♯2", "sol2", "la2"],
+                "positions": {
+                  "min": -6,
+                  "max": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n5-u3-bilan",
+        "titre": "Bilan : intervalles et grand registre",
+        "exercices": [
+          {
+            "type": "oreille",
+            "nombre": 5,
+            "params": {
+              "variante": "intervalle",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 3,
+            "params": {
+              "cle": "sol",
+              "notes": ["mi4", "fa4", "sol4", "la4"]
+            }
+          },
+          {
+            "type": "nommer-note",
+            "nombre": 3,
+            "params": {
+              "cle": "sol",
+              "notes": ["fa♯2", "sol2", "la2", "si2"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5-u4",
+      "titre": "Contretemps et syncope",
+      "lecons": [
+        {
+          "id": "n5-u4-l1",
+          "titre": "Le contretemps",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Entre les temps",
+              "texte": [
+                "Quand la note tombe sur « et » et que le temps reste muet, c’est un contretemps. En fanfare, c’est souvent le « pah » de « oum-pah »."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["demi-soupir", "demi-soupir", "demi-soupir", "demi-soupir"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « un-et, deux-et » : tais-toi sur le chiffre, frappe sur « et »."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["noire", "demi-soupir"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "demi-soupir", "deux-croches"],
+                "tempos": [72],
+                "choix": 3
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "demi-soupir", "deux-croches"],
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u4-l2",
+          "titre": "La syncope",
+          "nouveaute": "rythme:syncope",
+          "intro": [
+            {
+              "titre": "La syncope",
+              "texte": [
+                "Croche, noire, croche : la noire démarre entre deux temps et passe par-dessus le suivant. C’est elle qui donne le balancement."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "4/4",
+                "figures": ["syncope", "blanche"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": [
+                "Dis « un-et, deux-et » : frappe sur « un », sur « et », laisse passer « deux », puis frappe sur « et »."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 2,
+                "figures": ["noire", "syncope", "blanche"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "syncope", "deux-croches", "blanche"],
+                "tempos": [72],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n5-u4-l3",
+          "titre": "Lire avec la syncope",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Dans une mélodie",
+              "texte": [
+                "Garde la pulsation dans le pied : la note longue de la syncope arrive entre deux battements."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/8 mi3:1/4 sol3:1/8 la3:1/4 sol3:1/4 fa3:1/8 la3:1/4 sol3:1/8 mi3:1/2",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "completer-mesure",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "figures": ["syncope", "noire", "ronde", "deux-croches"],
+                "choix": 3
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["syncope", "noire", "blanche"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "syncope", "demi-soupir"],
+                "tempos": [60]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n5-u4-bilan",
+        "titre": "Bilan : contretemps et syncope",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 3,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 2,
+              "figures": ["noire", "demi-soupir", "syncope"],
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "4/4",
+              "mesures": 1,
+              "figures": ["noire", "syncope", "demi-soupir", "deux-croches"],
+              "tempos": [72],
+              "choix": 3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do3:1/8 mi3:1/4 sol3:1/8 la3:1/4 sol3:1/4 fa3:1/8 la3:1/4 sol3:1/8 mi3:1/2",
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n5-defi",
+    "titre": "Défi : un air, trois tonalités",
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "« Ah ! vous dirai-je, maman », trois fois de suite : en fa, en ré, puis en si♭ majeur. L’air reste le même, seules les notes changent. Regarde bien l’armure avant de partir."
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "melodie": "fa3:1/4 fa3:1/4 do4:1/4 do4:1/4 ré4:1/4 ré4:1/4 do4:1/2 si♭3:1/4 si♭3:1/4 la3:1/4 la3:1/4 sol3:1/4 sol3:1/4 fa3:1/2",
+          "tempos": [60],
+          "armure": -1
+        }
+      },
+      {
+        "type": "lire-melodie",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "melodie": "ré3:1/4 ré3:1/4 la3:1/4 la3:1/4 si3:1/4 si3:1/4 la3:1/2 sol3:1/4 sol3:1/4 fa♯3:1/4 fa♯3:1/4 mi3:1/4 mi3:1/4 ré3:1/2",
+          "tempos": [60],
+          "armure": 2
+        }
+      },
+      {
+        "type": "lire-melodie",
+        "nombre": 1,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "4/4",
+          "melodie": "si♭3:1/4 si♭3:1/4 fa4:1/4 fa4:1/4 sol4:1/4 sol4:1/4 fa4:1/2 mi♭4:1/4 mi♭4:1/4 ré4:1/4 ré4:1/4 do4:1/4 do4:1/4 si♭3:1/2",
+          "tempos": [60],
+          "armure": -2
+        }
+      },
+      {
+        "type": "nommer-note",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "notes": ["mi3", "fa♯3", "sol♯3", "la3", "si3", "do♯4", "ré4", "mi4"],
+          "armure": 3
+        }
+      },
+      {
+        "type": "nommer-note",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "notes": ["fa3", "sol3", "la♭3", "si♭3", "do4", "ré4", "mi♭4", "fa4"],
+          "armure": -3
+        }
+      },
+      {
+        "type": "oreille",
+        "nombre": 2,
+        "params": {
+          "variante": "intervalle",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 2,
+        "params": {
+          "chiffrage": "4/4",
+          "mesures": 2,
+          "figures": ["noire", "syncope", "demi-soupir"],
+          "tempos": [60]
+        }
+      }
+    ]
+  }
+}

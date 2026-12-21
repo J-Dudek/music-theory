@@ -9,6 +9,7 @@ const INSTRUMENTS: { nom: NomInstrument; libelle: string }[] = [
   { nom: 'xylophone', libelle: 'Le xylophone' },
   { nom: 'violon', libelle: 'Le violon' },
   { nom: 'trompette', libelle: 'La trompette' },
+  { nom: 'piano', libelle: 'Le piano' },
 ];
 const SIGNES = ['♪', '♫', '♩', '♬'];
 const OBTENU = new Set(['validee', 'doree']);
