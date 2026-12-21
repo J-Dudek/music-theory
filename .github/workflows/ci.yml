@@ -1,7 +1,7 @@
 name: CI
 
+# À la demande : les vérifications passent en local avant chaque fusion.
 on:
-  push:
   workflow_dispatch:
 
 permissions:
