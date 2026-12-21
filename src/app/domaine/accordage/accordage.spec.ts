@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { libelleNote } from '../notes/hauteur';
-import { etatAccord, lireFrequence, mediane, nomsDuMidi } from './accordage';
+import { etatAccord, lireFrequence, mediane, midiExact, nomsDuMidi } from './accordage';
 
 describe('accordage', () => {
+  it('donne la hauteur exacte, entre deux notes s’il le faut', () => {
+    expect(midiExact(440)).toBe(69);
+    expect(midiExact(440 * 2 ** (150 / 1200))).toBeCloseTo(70.5);
+    expect(midiExact(0)).toBeNull();
+  });
+
   it('le la 440 est un la3 juste', () => {
     expect(lireFrequence(440)).toEqual({ midi: 69, cents: 0 });
   });

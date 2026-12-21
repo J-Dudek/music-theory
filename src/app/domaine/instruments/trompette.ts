@@ -1,4 +1,4 @@
-import { Hauteur, lireNote } from '../notes/hauteur';
+import { cleHauteur, Hauteur, lireNote } from '../notes/hauteur';
 
 export type Piston = 1 | 2 | 3;
 /** Pistons enfoncés, dans l'ordre ; vide = à vide. */
@@ -38,22 +38,15 @@ const REFERENCE: readonly [string, Pistons][] = [
   ['sol4', []],
 ];
 
-const SUFFIXE = { [-1]: 'b', 0: '', 1: 'd' } as const;
-
-/** L'orthographe compte : sol♯ et la♭ ne se lisent pas pareil, même au même doigté. */
-function cle(h: Hauteur): string {
-  return `${h.nom}${SUFFIXE[h.alteration]}:${h.midi}`;
-}
-
-const DOIGTES = new Map(REFERENCE.map(([note, pistons]) => [cle(lireNote(note)), pistons]));
+const DOIGTES = new Map(REFERENCE.map(([note, pistons]) => [cleHauteur(lireNote(note)), pistons]));
 
 export const NOTES_TROMPETTE: readonly Hauteur[] = REFERENCE.map(([note]) => lireNote(note));
 
 export function doigteDe(h: Hauteur): Pistons | null {
-  return DOIGTES.get(cle(h)) ?? null;
+  return DOIGTES.get(cleHauteur(h)) ?? null;
 }
 
 /** Exemple : « doigte:sib:58 ». */
 export function competenceDoigte(h: Hauteur): string {
-  return `doigte:${cle(h)}`;
+  return `doigte:${cleHauteur(h)}`;
 }

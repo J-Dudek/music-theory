@@ -15,11 +15,17 @@ const FREQUENCE_MIN = 30;
 const FREQUENCE_MAX = 2500;
 export const TOLERANCE_CENTS = 5;
 
-export function lireFrequence(frequence: number, diapason = DIAPASON): Lecture | null {
+/** Hauteur réelle en demi-tons MIDI, fraction comprise ; null si ce n'est pas une note jouable. */
+export function midiExact(frequence: number, diapason = DIAPASON): number | null {
   if (!Number.isFinite(frequence) || frequence < FREQUENCE_MIN || frequence > FREQUENCE_MAX) {
     return null;
   }
-  const exact = 69 + 12 * Math.log2(frequence / diapason);
+  return 69 + 12 * Math.log2(frequence / diapason);
+}
+
+export function lireFrequence(frequence: number, diapason = DIAPASON): Lecture | null {
+  const exact = midiExact(frequence, diapason);
+  if (exact === null) return null;
   const midi = Math.round(exact);
   // `+ 0` évite un −0 quand la note est parfaitement juste.
   return { midi, cents: Math.round((exact - midi) * 100) + 0 };

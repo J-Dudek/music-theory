@@ -3,7 +3,8 @@ import { Resultat } from '../exercices/types';
 import { mediane } from '../rythme/statistiques';
 
 export interface ResultatQuestion {
-  type: TypeExercice;
+  /** `jouer-note` se travaille hors du parcours : aucune leçon n'impose d'instrument ni de micro. */
+  type: TypeExercice | 'jouer-note';
   resultat: Resultat;
 }
 
@@ -15,7 +16,7 @@ export interface ResumeSeance {
   rythme: number | null;
 }
 
-const FRAPPES: ReadonlySet<TypeExercice> = new Set(['pulsation', 'frapper-rythme']);
+const FRAPPES: ReadonlySet<ResultatQuestion['type']> = new Set(['pulsation', 'frapper-rythme']);
 
 const moyenne = (valeurs: readonly number[]): number =>
   valeurs.reduce((somme, v) => somme + v, 0) / valeurs.length;
