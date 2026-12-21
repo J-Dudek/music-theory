@@ -41,6 +41,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/accordeur/accordeur').then((m) => m.Accordeur),
   },
   {
+    path: 'jouer',
+    title: 'Joue la note · solfa',
+    loadComponent: () => import('./pages/jouer/jouer').then((m) => m.Jouer),
+  },
+  {
     path: 'connexion',
     title: 'Connexion · solfa',
     loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),

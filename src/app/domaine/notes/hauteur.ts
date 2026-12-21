@@ -53,3 +53,10 @@ export function lireNote(texte: string): Hauteur {
     signe ? (ALTERATION_LUE[signe] as Alteration) : 0,
   );
 }
+
+const SUFFIXE: Record<Alteration, string> = { [-1]: 'b', 0: '', 1: 'd' };
+
+/** « sib:58 ». L'orthographe compte : sol♯ et la♭ ne se lisent pas pareil. */
+export function cleHauteur(h: Hauteur): string {
+  return `${h.nom}${SUFFIXE[h.alteration]}:${h.midi}`;
+}

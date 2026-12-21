@@ -86,6 +86,7 @@ export function libelleCompetence(id: string): string {
   if (famille === 'oreille') return OREILLE[nom ?? ''] ?? id;
   if (famille === 'signe') return SIGNES[nom ?? ''] ?? id;
   if (famille === 'lecture') return LECTURE[nom ?? ''] ?? id;
+  if (famille === 'jouer') return `le ${nomAltere(nom ?? '')} sur l’instrument`;
   if (famille === 'doigte') return `le doigté du ${nomAltere(nom ?? '')}`;
   return id;
 }

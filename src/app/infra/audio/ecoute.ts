@@ -81,6 +81,11 @@ export class Ecoute {
     return debut - avantS;
   }
 
+  /** La note telle que l'instrument doit la sonner, quel que soit le réglage « Je veux entendre ». */
+  async jouerReelle(midi: number): Promise<void> {
+    await this.jouerTenues([{ midi, debutMs: 0, dureeMs: 1_500 }], 0);
+  }
+
   arreter(): void {
     this.sons.arreter();
   }

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { serie } from '../../domaine/progression/serie';
 import { Journal } from '../../infra/stockage/journal';
 import { ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
-import { Parcours } from '../../ui/contenu/parcours';
+import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { InvitationCompte } from '../../ui/compte/invitation';
 import { ParcoursCarte } from '../../ui/parcours/parcours-carte';
@@ -53,6 +53,12 @@ export class Accueil {
     }));
     return serie(activites, this.journal.profil().objectif, jourLocal(Date.now())).semaines;
   });
+  protected readonly jouerPropose = computed(
+    () =>
+      this.ambiance.config().micro &&
+      this.journal.profil().instrument !== 'aucun' &&
+      this.parcours.notesAJouer().length >= NOTES_POUR_JOUER,
+  );
   protected readonly debut = computed(() => this.journal.vide());
 
   protected etat(id: string) {

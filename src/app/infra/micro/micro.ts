@@ -14,6 +14,8 @@ const VOLUME_MIN_DB = -50;
 const FENETRE = 5;
 /** Le dernier son reste affiché un instant quand on reprend son souffle. */
 const SILENCE_MS = 600;
+/** Pour juger une note tenue, le silence doit se voir tout de suite ; un raté isolé passe. */
+const SILENCE_DIRECT_MS = 100;
 
 /**
  * Hauteur jouée au micro, analysée sur l'appareil : le son n'est ni enregistré ni envoyé,
@@ -25,6 +27,8 @@ export class Micro {
   readonly etat = signal<EtatMicro>('arrete');
   /** Fréquence lissée, en Hz ; null quand rien de net ne s'entend. */
   readonly frequence = signal<number | null>(null);
+  /** La même, qui retombe à null dès que le son s'arrête. */
+  readonly frequenceDirecte = signal<number | null>(null);
 
   private flux: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
@@ -80,10 +84,16 @@ export class Micro {
       if (clarte >= CLARTE_MIN) {
         this.lectures = [...this.lectures.slice(-(FENETRE - 1)), frequence];
         this.derniereMs = maintenantMs;
-        this.frequence.set(mediane(this.lectures));
-      } else if (maintenantMs - this.derniereMs > SILENCE_MS) {
-        this.lectures = [];
-        this.frequence.set(null);
+        const lissee = mediane(this.lectures);
+        this.frequence.set(lissee);
+        this.frequenceDirecte.set(lissee);
+      } else {
+        const silenceMs = maintenantMs - this.derniereMs;
+        if (silenceMs > SILENCE_DIRECT_MS) {
+          this.lectures = [];
+          this.frequenceDirecte.set(null);
+        }
+        if (silenceMs > SILENCE_MS) this.frequence.set(null);
       }
       this.image = requestAnimationFrame(lire);
     };
@@ -104,5 +114,6 @@ export class Micro {
     this.flux = null;
     this.lectures = [];
     this.frequence.set(null);
+    this.frequenceDirecte.set(null);
   }
 }

@@ -11,6 +11,7 @@ function fauxFlux() {
 describe('Micro', () => {
   let demandes: { accorder: (f: MediaStream) => void; refuser: (e: unknown) => void }[];
   let micro: Micro;
+  let remplir: (t: Float32Array) => void;
 
   beforeEach(() => {
     demandes = [];
@@ -25,7 +26,10 @@ describe('Micro', () => {
     const contexte = {
       sampleRate: 48_000,
       createMediaStreamSource: () => ({ connect: vi.fn(), disconnect: vi.fn() }),
-      createAnalyser: () => ({ fftSize: 0 }),
+      createAnalyser: () => ({
+        fftSize: 0,
+        getFloatTimeDomainData: (t: Float32Array) => remplir(t),
+      }),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -63,6 +67,31 @@ describe('Micro', () => {
     expect(b.piste.stop).not.toHaveBeenCalled();
     micro.arreter();
     expect(b.piste.stop).toHaveBeenCalled();
+  });
+
+  it('le son arrêté, la lecture directe retombe avant la lecture affichée', async () => {
+    let image: (ms: number) => void = () => undefined;
+    let volume = 0.5;
+    vi.stubGlobal('requestAnimationFrame', (f: (ms: number) => void) => {
+      image = f;
+      return 1;
+    });
+    remplir = (t) =>
+      t.forEach((_, i) => (t[i] = volume * Math.sin((2 * Math.PI * 440 * i) / 48_000)));
+    const fini = micro.demarrer();
+    await vi.waitFor(() => expect(demandes).toHaveLength(1));
+    demandes[0]?.accorder(fauxFlux().flux);
+    await fini;
+    image(1_000);
+    expect(micro.frequenceDirecte()).toBeCloseTo(440, 0);
+    volume = 0;
+    image(1_050);
+    expect(micro.frequenceDirecte()).not.toBeNull();
+    image(1_150);
+    expect(micro.frequenceDirecte()).toBeNull();
+    expect(micro.frequence()).toBeCloseTo(440, 0);
+    image(1_700);
+    expect(micro.frequence()).toBeNull();
   });
 
   it('un refus arrivé après l’arrêt ne change plus rien', async () => {
