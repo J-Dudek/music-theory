@@ -60,6 +60,8 @@ export interface Passage {
   chiffrage: Chiffrage;
   evenements: Evenement[];
   anacrouse?: Duree;
+  /** La dernière note est liée à la première du passage suivant. */
+  lieAuSuivant?: true;
 }
 
 /** ⚙️ Assez court pour tenir sur un écran de téléphone. */
@@ -309,7 +311,9 @@ export function lirePartition(racine: Noeud): PartitionLue {
   };
 }
 
-function memeEcriture(x: MesureLue, y: MesureLue): boolean {
+type Ecriture = Pick<Passage, 'cle' | 'armure' | 'chiffrage'>;
+
+function memeEcriture(x: Ecriture, y: Ecriture): boolean {
   return (
     x.cle === y.cle &&
     x.armure === y.armure &&
@@ -350,6 +354,7 @@ export function passages(partie: PartieLue, taille = MESURES_PAR_PASSAGE): Passa
     const derniere = groupe.at(-1) as MesureLue;
     const evenements = sansLiaisonPerdue(groupe.flatMap((m) => m.evenements));
     if (derniere.anacrouse || !contientNote(evenements)) return [];
+    const fin = derniere.evenements.at(-1);
     return [
       {
         de: premiere.numero,
@@ -359,9 +364,48 @@ export function passages(partie: PartieLue, taille = MESURES_PAR_PASSAGE): Passa
         chiffrage: premiere.chiffrage,
         evenements,
         ...(premiere.anacrouse && { anacrouse: total(premiere.evenements) }),
+        ...(fin?.type === 'note' && fin.lieeASuivante && { lieAuSuivant: true as const }),
       },
     ];
   });
+}
+
+/**
+ * Remet les passages bout à bout pour lire la partition d'une traite. Les mesures vides, absentes
+ * des passages, redeviennent des silences ; une mesure écartée ou un changement coupe.
+ */
+export function enchainer(liste: readonly Passage[], ecartees: readonly number[]): Passage[] {
+  const blocs: Passage[] = [];
+  for (const passage of liste) {
+    const bloc = blocs.at(-1);
+    const trou = Array.from(
+      { length: Math.max(0, passage.de - (bloc?.a ?? 0) - 1) },
+      (_, i) => (bloc?.a ?? 0) + 1 + i,
+    );
+    if (
+      !bloc ||
+      passage.de <= bloc.a ||
+      passage.anacrouse ||
+      !memeEcriture(bloc, passage) ||
+      trou.some((numero) => ecartees.includes(numero))
+    ) {
+      blocs.push({ ...passage });
+      continue;
+    }
+    const fin = bloc.evenements.at(-1);
+    const avant: Evenement[] =
+      bloc.lieAuSuivant && fin?.type === 'note'
+        ? [...bloc.evenements.slice(0, -1), { ...fin, lieeASuivante: true }]
+        : bloc.evenements;
+    bloc.evenements = sansLiaisonPerdue([
+      ...avant,
+      ...trou.flatMap(() => silences(dureeMesure(bloc.chiffrage))),
+      ...passage.evenements,
+    ]);
+    bloc.a = passage.a;
+    bloc.lieAuSuivant = passage.lieAuSuivant;
+  }
+  return blocs;
 }
 
 /** Notes à faire entendre ; `bpm` compte les temps battus. */

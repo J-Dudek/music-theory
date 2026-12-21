@@ -36,6 +36,16 @@ const partition = (...noms: string[]) =>
   noms.map((n, i) => `<score-part id="P${i}"><part-name>${n}</part-name></score-part>`).join('') +
   `</part-list>${noms.map((_, i) => partie(`P${i}`)).join('')}</score-partwise>`;
 
+/** La phrase répétée, d'un seul tenant. */
+const longuePartition = (mesures: number) =>
+  '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0">' +
+  '<movement-title>Au clair de la lune</movement-title><part-list>' +
+  '<score-part id="P0"><part-name>Trompette</part-name></score-part></part-list><part id="P0">' +
+  Array.from({ length: mesures }, (_, i) =>
+    mesure(i + 1, (i === 0 ? ATTRIBUTS : '') + PHRASE[i % PHRASE.length]),
+  ).join('') +
+  '</part></score-partwise>';
+
 async function importer(page: Page, contenu: string, nom = 'lune.musicxml'): Promise<void> {
   await page.getByLabel('Choisir un fichier').setInputFiles({
     name: nom,
@@ -54,9 +64,14 @@ test.describe('tes morceaux', () => {
     await page.goto('/morceaux');
     await importer(page, partition('Trompette'));
     await expect(page.getByRole('heading', { name: 'Au clair de la lune' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mesures 1 à 4' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mesure 7' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mesures 1 à 4', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mesure 7', exact: true })).toBeVisible();
     await expect(page.getByText('Mesure laissée de côté : 6.')).toBeVisible();
+    // Toute la partition est là : la mesure 6 écartée la coupe en deux.
+    const ecrites = page.locator('app-rythme-ecrit svg');
+    await expect(ecrites).toHaveCount(2);
+    await expect(ecrites.first().locator('.vf-stavenote')).toHaveCount(15);
+    await expect(ecrites.last().locator('.vf-stavenote')).toHaveCount(1);
     await capturer(page, 'morceau-passages', info.project.name);
 
     await page.getByRole('button', { name: 'Mesures 1 à 4' }).click();
@@ -89,6 +104,46 @@ test.describe('tes morceaux', () => {
     await page.getByRole('button', { name: 'Oui, supprimer' }).click();
     await expect(page.getByRole('heading', { name: 'Au clair de la lune' })).toHaveCount(0);
     expect(sorties).toEqual([]);
+  });
+
+  test('montre un long morceau en entier et le lit d’une traite', async ({ page }, info) => {
+    await page.goto('/morceaux');
+    await importer(page, longuePartition(24));
+    await expect(page.getByRole('heading', { name: 'La partition' })).toBeVisible();
+    await expect(page.locator('app-rythme-ecrit svg .vf-stavenote')).toHaveCount(66);
+    await capturer(page, 'morceau-entier', info.project.name);
+    await page.getByRole('button', { name: 'Travailler par petits passages' }).click();
+    await expect(page.getByRole('heading', { name: 'Choisis un passage' })).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Lire d’une traite' }).click();
+    await expect(page.getByRole('heading', { name: 'Mesures 1 à 24' })).toBeVisible();
+    await expect(page.locator('app-rythme-ecrit svg .vf-stavenote')).toHaveCount(66);
+    await page.getByLabel('Tempo (à la noire)').selectOption('132');
+    await expect(page.getByText('(132 à la noire)')).toBeVisible();
+    // Sans descendre jusqu'en bas de la partition.
+    const commencer = page.getByRole('button', { name: /commencer/i });
+    await expect(commencer).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-pret.png` });
+    await commencer.click();
+    // La page suit la note en cours, sur plusieurs lignes, au-dessus des boutons.
+    const notes = page.locator('app-rythme-ecrit svg .vf-stavenote');
+    const courante = () =>
+      notes.evaluateAll((l) => l.findIndex((n) => n.classList.contains('est-courante')));
+    await expect.poll(courante).toBe(0);
+    await expect(notes.first()).toBeInViewport({ ratio: 1 });
+    await expect.poll(courante, { timeout: 30_000 }).toBeGreaterThan(17);
+    const hautDesBoutons = (await page.getByRole('group', { name: 'Noms des notes' }).boundingBox())
+      ?.y;
+    // Le temps du défilement doux.
+    await expect
+      .poll(async () => {
+        const boite = await page.locator('app-rythme-ecrit .est-courante').boundingBox();
+        return boite !== null && boite.y > 0 && boite.y + boite.height < (hautDesBoutons ?? 0);
+      })
+      .toBe(true);
+    await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-suivi.png` });
+    await page.getByRole('button', { name: 'Toute la partition' }).click();
+    await expect(page.getByRole('heading', { name: 'La partition' })).toBeVisible();
   });
 
   test('demande la partie quand il y en a plusieurs', async ({ page }, info) => {
