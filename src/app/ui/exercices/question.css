@@ -6,6 +6,7 @@
 
 .consigne {
   margin: 0;
+  max-inline-size: none;
   font-size: var(--j6n-text-lg);
   text-align: center;
 }
