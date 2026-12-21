@@ -84,6 +84,17 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
         type: json.type,
         params: { ...json.params, toniques: json.params.toniques.map(lireNote) },
       };
+    case 'dechiffrer': {
+      const { chiffrage: c, ambitus, ...params } = json.params;
+      return {
+        type: json.type,
+        params: {
+          ...params,
+          chiffrage: lireChiffrage(c),
+          ambitus: { min: lireNote(ambitus.min), max: lireNote(ambitus.max) },
+        },
+      };
+    }
     case 'symbole':
     case 'ordre':
       return json as ExerciceParametre;

@@ -23,6 +23,7 @@ import {
   ParamsLireIntervalle,
   QuestionLireIntervalle,
 } from './lire-intervalle/lire-intervalle';
+import { dechiffrer, gammeEntre, ParamsDechiffrer } from './dechiffrer/dechiffrer';
 import { mode, ParamsMode, QuestionMode } from './mode/mode';
 import { ordre, ParamsOrdre, QuestionOrdre } from './ordre/ordre';
 import { competenceSymbole, ParamsSymbole, QuestionSymbole, symbole } from './symbole/symbole';
@@ -76,7 +77,8 @@ export type ExerciceParametre =
   | { type: 'lire-intervalle'; params: ParamsLireIntervalle }
   | { type: 'mode'; params: ParamsMode }
   | { type: 'symbole'; params: ParamsSymbole }
-  | { type: 'ordre'; params: ParamsOrdre };
+  | { type: 'ordre'; params: ParamsOrdre }
+  | { type: 'dechiffrer'; params: ParamsDechiffrer };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -171,6 +173,17 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
         ...(exercice.params.changements ? ['rythme:changement-mesure'] : []),
         ...(exercice.params.annotations ?? []).map((a) => competenceSymbole(a.symbole)),
       ]);
+    case 'dechiffrer': {
+      const { ambitus, cle, armure, figures } = exercice.params;
+      return sansDoublon([
+        'lecture:vue',
+        ...figures.map((f) => `rythme:${f}`),
+        ...gammeEntre(ambitus.min, ambitus.max, cle, armure).flatMap((n) => [
+          competenceNote(n),
+          ...competencesDeLecture(n, armure),
+        ]),
+      ]);
+    }
     case 'doigte':
       return sansDoublon(exercice.params.notes.map(competenceDoigte));
     case 'valeurs': {
@@ -228,5 +241,7 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return symbole.generer(exercice.params, graine);
     case 'ordre':
       return ordre.generer(exercice.params, graine);
+    case 'dechiffrer':
+      return dechiffrer.generer(exercice.params, graine);
   }
 }

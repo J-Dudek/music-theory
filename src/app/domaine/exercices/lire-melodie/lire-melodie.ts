@@ -43,6 +43,8 @@ export interface QuestionLireMelodie {
   anacrouse?: Duree;
   changements?: readonly Changement[];
   annotations?: readonly Annotation[];
+  /** Mélodie inconnue, tirée au sort (E21). */
+  aVue?: boolean;
   /** Temps de chaque mesure battue, amorce comprise. */
   battus: number[];
   bpm: number;
@@ -169,6 +171,10 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
       competences.push({ id: 'rythme:changement-mesure', reussi });
     }
     const justes = reussies.filter(Boolean).length;
-    return { score: justes / (question.attaquees.length + jugement.enTrop.length), competences };
+    const score = justes / (question.attaquees.length + jugement.enTrop.length);
+    if (question.aVue) {
+      competences.push({ id: 'lecture:vue', reussi: score >= SEUIL_REUSSITE_RYTHME });
+    }
+    return { score, competences };
   },
 };

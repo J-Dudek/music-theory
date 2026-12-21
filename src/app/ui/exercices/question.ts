@@ -271,9 +271,11 @@ export class QuestionExercice {
   private readonly compensations = inject(CompensationsAppareil);
   private readonly ambiance = inject(AmbianceService);
   protected readonly chrono = computed(() => this.ambiance.config().chrono);
-  protected readonly pourquoi = computed(() =>
-    this.ambiance.config().pourquoi ? POURQUOI[this.question().type] : null,
-  );
+  protected readonly pourquoi = computed(() => {
+    if (!this.ambiance.config().pourquoi) return null;
+    const q = this.question();
+    return POURQUOI[q.type === 'lire-melodie' && q.aVue ? 'dechiffrer' : q.type];
+  });
   private readonly ecoute = inject(Ecoute);
   private readonly debut = performance.now();
   private minuteur = 0;
