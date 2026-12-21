@@ -1,4 +1,5 @@
 import Dexie, { Table } from 'dexie';
+import type { Exigence } from '../../domaine/exercices/jouer-note/jouer-note';
 import type { ObjectifHebdo } from '../../domaine/progression/serie';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Ambiance, ModeCouleur } from '../../ui/ambiances/ambiance';
@@ -21,6 +22,8 @@ export interface Profil {
   but: But;
   instrument: Instrument;
   entendre: Entendre;
+  /** Justesse demandée quand on joue au micro. */
+  justesse: Exigence;
   creeLe: number;
   /** Dernière modification (ms) : entre deux appareils, la plus récente l'emporte. */
   modifieLe: number;

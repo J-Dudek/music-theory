@@ -27,7 +27,7 @@ export interface AmbianceConfig {
   recompenses: 'collection' | 'records' | 'statistiques';
   /** Un « Pourquoi ? » dépliable sous chaque consigne. */
   pourquoi: boolean;
-  /** Accordeur au micro : pas pour les plus jeunes. */
+  /** Accordeur et notes jouées au micro : pas pour les plus jeunes. */
   micro: boolean;
 }
 

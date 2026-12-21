@@ -19,8 +19,8 @@
       </p>
     }
   } @else {
-    <h1 class="reprise__titre">Tout le parcours disponible est fait.</h1>
-    <p>Les niveaux suivants arrivent. En attendant, refais les leçons de ton choix.</p>
+    <h1 class="reprise__titre">Tu as fini tout le parcours, bravo !</h1>
+    <p>Garde la main avec la révision, ou refais les leçons de ton choix.</p>
   }
   <dl class="stats">
     <div class="j6n-stat">
@@ -61,6 +61,16 @@
       <p class="j6n-muted">Ce qui coince encore d’abord, et un peu de ce que tu sais déjà.</p>
     </div>
     <a class="j6n-btn j6n-btn--secondary" routerLink="/etape/revision">Réviser</a>
+  </section>
+}
+
+@if (jouerPropose()) {
+  <section class="j6n-card revision" aria-labelledby="titre-jouer">
+    <div>
+      <h2 id="titre-jouer" class="revision__titre">Joue la note</h2>
+      <p class="j6n-muted">Les notes que tu sais lire, sur ta trompette. Le micro vérifie.</p>
+    </div>
+    <a class="j6n-btn j6n-btn--secondary" routerLink="/jouer">Jouer</a>
   </section>
 }
 

@@ -1,6 +1,8 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
+import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
+import { doigteDe } from '../../domaine/instruments/trompette';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
 import { bilanJournal, seancesFaites } from '../../domaine/seance/journal';
@@ -15,6 +17,8 @@ export type GenreEtape = 'lecon' | 'bilan' | 'defi' | 'revision';
 export const REVISION = 'revision';
 /** Une révision n'a de sens qu'avec quelques compétences déjà travaillées ⚙️ */
 const COMPETENCES_POUR_REVISER = 3;
+/** En dessous, la série se répéterait trop ⚙️ */
+export const NOTES_POUR_JOUER = 3;
 
 export interface Etape {
   id: string;
@@ -82,6 +86,17 @@ export class Parcours {
         .flatMap((e) => e.exercices.map((x) => x.exercice)),
     ),
   );
+
+  /** Notes des étapes déjà faites, que l'instrument choisi sait jouer. */
+  readonly notesAJouer = computed(() => {
+    const trompette = this.journal.profil().instrument === 'trompette-sib';
+    return notesAJouer(
+      this.etapes
+        .filter((e) => !['verrouillee', 'ouverte'].includes(this.etat(e.id)))
+        .flatMap((e) => e.exercices.map((x) => x.exercice)),
+      (note) => !trompette || doigteDe(note) !== null,
+    );
+  });
 
   private readonly etatsCompetences = computed(() => {
     const { maitrises, derniereVue } = this.bilan();

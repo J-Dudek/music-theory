@@ -18,6 +18,7 @@ export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe' | 'modifieLe'> = {
   but: 'aucun',
   instrument: 'aucun',
   entendre: 'piano',
+  justesse: 'souple',
   synchronise: false,
 };
 

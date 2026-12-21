@@ -1,0 +1,143 @@
+<header class="entete">
+  <h1>Joue la note</h1>
+  @if (permis() && phase() === 'pret') {
+    <p class="chapo">
+      Une note s’affiche, tu la
+      {{ trompette() ? 'joues sur ta trompette' : 'joues ou la chantes' }}, le micro vérifie.
+    </p>
+  }
+  @if (phase() === 'question') {
+    <div
+      class="j6n-progress"
+      role="progressbar"
+      aria-label="Avancement de la série"
+      [attr.aria-valuenow]="progression()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="j6n-progress__bar" [style.width.%]="progression()"></div>
+    </div>
+    <p class="j6n-muted">Note {{ rang() + 1 }} sur {{ questions().length }}</p>
+  }
+</header>
+
+@if (!permis()) {
+  <section class="j6n-card bloc">
+    <p>Cet exercice utilise le micro : il n’est pas proposé dans cette ambiance.</p>
+    <a class="j6n-link" routerLink="/">Retour au parcours</a>
+  </section>
+} @else if (!assezDeNotes()) {
+  <section class="j6n-card bloc">
+    <h2>Encore quelques leçons</h2>
+    <p>
+      Ici, tu joues les notes que tu sais déjà lire. Fais les premières leçons de lecture, et elles
+      arriveront toutes seules.
+    </p>
+    <a class="j6n-btn" routerLink="/">Aller au parcours</a>
+  </section>
+} @else {
+  @switch (phase()) {
+    @case ('pret') {
+      <section class="j6n-card bloc">
+        <div class="j6n-field">
+          <label class="j6n-label" for="justesse">Justesse demandée</label>
+          <select
+            id="justesse"
+            class="j6n-select"
+            [ngModel]="journal.profil().justesse"
+            (ngModelChange)="choisirJustesse($event)"
+          >
+            <option ngValue="souple">Souple, la bonne note suffit</option>
+            <option ngValue="moyenne">Moyenne, assez juste</option>
+            <option ngValue="precise">Précise, très juste</option>
+          </select>
+        </div>
+        @if (!trompette()) {
+          <p class="j6n-muted">
+            Toutes les octaves conviennent. Tu joues de la trompette ?
+            <a class="j6n-link" routerLink="/reglages">Dis-le dans les réglages</a>, les notes
+            seront écrites pour elle.
+          </p>
+        }
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--lg"
+          [attr.aria-disabled]="micro.etat() === 'demande'"
+          (click)="commencer()"
+        >
+          Activer le micro
+        </button>
+        @switch (micro.etat()) {
+          @case ('refuse') {
+            <p role="alert">
+              Le micro n’est pas autorisé. Tu peux le permettre dans les réglages du navigateur ou
+              du téléphone, puis réessayer.
+            </p>
+          }
+          @case ('indisponible') {
+            <p role="alert">Aucun micro n’est disponible sur cet appareil ou dans ce navigateur.</p>
+          }
+        }
+        <p class="j6n-muted">
+          Le son est analysé sur ton appareil, ni enregistré ni envoyé.
+          <a class="j6n-link" routerLink="/accordeur">M’accorder d’abord</a>
+        </p>
+      </section>
+    }
+    @case ('question') {
+      <section #zoneQuestion tabindex="-1" class="j6n-card bloc question" aria-label="Note à jouer">
+        <p class="consigne">Joue cette note et tiens-la.</p>
+        <app-portee-notes [hauteurs]="notesAffichees()" cle="sol" libelle="La note à jouer" />
+        @if (!correction()) {
+          <p class="guide" aria-live="polite">{{ guide() }}</p>
+          <button type="button" class="j6n-btn j6n-btn--ghost" (click)="passer()">
+            Je ne sais pas
+          </button>
+        }
+      </section>
+      @if (correction(); as c) {
+        <div class="retour" [class.est-juste]="c.juste" role="status">
+          <p class="retour__verdict">
+            <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span> {{ c.titre }}
+          </p>
+          @if (c.explication) {
+            <p>{{ c.explication }}</p>
+          }
+          <div class="actions">
+            <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="continuer()">
+              Continuer
+            </button>
+            <button type="button" class="j6n-btn j6n-btn--secondary" (click)="ecouterNote()">
+              Écouter la note
+            </button>
+          </div>
+        </div>
+      }
+      <p class="quitter"><a class="j6n-link" routerLink="/">Quitter la série</a></p>
+    }
+    @case ('fin') {
+      <section class="j6n-card bloc" aria-live="polite">
+        <h2>Série terminée</h2>
+        <p>
+          {{ justes() }} {{ justes() > 1 ? 'notes justes' : 'note juste' }} sur
+          {{ questions().length }}.
+        </p>
+        @if (enregistrement() === 'erreur') {
+          <p role="alert">
+            La série n’a pas pu être enregistrée sur cet appareil. Vérifie qu’il reste de la place,
+            puis réessaie.
+          </p>
+        } @else if (xpGagne(); as xp) {
+          <p class="xp">+{{ xp }} XP</p>
+        }
+        <p class="j6n-muted">Le micro est coupé.</p>
+        <div class="actions">
+          <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencer()">
+            Rejouer une série
+          </button>
+          <a class="j6n-btn j6n-btn--ghost" routerLink="/">Parcours</a>
+        </div>
+      </section>
+    }
+  }
+}
