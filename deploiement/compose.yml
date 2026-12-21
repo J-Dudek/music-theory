@@ -1,0 +1,20 @@
+# solfa sur le NAS. S'utilise par scripts/nas.sh, qui écrit TAG dans deploiement/.env.
+# Aucune donnée ni secret ici : le conteneur se supprime et se recrée sans rien perdre.
+name: solfa
+
+services:
+  solfa:
+    image: ${IMAGE:-ghcr.io/j-dudek/solfa}:${TAG:?lancer scripts/nas.sh install}
+    restart: unless-stopped
+    ports:
+      # Joignable par le proxy inverse du NAS seulement, qui assure le HTTPS.
+      - '${WEB_PORT:-127.0.0.1:8085}:8080'
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 128m
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/']
+      interval: 1m
+      timeout: 5s
+      retries: 3
