@@ -114,3 +114,25 @@ describe('frapperRythme.corriger, cellules et liaisons', () => {
     expect(resultat.competences).toContainEqual({ id: 'rythme:demi-soupir', reussi: false });
   });
 });
+
+describe('frapperRythme à 6/8', () => {
+  const q = frapperRythme.generer(
+    { chiffrage: chiffrage(6, 8), mesures: 1, figures: ['trois-croches'], tempos: [60] },
+    1,
+  );
+
+  it('bat deux temps par mesure et place trois croches par temps', () => {
+    expect(q.clicsMs).toEqual([0, 1000, 2000, 3000]);
+    expect(q.attendusMs.map(Math.round)).toEqual([2000, 2333, 2667, 3000, 3333, 3667]);
+  });
+
+  it('attribue les frappes à la bonne figure', () => {
+    const { score, competences } = frapperRythme.corriger(q, {
+      frappesMs: q.attendusMs,
+      compensationMs: 0,
+      toleranceMs: 90,
+    });
+    expect(score).toBe(1);
+    expect(competences).toEqual([{ id: 'rythme:trois-croches', reussi: true }]);
+  });
+});

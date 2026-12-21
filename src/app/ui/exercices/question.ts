@@ -12,6 +12,8 @@ import {
 import { choisirRythme } from '../../domaine/exercices/choisir-rythme/choisir-rythme';
 import { completerMesure } from '../../domaine/exercices/completer-mesure/completer-mesure';
 import { doigte } from '../../domaine/exercices/doigte/doigte';
+import { lireIntervalle } from '../../domaine/exercices/lire-intervalle/lire-intervalle';
+import { Metre, metre } from '../../domaine/exercices/metre/metre';
 import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
 import { entendu, oreille, ReponseEntendue } from '../../domaine/exercices/oreille/oreille';
@@ -36,8 +38,14 @@ import { Resultat } from '../../domaine/exercices/types';
 import { POURQUOI } from '../contenu/pourquoi';
 import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
-import { duree } from '../../domaine/rythme/duree';
-import { attaques, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
+import {
+  attaques,
+  Chiffrage,
+  decouperEnMesures,
+  estCompose,
+  Evenement,
+  pulsationDe,
+} from '../../domaine/rythme/mesure';
 import {
   dessinDe,
   QuestionValeurs,
@@ -95,6 +103,11 @@ const ENTENDU_AFFICHE: Record<ReponseEntendue, string> = {
   octave: 'Octave',
 };
 
+const METRE_AFFICHE: Record<Metre, { nom: string; aide: string }> = {
+  binaire: { nom: 'Binaire', aide: 'le temps se partage en deux' },
+  ternaire: { nom: 'Ternaire', aide: 'le temps se partage en trois' },
+};
+
 const CONSIGNE_OREILLE = {
   hauteur: 'La deuxième note est-elle plus grave, pareille ou plus aiguë ?',
   mouvement: 'Passe-t-on à la note voisine, ou saute-t-on ?',
@@ -114,6 +127,13 @@ export const FIGURE_AFFICHE: Record<Figure, string> = {
   'demi-soupir': 'Demi-soupir et croche',
   'noire-pointee-croche': 'Noire pointée et croche',
   syncope: 'Croche, noire, croche',
+  'quatre-doubles': 'Quatre doubles',
+  'croche-deux-doubles': 'Croche et deux doubles',
+  'deux-doubles-croche': 'Deux doubles et croche',
+  triolet: 'Triolet',
+  'trois-croches': 'Trois croches',
+  'noire-pointee': 'Noire pointée',
+  'noire-croche': 'Noire et croche',
 };
 
 /** E13 : la valeur avec son article, et son pluriel pour « combien de … ? ». */
@@ -250,6 +270,11 @@ export class QuestionExercice {
   protected readonly suite = computed(() => this.si('lire-suite'));
   protected readonly entendre = computed(() => this.si('oreille'));
   protected readonly melodie = computed(() => this.si('lire-melodie'));
+  protected readonly partage = computed(() => this.si('metre'));
+  protected readonly metreAffiche = METRE_AFFICHE;
+  protected readonly intervalle = computed(() => this.si('lire-intervalle'));
+  protected readonly pulsationDe = pulsationDe;
+  protected readonly uniteBattue = (c: Chiffrage) => (estCompose(c) ? 'noire pointée' : 'noire');
   protected readonly doigter = computed(() => this.si('doigte'));
   protected readonly valeur = computed(() => this.si('valeurs'));
   protected readonly dictee = computed(() => this.si('dictee-rythmique'));
@@ -316,7 +341,7 @@ export class QuestionExercice {
   });
   protected readonly amorce = computed(() => {
     const q = this.frapper();
-    return q ? q.chiffrage.temps : TEMPS_AMORCE;
+    return q ? pulsationDe(q.chiffrage).temps : TEMPS_AMORCE;
   });
   protected readonly nombreChoix = computed(() => {
     const q = this.question();
@@ -327,7 +352,9 @@ export class QuestionExercice {
       q.type === 'completer-mesure' ||
       q.type === 'valeurs' ||
       q.type === 'oreille' ||
-      q.type === 'lire-suite'
+      q.type === 'lire-suite' ||
+      q.type === 'metre' ||
+      q.type === 'lire-intervalle'
       ? q.choix.length
       : 0;
   });
@@ -457,6 +484,20 @@ export class QuestionExercice {
       this.emettre(valeurs.corriger(v, { choix: indice, tempsMs }), solutionValeurs(v));
       return;
     }
+    const b = this.partage();
+    if (b) {
+      this.metronome.arreter();
+      const resultat = metre.corriger(b, { reponse: b.choix[indice] as Metre, tempsMs });
+      const { nom, aide } = METRE_AFFICHE[b.reponse];
+      this.emettre(resultat, `${nom} : ${aide}.`);
+      return;
+    }
+    const i = this.intervalle();
+    if (i) {
+      const nom = ENTENDU_AFFICHE[i.choix[i.bonne] as ReponseEntendue].toLowerCase();
+      this.emettre(lireIntervalle.corriger(i, { choix: indice, tempsMs }), `Réponse : ${nom}.`);
+      return;
+    }
     const o = this.entendre();
     if (o) {
       const reponse = o.choix[indice] as ReponseEntendue;
@@ -560,7 +601,7 @@ export class QuestionExercice {
     const q = this.dictee();
     if (!q) return;
     const periodeS = periodeMs(q.bpm) / 1000;
-    const amorce = q.chiffrage.temps;
+    const amorce = pulsationDe(q.chiffrage).temps;
     const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
     const notes = sonsDeLaDictee(q.rythme, q.bpm, q.chiffrage).map((n) => ({ ...n, midi }));
     const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
@@ -615,7 +656,7 @@ export class QuestionExercice {
     if (!q || this.verrouillee()) return;
     this.reponse.set(0);
     this.attaqueCourante.set(null);
-    const debut = (q.clicsMs[q.chiffrage.temps] ?? 0) - periodeMs(q.bpm) / 2;
+    const debut = (q.clicsMs[pulsationDe(q.chiffrage).temps] ?? 0) - periodeMs(q.bpm) / 2;
     const frappes = frappesMs
       .map((ms, i) => ({ ms, nom: q.choix[this.touchesMelodie[i] ?? -1] as NomNote }))
       .filter((f) => f.ms >= debut && f.nom !== undefined);
@@ -668,20 +709,28 @@ export class QuestionExercice {
 
   protected async ecouter(): Promise<void> {
     const q = this.choisir();
-    if (!q) return;
+    if (q) await this.jouerRythme(q.choix[q.bonne] as Evenement[], q);
+  }
+
+  protected async ecouterMetre(): Promise<void> {
+    const q = this.partage();
+    if (q) await this.jouerRythme(q.rythme, q);
+  }
+
+  /** Une mesure de clics, puis le rythme seul. */
+  private async jouerRythme(
+    rythme: readonly Evenement[],
+    { bpm, chiffrage }: { bpm: number; chiffrage: Chiffrage },
+  ): Promise<void> {
     const contexte = await this.horloge.activer();
     const debut = contexte.currentTime + DELAI_ECOUTE_S;
-    const periodeS = periodeMs(q.bpm) / 1000;
-    const amorce = q.chiffrage.temps;
+    const periodeS = periodeMs(bpm) / 1000;
+    const { temps: amorce, unite } = pulsationDe(chiffrage);
     this.metronome.programmer(
       Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
       amorce,
     );
-    const instants = attaques(q.choix[q.bonne] as Evenement[], {
-      bpm: q.bpm,
-      unite: duree(1, q.chiffrage.unite),
-      debutMs: amorce * periodeS * 1000,
-    });
+    const instants = attaques(rythme, { bpm, unite, debutMs: amorce * periodeS * 1000 });
     this.metronome.ajouterNotes(instants.map((ms) => debut + ms / 1000));
   }
 

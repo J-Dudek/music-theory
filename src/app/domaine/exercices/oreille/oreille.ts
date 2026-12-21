@@ -1,4 +1,4 @@
-import { creerHasard } from '../../hasard/hasard';
+import { creerHasard, Hasard } from '../../hasard/hasard';
 import { positionSurPortee } from '../../notes/cle';
 import { Hauteur } from '../../notes/hauteur';
 import { resultatCompetence } from '../competences';
@@ -42,7 +42,7 @@ export interface ReponseOreille {
   tempsMs?: number;
 }
 
-const CHOIX: Record<VarianteOreille, readonly ReponseEntendue[]> = {
+export const CHOIX_OREILLE: Record<VarianteOreille, readonly ReponseEntendue[]> = {
   hauteur: ['plus-grave', 'pareil', 'plus-aigu'],
   mouvement: ['conjoint', 'saut'],
   ton: ['demi-ton', 'ton'],
@@ -85,25 +85,31 @@ export function entendu(variante: VarianteOreille, a: Hauteur, b: Hauteur): Repo
   }
 }
 
+/** Deux notes dont on puisse dire quelque chose, chaque réponse sortant aussi souvent. */
+export function tirerPaire(
+  hasard: Hasard,
+  variante: VarianteOreille,
+  notes: readonly Hauteur[],
+): { a: Hauteur; b: Hauteur; reponse: ReponseEntendue } {
+  const paires = notes.flatMap((a) =>
+    notes.flatMap((b) => {
+      const reponse = entendu(variante, a, b);
+      return reponse ? [{ a, b, reponse }] : [];
+    }),
+  );
+  const possibles = CHOIX_OREILLE[variante].filter((c) => paires.some((p) => p.reponse === c));
+  if (possibles.length < 2) {
+    throw new RangeError('Ces notes ne donnent pas au moins deux réponses différentes.');
+  }
+  const reponse = hasard.choisir(possibles);
+  return hasard.choisir(paires.filter((p) => p.reponse === reponse));
+}
+
 /** E8 : deux notes jouées l'une après l'autre, on dit ce qu'on entend. */
 export const oreille: Generateur<ParamsOreille, QuestionOreille, ReponseOreille> = {
   generer({ variante, notes }, graine) {
-    const paires = notes.flatMap((a) =>
-      notes.flatMap((b) => {
-        const reponse = entendu(variante, a, b);
-        return reponse ? [{ a, b, reponse }] : [];
-      }),
-    );
-    const choix = CHOIX[variante];
-    // La réponse est tirée d'abord : chaque choix doit pouvoir sortir aussi souvent.
-    const possibles = choix.filter((c) => paires.some((p) => p.reponse === c));
-    if (possibles.length < 2) {
-      throw new RangeError('Ces notes ne donnent pas au moins deux réponses différentes.');
-    }
-    const hasard = creerHasard(graine);
-    const reponse = hasard.choisir(possibles);
-    const { a, b } = hasard.choisir(paires.filter((p) => p.reponse === reponse));
-    return { type: 'oreille', variante, premiere: a, seconde: b, choix };
+    const { a, b } = tirerPaire(creerHasard(graine), variante, notes);
+    return { type: 'oreille', variante, premiere: a, seconde: b, choix: CHOIX_OREILLE[variante] };
   },
 
   corriger(question, { reponse, tempsMs }) {

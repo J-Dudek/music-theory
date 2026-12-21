@@ -22,6 +22,10 @@ export const POURQUOI: Record<TypeExercice, string> = {
     'Lire plusieurs notes d’affilée prépare à lire une vraie ligne de musique. Le temps limité pousse à reconnaître plutôt qu’à compter.',
   oreille:
     'Entendre comment deux notes s’enchaînent relie ce qu’on lit à ce qu’on entend, et aide à se corriger en jouant.',
+  metre:
+    'Sentir si le temps se partage en deux ou en trois donne tout de suite l’allure d’un morceau : une marche ne se joue pas comme une berceuse.',
+  'lire-intervalle':
+    'Un bon lecteur ne nomme pas chaque note : il voit l’écart avec la précédente. Reconnaître les intervalles d’un coup d’œil fait gagner beaucoup de vitesse.',
   'lire-melodie':
     'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
   'dictee-rythmique':

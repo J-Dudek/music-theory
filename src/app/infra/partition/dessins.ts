@@ -6,13 +6,14 @@ import {
   CROCHE,
   DOUBLE_CROCHE,
   Duree,
+  duree,
   egales,
   NOIRE,
   pointee as pointee_,
   RONDE,
 } from '../../domaine/rythme/duree';
-import { Chiffrage, decouperEnMesures, Evenement } from '../../domaine/rythme/mesure';
-import { chargerVexflow, cleVexflow, ModuleVexflow } from './portee-vexflow';
+import { Chiffrage, decouperEnMesures, estCompose, Evenement } from '../../domaine/rythme/mesure';
+import { chargerVexflow, cleVexflow, ModuleVexflow, suivreLeTexte } from './portee-vexflow';
 
 /** Écart entre deux lignes de portée, en unités VexFlow. */
 const INTERLIGNE = 10;
@@ -21,6 +22,8 @@ const MARQUES_PX = 36;
 /** Place d'une mesure, en unités VexFlow : un socle, plus un peu par figure. */
 const MESURE_MIN = 30;
 const PAR_EVENEMENT = 24;
+/** Le « 3 » d'un triolet descend sous les poutres. */
+const PLACE_TRIOLET = 20;
 
 const CLE_VEXFLOW: Record<Cle, string> = { sol: 'treble', fa: 'bass' };
 
@@ -42,9 +45,7 @@ async function preparer(
   renderer.resize(largeurPx, Math.ceil(hauteurUnites * echelle));
   const contexte = renderer.getContext();
   contexte.scale(echelle, echelle);
-  // La couleur vient du CSS (color), pour suivre le thème clair ou sombre.
-  contexte.setFillStyle('currentColor');
-  contexte.setStrokeStyle('currentColor');
+  suivreLeTexte(contexte);
   const svg = conteneur.querySelector('svg') as SVGSVGElement;
   svg.setAttribute('aria-hidden', 'true');
   return { vf, contexte, svg };
@@ -193,7 +194,13 @@ export async function dessinerPositions(
   return positions;
 }
 
-function dureeVexflow(d: Duree, silence: boolean): string {
+/** Une note de triolet s'écrit comme la croche dont elle prend la place à trois contre deux. */
+function ecrite(d: Duree): Duree {
+  return d.den % 3 === 0 ? duree(d.num * 3, d.den * 2) : d;
+}
+
+function dureeVexflow(reelle: Duree, silence: boolean): string {
+  const d = ecrite(reelle);
   const bases: [Duree, string][] = [
     [RONDE, 'w'],
     [BLANCHE, 'h'],
@@ -256,7 +263,9 @@ export async function dessinerRythme(
   const { vf, contexte } = await preparer(
     conteneur,
     largeurPx,
-    lignesDeMesures.length * hauteurLigne + 10,
+    lignesDeMesures.length * hauteurLigne +
+      10 +
+      (evenements.some((e) => e.duree.den % 3 === 0) ? PLACE_TRIOLET : 0),
     echelle,
   );
   const placement = lignesDeMesures.flatMap((indices, ligne) => {
@@ -304,11 +313,23 @@ export async function dessinerRythme(
       if (code.includes('d')) vf.Dot.buildAndAttach([note], { all: true });
       return note;
     });
+    const enTriolet = notes.filter((_, k) => (mesure[k]?.duree.den ?? 1) % 3 === 0);
+    const triolets = Array.from(
+      { length: enTriolet.length / 3 },
+      // Avant les poutres : le triolet change la durée réelle de ses notes.
+      (_, k) => new vf.Tuplet(enTriolet.slice(3 * k, 3 * k + 3), { bracketed: false }),
+    );
     const poutres = vf.Beam.generateBeams(
       notes.filter((n): n is InstanceType<ModuleVexflow['StaveNote']> => n instanceof vf.StaveNote),
+      estCompose(chiffrage) ? { groups: [new vf.Fraction(3, 8)] } : undefined,
     );
     vf.Formatter.FormatAndDraw(contexte, portee, notes);
     for (const poutre of poutres) poutre.setContext(contexte).draw();
+    for (const triolet of triolets) {
+      if (triolet.getNotes().every((n) => n instanceof vf.StaveNote)) {
+        triolet.setContext(contexte).draw();
+      }
+    }
     const fantomes = notes.filter((n) => !(n instanceof vf.StaveNote));
     const [premier] = fantomes;
     if (premier) {

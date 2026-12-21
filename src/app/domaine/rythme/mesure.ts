@@ -23,6 +23,18 @@ export function dureeMesure({ temps, unite }: Chiffrage): Duree {
   return duree(temps, unite);
 }
 
+/** 6/8, 9/8, 12/8 : les croches vont par trois et la pulsation est la noire pointée. */
+export function estCompose({ temps, unite }: Chiffrage): boolean {
+  return unite === 8 && temps > 3 && temps % 3 === 0;
+}
+
+/** Ce qu'on bat : nombre de temps par mesure et durée d'un temps. */
+export function pulsationDe(c: Chiffrage): { temps: number; unite: Duree } {
+  return estCompose(c)
+    ? { temps: c.temps / 3, unite: duree(3, c.unite) }
+    : { temps: c.temps, unite: duree(1, c.unite) };
+}
+
 export type Decoupage =
   | { ok: true; mesures: Evenement[][] }
   | { ok: false; mesure: number; raison: 'incomplete' | 'debordement' };

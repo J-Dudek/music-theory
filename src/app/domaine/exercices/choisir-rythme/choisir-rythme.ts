@@ -1,6 +1,6 @@
 import { creerHasard } from '../../hasard/hasard';
 import { lireFigures } from '../../rythme/figures';
-import { Chiffrage, Evenement } from '../../rythme/mesure';
+import { Chiffrage, estCompose, Evenement } from '../../rythme/mesure';
 import { verifierTempos } from '../frappes';
 import { genererRythme, memeRythme, ParamsRythme } from '../rythmes';
 import { Generateur } from '../types';
@@ -58,7 +58,9 @@ export const choisirRythme: Generateur<
     const joue = question.choix[question.bonne];
     if (!joue) throw new RangeError('La bonne réponse ne figure pas parmi les choix.');
     const reussi = choix === question.bonne;
-    const ids = new Set((lireFigures(joue) ?? []).map((l) => `rythme:${l.figure}`));
+    const ids = new Set(
+      (lireFigures(joue, estCompose(question.chiffrage)) ?? []).map((l) => `rythme:${l.figure}`),
+    );
     if (joue.some((e) => e.type === 'note' && e.lieeASuivante)) ids.add('rythme:liaison');
     return {
       score: reussi ? 1 : 0,

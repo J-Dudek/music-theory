@@ -2,9 +2,8 @@ import { creerHasard } from '../../hasard/hasard';
 import { Armure } from '../../notes/armure';
 import { Cle } from '../../notes/cle';
 import { Hauteur, NomNote } from '../../notes/hauteur';
-import { duree } from '../../rythme/duree';
 import { juger } from '../../rythme/juger';
-import { attaques, Chiffrage, Evenement } from '../../rythme/mesure';
+import { attaques, Chiffrage, Evenement, pulsationDe } from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { competenceNote, resultatCompetence } from '../competences';
 import { verifierTempos } from '../frappes';
@@ -67,8 +66,9 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
   generer({ cle, chiffrage, evenements, tempos, armure = 0 }, graine) {
     verifierTempos(tempos);
     const bpm = creerHasard(graine).choisir(tempos);
-    const debutMs = chiffrage.temps * periodeMs(bpm);
-    const attendusMs = attaques(evenements, { bpm, unite: duree(1, chiffrage.unite), debutMs });
+    const { temps, unite } = pulsationDe(chiffrage);
+    const debutMs = temps * periodeMs(bpm);
+    const attendusMs = attaques(evenements, { bpm, unite, debutMs });
     if (attendusMs.length === 0) throw new RangeError('Une mélodie contient au moins une note.');
     const finMs = attendusMs[attendusMs.length - 1] as number;
     return {

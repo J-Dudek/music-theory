@@ -18,6 +18,12 @@ import {
 import { clavier, ParamsClavier, QuestionClavier } from './clavier/clavier';
 import { dicteeNotes, ParamsDicteeNotes, QuestionDicteeNotes } from './dictee-notes/dictee-notes';
 import { doigte, ParamsDoigte, QuestionDoigte } from './doigte/doigte';
+import {
+  lireIntervalle,
+  ParamsLireIntervalle,
+  QuestionLireIntervalle,
+} from './lire-intervalle/lire-intervalle';
+import { metre, ParamsMetre, QuestionMetre } from './metre/metre';
 import { lireMelodie, ParamsLireMelodie, QuestionLireMelodie } from './lire-melodie/lire-melodie';
 import { lireSuite, ParamsLireSuite, QuestionLireSuite } from './lire-suite/lire-suite';
 import { oreille, ParamsOreille, QuestionOreille } from './oreille/oreille';
@@ -62,7 +68,9 @@ export type ExerciceParametre =
   | { type: 'valeurs'; params: ParamsValeurs }
   | { type: 'dictee-rythmique'; params: ParamsDicteeRythmique }
   | { type: 'clavier'; params: ParamsClavier }
-  | { type: 'dictee-notes'; params: ParamsDicteeNotes };
+  | { type: 'dictee-notes'; params: ParamsDicteeNotes }
+  | { type: 'metre'; params: ParamsMetre }
+  | { type: 'lire-intervalle'; params: ParamsLireIntervalle };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -82,7 +90,9 @@ export type Question =
   | QuestionValeurs
   | QuestionDicteeRythmique
   | QuestionClavier
-  | QuestionDicteeNotes;
+  | QuestionDicteeNotes
+  | QuestionMetre
+  | QuestionLireIntervalle;
 
 function sansDoublon(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -123,6 +133,10 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       return sansDoublon(exercice.params.notes.map(competenceNote));
     case 'oreille':
       return [`oreille:${exercice.params.variante}`];
+    case 'metre':
+      return ['oreille:metre'];
+    case 'lire-intervalle':
+      return ['lecture:intervalle'];
     case 'lire-melodie':
       return sansDoublon(
         exercice.params.evenements.flatMap((e) =>
@@ -181,5 +195,9 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return clavier.generer(exercice.params, graine);
     case 'dictee-notes':
       return dicteeNotes.generer(exercice.params, graine);
+    case 'metre':
+      return metre.generer(exercice.params, graine);
+    case 'lire-intervalle':
+      return lireIntervalle.generer(exercice.params, graine);
   }
 }

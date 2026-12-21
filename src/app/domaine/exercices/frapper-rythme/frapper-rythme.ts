@@ -1,7 +1,7 @@
 import { creerHasard } from '../../hasard/hasard';
 import { additionner, duree, dureeEnMs } from '../../rythme/duree';
 import { Figure, FIGURES, lireFigures } from '../../rythme/figures';
-import { attaques, Chiffrage, Evenement } from '../../rythme/mesure';
+import { attaques, Chiffrage, estCompose, Evenement, pulsationDe } from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { jugerFrappes, ReponseFrappes, SEUIL_REUSSITE_RYTHME, verifierTempos } from '../frappes';
 import { genererRythme, ParamsRythme } from '../rythmes';
@@ -29,7 +29,7 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
       const hasard = creerHasard(graine);
       const bpm = hasard.choisir(params.tempos);
       const evenements = genererRythme(hasard, params);
-      const { temps, unite } = params.chiffrage;
+      const { temps, unite } = pulsationDe(params.chiffrage);
       return {
         type: 'frapper-rythme',
         chiffrage: params.chiffrage,
@@ -38,7 +38,7 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
         clicsMs: instantsReguliers({ debutMs: 0, bpm, nombre: temps * (1 + params.mesures) }),
         attendusMs: attaques(evenements, {
           bpm,
-          unite: duree(1, unite),
+          unite,
           debutMs: temps * periodeMs(bpm),
         }),
       };
@@ -46,10 +46,11 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
 
     corriger(question, reponse) {
       const { jugement, score } = jugerFrappes(question.attendusMs, reponse);
-      const tempo = { bpm: question.bpm, unite: duree(1, question.chiffrage.unite) };
-      const debutMs = question.chiffrage.temps * periodeMs(question.bpm);
+      const { temps, unite } = pulsationDe(question.chiffrage);
+      const tempo = { bpm: question.bpm, unite };
+      const debutMs = temps * periodeMs(question.bpm);
       const enTrop = jugement.enTrop.map((f) => f - reponse.compensationMs);
-      const lues = lireFigures(question.evenements);
+      const lues = lireFigures(question.evenements, estCompose(question.chiffrage));
       if (!lues) throw new RangeError('Ce rythme ne se lit pas figure par figure.');
       const figureDe = lues.flatMap(({ figure, longueur }) => Array<Figure>(longueur).fill(figure));
 

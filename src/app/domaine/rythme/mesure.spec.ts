@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { hauteur } from '../notes/hauteur';
 import { BLANCHE, CROCHE, Duree, duree, NOIRE, pointee, RONDE } from './duree';
-import { attaques, chiffrage, decouperEnMesures, dureeMesure, Evenement } from './mesure';
+import {
+  attaques,
+  chiffrage,
+  decouperEnMesures,
+  dureeMesure,
+  estCompose,
+  Evenement,
+  pulsationDe,
+} from './mesure';
 
 const SI = hauteur('si', 3);
 const n = (d: Duree, lieeASuivante?: boolean): Evenement =>
@@ -95,5 +103,19 @@ describe('attaques', () => {
     expect(() => attaques([n(NOIRE, true)], tempo)).toThrow(RangeError);
     const autre: Evenement = { type: 'note', hauteur: hauteur('do', 4), duree: NOIRE };
     expect(() => attaques([n(NOIRE, true), autre], tempo)).toThrow(RangeError);
+  });
+});
+
+describe('pulsationDe', () => {
+  it('bat la noire dans les mesures simples', () => {
+    expect(pulsationDe(chiffrage(4, 4))).toEqual({ temps: 4, unite: NOIRE });
+    expect(pulsationDe(chiffrage(3, 4))).toEqual({ temps: 3, unite: NOIRE });
+    expect(estCompose(chiffrage(3, 8))).toBe(false);
+  });
+
+  it('bat deux noires pointées à 6/8', () => {
+    expect(estCompose(chiffrage(6, 8))).toBe(true);
+    expect(pulsationDe(chiffrage(6, 8))).toEqual({ temps: 2, unite: pointee(NOIRE) });
+    expect(pulsationDe(chiffrage(9, 8)).temps).toBe(3);
   });
 });
