@@ -6,8 +6,8 @@
   justify-items: center;
 }
 
-/** Pendant le jeu, les boutons restent sous le pouce même si la partition dépasse l'écran. */
-:host(.est-en-jeu) {
+/** Jusqu'à la fin, les boutons restent sous le pouce même si la partition dépasse l'écran. */
+:host(.est-collee) {
   position: sticky;
   bottom: 0;
   z-index: 1;
