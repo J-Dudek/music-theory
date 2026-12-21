@@ -23,6 +23,9 @@ import {
   ParamsLireIntervalle,
   QuestionLireIntervalle,
 } from './lire-intervalle/lire-intervalle';
+import { mode, ParamsMode, QuestionMode } from './mode/mode';
+import { ordre, ParamsOrdre, QuestionOrdre } from './ordre/ordre';
+import { competenceSymbole, ParamsSymbole, QuestionSymbole, symbole } from './symbole/symbole';
 import { metre, ParamsMetre, QuestionMetre } from './metre/metre';
 import { lireMelodie, ParamsLireMelodie, QuestionLireMelodie } from './lire-melodie/lire-melodie';
 import { lireSuite, ParamsLireSuite, QuestionLireSuite } from './lire-suite/lire-suite';
@@ -70,7 +73,10 @@ export type ExerciceParametre =
   | { type: 'clavier'; params: ParamsClavier }
   | { type: 'dictee-notes'; params: ParamsDicteeNotes }
   | { type: 'metre'; params: ParamsMetre }
-  | { type: 'lire-intervalle'; params: ParamsLireIntervalle };
+  | { type: 'lire-intervalle'; params: ParamsLireIntervalle }
+  | { type: 'mode'; params: ParamsMode }
+  | { type: 'symbole'; params: ParamsSymbole }
+  | { type: 'ordre'; params: ParamsOrdre };
 
 export type TypeExercice = ExerciceParametre['type'];
 
@@ -92,7 +98,10 @@ export type Question =
   | QuestionClavier
   | QuestionDicteeNotes
   | QuestionMetre
-  | QuestionLireIntervalle;
+  | QuestionLireIntervalle
+  | QuestionMode
+  | QuestionSymbole
+  | QuestionOrdre;
 
 function sansDoublon(ids: readonly string[]): string[] {
   return [...new Set(ids)];
@@ -121,6 +130,9 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
     case 'frapper-rythme':
     case 'choisir-rythme':
       return sansDoublon([
+        ...('autres' in exercice.params && exercice.params.autres?.length
+          ? ['rythme:changement-mesure']
+          : []),
         ...exercice.params.figures.map((f) => `rythme:${f}`),
         ...(exercice.params.liaisons ? ['rythme:liaison'] : []),
       ]);
@@ -137,9 +149,17 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
       return ['oreille:metre'];
     case 'lire-intervalle':
       return ['lecture:intervalle'];
+    case 'mode':
+      return [exercice.params.forme === 'gamme' ? 'oreille:mode' : 'oreille:accord'];
+    case 'symbole':
+      return exercice.params.sens === 'entendre'
+        ? ['oreille:expression']
+        : sansDoublon(exercice.params.symboles.map(competenceSymbole));
+    case 'ordre':
+      return sansDoublon(exercice.params.formes.map((f) => `lecture:${f}`));
     case 'lire-melodie':
-      return sansDoublon(
-        exercice.params.evenements.flatMap((e) =>
+      return sansDoublon([
+        ...exercice.params.evenements.flatMap((e) =>
           e.type === 'note'
             ? [
                 competenceNote(e.hauteur),
@@ -147,7 +167,10 @@ export function competencesDe(exercice: ExerciceParametre): string[] {
               ]
             : [],
         ),
-      );
+        ...(exercice.params.anacrouse ? ['rythme:anacrouse'] : []),
+        ...(exercice.params.changements ? ['rythme:changement-mesure'] : []),
+        ...(exercice.params.annotations ?? []).map((a) => competenceSymbole(a.symbole)),
+      ]);
     case 'doigte':
       return sansDoublon(exercice.params.notes.map(competenceDoigte));
     case 'valeurs': {
@@ -199,5 +222,11 @@ export function genererQuestion(exercice: ExerciceParametre, graine: number): Qu
       return metre.generer(exercice.params, graine);
     case 'lire-intervalle':
       return lireIntervalle.generer(exercice.params, graine);
+    case 'mode':
+      return mode.generer(exercice.params, graine);
+    case 'symbole':
+      return symbole.generer(exercice.params, graine);
+    case 'ordre':
+      return ordre.generer(exercice.params, graine);
   }
 }

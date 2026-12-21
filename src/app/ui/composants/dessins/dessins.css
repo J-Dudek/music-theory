@@ -1,22 +1,23 @@
 app-portee-notes,
-app-rythme-ecrit {
+app-rythme-ecrit,
+app-structure-ecrite {
   display: block;
   color: var(--j6n-text);
 }
 
-:is(app-portee-notes, app-rythme-ecrit) .dessin {
+:is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .dessin {
   max-width: 100%;
   min-height: var(--solfa-cible-tactile);
   margin-inline: auto;
 }
 
-:is(app-portee-notes, app-rythme-ecrit) .dessin svg {
+:is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .dessin svg {
   display: block;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
 }
 
-:is(app-portee-notes, app-rythme-ecrit) .est-courante {
+:is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .est-courante {
   color: var(--j6n-accent);
 }

@@ -17,15 +17,18 @@ export class Metronome {
   private readonly horloge = inject(HorlogeAudio);
   private sources: OscillatorNode[] = [];
 
-  /** @param instants temps audio (s) de chaque clic ; un accent tous les `tempsParMesure`. */
-  programmer(instants: readonly number[], tempsParMesure = 4): void {
+  /**
+   * @param instants temps audio (s) de chaque clic.
+   * @param accents un accent tous les n clics, ou là où la fonction le dit.
+   */
+  programmer(
+    instants: readonly number[],
+    accents: number | ((index: number) => boolean) = 4,
+  ): void {
+    const estAccent = typeof accents === 'number' ? (i: number) => i % accents === 0 : accents;
     this.arreter();
     instants.forEach((instant, index) =>
-      this.son(
-        instant,
-        index % tempsParMesure === 0 ? FREQUENCE_ACCENT : FREQUENCE_TEMPS,
-        DUREE_CLIC_S,
-      ),
+      this.son(instant, estAccent(index) ? FREQUENCE_ACCENT : FREQUENCE_TEMPS, DUREE_CLIC_S),
     );
   }
 

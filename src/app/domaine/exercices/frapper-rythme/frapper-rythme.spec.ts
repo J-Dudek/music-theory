@@ -42,6 +42,7 @@ describe('frapperRythme.corriger', () => {
   const question: QuestionFrapperRythme = {
     type: 'frapper-rythme',
     chiffrage: chiffrage(4, 4),
+    battus: [4, 4],
     evenements,
     bpm: 60,
     clicsMs: [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000],
@@ -134,5 +135,40 @@ describe('frapperRythme à 6/8', () => {
     });
     expect(score).toBe(1);
     expect(competences).toEqual([{ id: 'rythme:trois-croches', reussi: true }]);
+  });
+});
+
+describe('frapperRythme avec changements de mesure', () => {
+  const params = {
+    chiffrage: chiffrage(2, 4),
+    autres: [chiffrage(3, 4)],
+    mesures: 3,
+    figures: ['noire', 'deux-croches'] as const,
+    tempos: [60],
+  };
+
+  it('change au moins une fois de mesure, et bat le bon nombre de temps', () => {
+    for (let graine = 0; graine < 1000; graine++) {
+      const q = frapperRythme.generer(params, graine);
+      expect(q.changements?.length).toBeGreaterThanOrEqual(1);
+      expect(
+        decouperEnMesures(q.evenements, q.chiffrage, { changements: q.changements }),
+      ).toMatchObject({ ok: true });
+      expect(q.battus).toHaveLength(4);
+      expect(new Set(q.battus.slice(1)).size).toBe(2);
+      expect(q.clicsMs).toHaveLength(q.battus.reduce((a, b) => a + b, 0));
+    }
+  });
+
+  it('entraîne la compétence, et refuse une seule mesure', () => {
+    const q = frapperRythme.generer(params, 1);
+    const { score, competences } = frapperRythme.corriger(q, {
+      frappesMs: q.attendusMs,
+      compensationMs: 0,
+      toleranceMs: 90,
+    });
+    expect(score).toBe(1);
+    expect(competences.at(-1)).toEqual({ id: 'rythme:changement-mesure', reussi: true });
+    expect(() => frapperRythme.generer({ ...params, mesures: 1 }, 1)).toThrow(RangeError);
   });
 });

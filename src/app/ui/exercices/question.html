@@ -114,6 +114,7 @@
   <app-rythme-ecrit
     [chiffrage]="q.chiffrage"
     [evenements]="q.evenements"
+    [changements]="q.changements"
     [mesures]="nombreMesures(q.evenements, q)"
     libelle="Rythme à frapper"
   />
@@ -121,6 +122,7 @@
     [clicsMs]="q.clicsMs"
     [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
     [tempsParMesure]="amorce()"
+    [battus]="q.battus"
     (terminee)="repondreFrappes($event)"
   />
 } @else if (choisir(); as q) {
@@ -304,14 +306,116 @@
       </button>
     }
   </div>
+} @else if (couleur(); as q) {
+  <p class="consigne">
+    @if (q.forme === 'gamme') {
+      Cinq notes montent, puis redescendent : majeur ou mineur ?
+    } @else {
+      Trois notes, puis les trois ensemble : majeur ou mineur ?
+    }
+  </p>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMode()">Écouter</button>
+  <div class="choix" role="group" aria-label="Réponses">
+    @for (m of q.choix; track m; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && m === q.reponse"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ modeAffiche[m].nom }}
+        @if (verrouillee() && m === q.reponse) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+  @if (verrouillee()) {
+    <app-portee-notes [hauteurs]="q.notes" libelle="Les notes qui étaient jouées" />
+  }
+} @else if (signe(); as q) {
+  @if (q.sens === 'lire') {
+    <p class="consigne">Que demande ce signe ?</p>
+    <app-rythme-ecrit
+      [chiffrage]="chiffragePhrase"
+      [evenements]="phraseLue"
+      cle="sol"
+      [sansChiffrage]="true"
+      [annotations]="signeEcrit()"
+      libelle="Quatre notes avec un signe à reconnaître"
+    />
+  } @else {
+    <p class="consigne">Écoute la phrase : comment est-elle jouée ?</p>
+    <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterSymbole()">
+      Écouter
+    </button>
+  }
+  <div class="choix choix--phrases" role="group" aria-label="Réponses">
+    @for (s of q.choix; track s; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && i === q.bonne"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ symboleAffiche[s].sens }}
+        @if (verrouillee() && i === q.bonne) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
+  @if (verrouillee() && q.sens === 'entendre') {
+    <app-rythme-ecrit
+      [chiffrage]="chiffragePhrase"
+      [evenements]="phraseLue"
+      cle="sol"
+      [sansChiffrage]="true"
+      [annotations]="signeEcrit()"
+      libelle="Le signe qui correspond"
+    />
+  }
+} @else if (parcoursMesures(); as q) {
+  <p class="consigne">Dans quel ordre joue-t-on ces mesures ?</p>
+  <app-structure-ecrite [structure]="q.structure" />
+  <div class="choix choix--long" role="group" aria-label="Réponses">
+    @for (c of q.choix; track $index; let i = $index) {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--secondary choix__bouton"
+        [class.est-choisi]="reponse() === i"
+        [class.est-correct]="verrouillee() && i === q.bonne"
+        [attr.aria-disabled]="verrouillee()"
+        (click)="repondreChoix(i)"
+      >
+        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+        {{ lettres(c) }}
+        @if (verrouillee() && i === q.bonne) {
+          <span aria-hidden="true">✓</span>
+        }
+      </button>
+    }
+  </div>
 } @else if (melodie(); as q) {
   <p class="consigne">
     Suis la mélodie : touche le nom de chaque note au moment où elle tombe ({{ q.bpm }} à la
     {{ uniteBattue(q.chiffrage) }}).
+    @if (q.anacrouse) {
+      Anacrouse : laisse passer la mesure de clics, puis entre juste avant le premier temps d’après.
+    }
   </p>
   <app-rythme-ecrit
     [chiffrage]="q.chiffrage"
     [evenements]="q.evenements"
+    [anacrouse]="q.anacrouse"
+    [changements]="q.changements"
+    [annotations]="q.annotations"
     [cle]="q.cle"
     [armure]="q.armure"
     [mesures]="nombreMesures(q.evenements, q)"
@@ -322,6 +426,7 @@
     [clicsMs]="q.clicsMs"
     [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
     [tempsParMesure]="pulsationDe(q.chiffrage).temps"
+    [battus]="q.battus"
     [noms]="nomsBoutons"
     (progression)="suivreMelodie($event)"
     (touches)="noterTouches($event)"

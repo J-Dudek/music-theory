@@ -1,7 +1,15 @@
-import { creerHasard } from '../../hasard/hasard';
+import { creerHasard, Hasard } from '../../hasard/hasard';
 import { additionner, duree, dureeEnMs } from '../../rythme/duree';
 import { Figure, FIGURES, lireFigures } from '../../rythme/figures';
-import { attaques, Chiffrage, estCompose, Evenement, pulsationDe } from '../../rythme/mesure';
+import {
+  attaques,
+  Changement,
+  Chiffrage,
+  estCompose,
+  Evenement,
+  pulsationDe,
+  tempsBattus,
+} from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { jugerFrappes, ReponseFrappes, SEUIL_REUSSITE_RYTHME, verifierTempos } from '../frappes';
 import { genererRythme, ParamsRythme } from '../rythmes';
@@ -9,16 +17,40 @@ import { Generateur, ResultatCompetence } from '../types';
 
 export interface ParamsFrapperRythme extends ParamsRythme {
   tempos: readonly number[];
+  /** Chiffrages qui se mêlent au premier : au moins un changement de mesure. */
+  autres?: readonly Chiffrage[];
 }
 
 export interface QuestionFrapperRythme {
   type: 'frapper-rythme';
   chiffrage: Chiffrage;
   evenements: Evenement[];
+  changements?: Changement[];
+  /** Temps de chaque mesure battue, amorce comprise. */
+  battus: number[];
   bpm: number;
   /** Une mesure d'amorce puis la pulsation pendant le rythme (ms). */
   clicsMs: number[];
   attendusMs: number[];
+}
+
+/** Un chiffrage par mesure ; la première garde celui de la leçon, une autre au moins en change. */
+function tirerChangements(
+  hasard: Hasard,
+  { chiffrage, autres = [], mesures }: ParamsFrapperRythme,
+): Changement[] {
+  if (autres.length === 0) return [];
+  if (mesures < 2) throw new RangeError('Un changement de mesure demande deux mesures.');
+  const certain = hasard.entier(2, mesures);
+  const changements: Changement[] = [];
+  let courant = chiffrage;
+  for (let mesure = 2; mesure <= mesures; mesure++) {
+    const possibles = [chiffrage, ...autres].filter((c) => mesure !== certain || c !== courant);
+    const suivant = hasard.choisir(possibles);
+    if (suivant !== courant) changements.push({ mesure, chiffrage: suivant });
+    courant = suivant;
+  }
+  return changements;
 }
 
 /** E4 : lire un rythme et le frapper, le métronome battant la pulsation. */
@@ -28,14 +60,29 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
       verifierTempos(params.tempos);
       const hasard = creerHasard(graine);
       const bpm = hasard.choisir(params.tempos);
-      const evenements = genererRythme(hasard, params);
+      const changements = tirerChangements(hasard, params);
+      const evenements =
+        changements.length === 0
+          ? genererRythme(hasard, params)
+          : Array.from({ length: params.mesures }, (_, i) => {
+              const change = changements.filter((x) => x.mesure <= i + 1).at(-1);
+              const chiffrage = change?.chiffrage ?? params.chiffrage;
+              return genererRythme(hasard, { chiffrage, mesures: 1, figures: params.figures });
+            }).flat();
+      const battus = tempsBattus(params.chiffrage, params.mesures, { changements });
       const { temps, unite } = pulsationDe(params.chiffrage);
       return {
         type: 'frapper-rythme',
         chiffrage: params.chiffrage,
         evenements,
+        ...(changements.length > 0 && { changements }),
+        battus,
         bpm,
-        clicsMs: instantsReguliers({ debutMs: 0, bpm, nombre: temps * (1 + params.mesures) }),
+        clicsMs: instantsReguliers({
+          debutMs: 0,
+          bpm,
+          nombre: battus.reduce((a, b) => a + b, 0),
+        }),
         attendusMs: attaques(evenements, {
           bpm,
           unite,
@@ -89,6 +136,12 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
           (FIGURES[figure].silence || ligne.justes / ligne.total >= SEUIL_REUSSITE_RYTHME),
       }));
       if (liaison.vue) competences.push({ id: 'rythme:liaison', reussi: liaison.reussie });
+      if (question.changements) {
+        competences.push({
+          id: 'rythme:changement-mesure',
+          reussi: score >= SEUIL_REUSSITE_RYTHME,
+        });
+      }
       return { score, competences };
     },
   };

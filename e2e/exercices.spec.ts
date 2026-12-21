@@ -268,3 +268,111 @@ test('en sombre, tout le tracé suit la couleur du texte et la consigne est cent
   expect(Math.abs(consigne - attendu)).toBeLessThan(3);
   await capturer(page, 'metre-sombre', info.project.name);
 });
+
+test.describe('niveau 7', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/essai/exercices');
+  });
+
+  test('majeur ou mineur : on écoute, on répond, les notes s’affichent', async ({ page }, info) => {
+    for (const [forme, nombre] of [
+      ['E18 · Gamme majeure ou mineure', 5],
+      ['E18 · Accord majeur ou mineur', 3],
+    ] as const) {
+      await page.getByRole('button', { name: forme }).click();
+      await page.getByRole('button', { name: 'Écouter' }).click();
+      await page.keyboard.press('1');
+      await expect(page.getByRole('status')).toContainText(/Juste|la troisième note est plus/);
+      await expect(page.locator('app-portee-notes .vf-stavenote')).toHaveCount(nombre);
+    }
+    await capturer(page, 'mode', info.project.name);
+  });
+
+  test('un signe se lit et s’entend', async ({ page }, info) => {
+    await page.getByRole('button', { name: 'E19 · Lire un signe' }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote')).toHaveCount(4);
+    await expect(page.getByRole('group', { name: 'Réponses' }).getByRole('button')).toHaveCount(4);
+    await capturer(page, 'signe', info.project.name);
+    // Les libellés les plus longs tiennent dans leur bouton.
+    const debords = await page
+      .locator('.choix__bouton')
+      .evaluateAll((els) => els.map((e) => e.scrollWidth - e.clientWidth));
+    for (const debord of debords) expect(debord).toBeLessThanOrEqual(0);
+    await page.keyboard.press('1');
+    await expect(page.getByRole('status')).toBeVisible();
+
+    await page.getByRole('button', { name: 'E19 · Entendre un signe' }).click();
+    await page.getByRole('button', { name: 'Écouter' }).click();
+    await page.keyboard.press('2');
+    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Le signe qui correspond' })).toBeVisible();
+  });
+
+  test('l’ordre des mesures se choisit au clavier', async ({ page }, info) => {
+    await page.getByRole('button', { name: 'E20 · Reprises' }).click();
+    await expect(page.getByRole('img', { name: /^Mesures A, B, C/ })).toBeVisible();
+    await expect(page.locator('app-structure-ecrite svg')).toBeVisible();
+    // Rien n'est rogné : ni « D.C. al Fine » à droite, ni les cases 1 et 2 en haut.
+    const dehors = await page.locator('app-structure-ecrite svg').evaluate((svg) => {
+      const cadre = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll('text, path, rect')].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.right > cadre.right + 1 || b.left < cadre.left - 1;
+      }).length;
+    });
+    expect(dehors).toBe(0);
+    await page.keyboard.press('3');
+    await expect(page.getByRole('status')).toContainText(/Juste|On joue : A/);
+    await capturer(page, 'ordre', info.project.name);
+  });
+
+  test('les points de la pulsation suivent le changement de mesure', async ({ page }, info) => {
+    await page.getByRole('button', { name: 'E4 · Changement de mesure' }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote').first()).toBeAttached();
+    const points = page.locator('app-zone-frappe .point');
+    await expect(points).toHaveCount(2);
+    await capturer(page, 'changement-mesure', info.project.name);
+    await page.getByRole('button', { name: 'Commencer' }).click();
+    await expect(points).toHaveCount(3, { timeout: 10_000 });
+  });
+
+  test('anacrouse et nuances tiennent dans le dessin', async ({ page }, info) => {
+    await page.getByRole('button', { name: 'E9 · Anacrouse et nuances' }).click();
+    await expect(page.getByText('Anacrouse : laisse passer')).toBeVisible();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote')).toHaveCount(13);
+    await capturer(page, 'anacrouse', info.project.name);
+  });
+
+  test('longue mélodie : la note en cours et les boutons restent visibles ensemble', async ({
+    page,
+  }, info) => {
+    await page.getByRole('button', { name: 'E9 · Longue mélodie' }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote')).toHaveCount(48);
+    await page.getByRole('button', { name: 'Commencer' }).click();
+    const noms = page.getByRole('group', { name: 'Noms des notes' });
+    await expect(noms).toBeVisible();
+    // Une page plus large que l'écran se dézoome sur téléphone.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.body.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    // Au départ, puis en fin de morceau : ce sont des lignes différentes sur téléphone.
+    for (const rang of [0, 40]) {
+      // À chaque image : au tempo, une note ne reste en cours que 250 ms.
+      await page.waitForFunction((r) => {
+        const notes = [...document.querySelectorAll('app-rythme-ecrit .vf-stavenote')];
+        return notes.findIndex((n) => n.classList.contains('est-courante')) >= r;
+      }, rang);
+      const note = page.locator('app-rythme-ecrit .est-courante');
+      await expect(noms).toBeInViewport({ ratio: 1 });
+      await expect(async () => {
+        const n = await note.boundingBox();
+        const zone = await page.locator('app-zone-frappe').boundingBox();
+        // Le cadre d'une note déborde de son dessin : on se fie à son milieu.
+        const milieu = n ? n.y + n.height / 2 : 0;
+        expect(milieu).toBeGreaterThan(40);
+        expect(milieu).toBeLessThan((zone?.y ?? 0) - 40);
+      }).toPass({ timeout: 1500 });
+    }
+    await capturer(page, 'longue-melodie', info.project.name);
+  });
+});

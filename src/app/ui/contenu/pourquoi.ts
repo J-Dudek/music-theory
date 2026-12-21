@@ -26,6 +26,11 @@ export const POURQUOI: Record<TypeExercice, string> = {
     'Sentir si le temps se partage en deux ou en trois donne tout de suite l’allure d’un morceau : une marche ne se joue pas comme une berceuse.',
   'lire-intervalle':
     'Un bon lecteur ne nomme pas chaque note : il voit l’écart avec la précédente. Reconnaître les intervalles d’un coup d’œil fait gagner beaucoup de vitesse.',
+  mode: 'Majeur ou mineur, c’est la couleur d’un morceau. Une seule note change, la troisième, et tout le caractère bascule : la reconnaître aide à savoir où l’on va.',
+  symbole:
+    'Les notes disent quoi jouer, ces signes disent comment. Les reconnaître d’un coup d’œil permet de donner du caractère sans quitter les notes des yeux.',
+  ordre:
+    'Une partition ne se lit pas toujours tout droit. Repérer les reprises avant de jouer évite de se perdre au milieu du morceau, surtout à plusieurs.',
   'lire-melodie':
     'Ici tout se rejoint : les notes, le rythme et la pulsation, comme devant une partition.',
   'dictee-rythmique':

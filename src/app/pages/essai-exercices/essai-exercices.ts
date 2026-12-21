@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { ExerciceParametre, genererQuestion } from '../../domaine/exercices/registre';
+import { SYMBOLES } from '../../domaine/exercices/symbole/symbole';
 import { lireNote } from '../../domaine/notes/hauteur';
+import { duree } from '../../domaine/rythme/duree';
 import { lireMelodie } from '../../domaine/rythme/melodie';
 import { chiffrage } from '../../domaine/rythme/mesure';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
@@ -156,6 +158,77 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
       params: {
         cle: 'sol',
         notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'),
+      },
+    },
+  },
+  {
+    libelle: 'E18 · Gamme majeure ou mineure',
+    exercice: { type: 'mode', params: { forme: 'gamme', toniques: notes('do3', 'ré3') } },
+  },
+  {
+    libelle: 'E18 · Accord majeur ou mineur',
+    exercice: { type: 'mode', params: { forme: 'accord', toniques: notes('do3', 'ré3') } },
+  },
+  {
+    libelle: 'E19 · Lire un signe',
+    exercice: { type: 'symbole', params: { sens: 'lire', symboles: SYMBOLES, choix: 4 } },
+  },
+  {
+    libelle: 'E19 · Entendre un signe',
+    exercice: {
+      type: 'symbole',
+      params: { sens: 'entendre', symboles: ['crescendo', 'staccato', 'legato'], choix: 2 },
+    },
+  },
+  {
+    libelle: 'E20 · Reprises',
+    exercice: { type: 'ordre', params: { formes: ['reprise', 'volta', 'da-capo'] } },
+  },
+  {
+    libelle: 'E4 · Changement de mesure',
+    exercice: {
+      type: 'frapper-rythme',
+      params: {
+        chiffrage: chiffrage(2, 4),
+        autres: [chiffrage(3, 4)],
+        mesures: 3,
+        figures: ['noire', 'deux-croches'],
+        tempos: [60],
+      },
+    },
+  },
+  {
+    libelle: 'E9 · Longue mélodie',
+    exercice: {
+      type: 'lire-melodie',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(2, 4),
+        evenements: lireMelodie('do3:1/8 ré3:1/8 mi3:1/8 fa3:1/8 '.repeat(12)),
+        tempos: [120],
+      },
+    },
+  },
+  {
+    libelle: 'E9 · Anacrouse et nuances',
+    exercice: {
+      type: 'lire-melodie',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(6, 8),
+        evenements: lireMelodie(
+          'la3:1/8 do4:1/4 ré4:1/8 mi4:1/8 fa4:1/8 mi4:1/8 ré4:1/4 si3:1/8 sol3:1/8 la3:1/8 si3:1/8 la3:3/8 la3:1/4',
+        ),
+        tempos: [60],
+        anacrouse: duree(1, 8),
+        annotations: [
+          { symbole: 'mezzo-piano', de: 0, a: 0 },
+          { symbole: 'crescendo', de: 1, a: 5 },
+          { symbole: 'legato', de: 1, a: 5 },
+          { symbole: 'forte', de: 6, a: 6 },
+          { symbole: 'staccato', de: 8, a: 10 },
+          { symbole: 'accent', de: 11, a: 11 },
+        ],
       },
     },
   },

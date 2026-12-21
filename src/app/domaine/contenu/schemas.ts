@@ -29,6 +29,44 @@ const figure = z.enum([
 const notes = z.array(z.string()).min(1);
 const tempos = z.array(z.number()).min(1);
 const nombre = z.number().int().min(1);
+const fraction = z.string().regex(/^\d+\/\d+$/, 'Durée attendue sous la forme 1/4.');
+const symbole = z.enum([
+  'pianissimo',
+  'piano',
+  'mezzo-piano',
+  'mezzo-forte',
+  'forte',
+  'fortissimo',
+  'crescendo',
+  'decrescendo',
+  'staccato',
+  'accent',
+  'tenu',
+  'legato',
+]);
+const rang = z.number().int().min(1);
+/** Une mélodie écrite ; les rangs (mesures, notes et silences) se comptent à partir de 1. */
+const champsPartition = {
+  cle,
+  chiffrage: z.string(),
+  melodie: texte,
+  armure: armure.optional(),
+  anacrouse: fraction.optional(),
+  changements: z
+    .array(z.strictObject({ mesure: rang, chiffrage: z.string() }))
+    .min(1)
+    .optional(),
+  annotations: z
+    .array(z.strictObject({ symbole, de: rang, a: rang.optional() }))
+    .min(1)
+    .optional(),
+};
+const structure = z.strictObject({
+  mesures: z.number().int().min(2).max(4),
+  reprise: z.strictObject({ de: rang, a: rang }).optional(),
+  volta: z.boolean().optional(),
+  fin: rang.optional(),
+});
 const rythme = {
   chiffrage: z.string(),
   mesures: z.number().int().min(1),
@@ -74,7 +112,7 @@ export const schemaExercice = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('frapper-rythme'),
     nombre,
-    params: z.strictObject(rythme),
+    params: z.strictObject({ ...rythme, autres: z.array(z.string()).min(1).optional() }),
   }),
   z.strictObject({
     type: z.literal('choisir-rythme'),
@@ -121,13 +159,26 @@ export const schemaExercice = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('lire-melodie'),
     nombre,
+    params: z.strictObject({ ...champsPartition, tempos }),
+  }),
+  z.strictObject({
+    type: z.literal('mode'),
+    nombre,
+    params: z.strictObject({ forme: z.enum(['gamme', 'accord']), toniques: notes }),
+  }),
+  z.strictObject({
+    type: z.literal('symbole'),
+    nombre,
     params: z.strictObject({
-      cle,
-      chiffrage: z.string(),
-      melodie: texte,
-      tempos,
-      armure: armure.optional(),
+      sens: z.enum(['lire', 'entendre']),
+      symboles: z.array(symbole).min(1),
+      choix: z.number().int().min(2).max(4),
     }),
+  }),
+  z.strictObject({
+    type: z.literal('ordre'),
+    nombre,
+    params: z.strictObject({ formes: z.array(z.enum(['reprise', 'volta', 'da-capo'])).min(1) }),
   }),
   z.strictObject({
     type: z.literal('doigte'),
@@ -187,6 +238,8 @@ export const schemaIllustration = z.discriminatedUnion('type', [
     chiffrage: z.string(),
     figures: z.array(figure).min(1),
   }),
+  z.strictObject({ type: z.literal('melodie'), ...champsPartition }),
+  z.strictObject({ type: z.literal('structure'), structure }),
 ]);
 
 const ecran = z.strictObject({
@@ -224,6 +277,7 @@ export const schemaNiveau = z.strictObject({
 
 export type ExerciceJson = z.infer<typeof schemaExercice>;
 export type IllustrationJson = z.infer<typeof schemaIllustration>;
+export type PartitionJson = Omit<Extract<IllustrationJson, { type: 'melodie' }>, 'type'>;
 export type EcranJson = z.infer<typeof ecran>;
 export type LeconJson = z.infer<typeof lecon>;
 export type NiveauJson = z.infer<typeof schemaNiveau>;

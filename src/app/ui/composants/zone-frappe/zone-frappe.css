@@ -1,7 +1,18 @@
 :host {
   display: grid;
+  /* Sans minimum à 0, la grille des noms imposerait sa largeur maximale à la page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--j6n-space-4);
   justify-items: center;
+}
+
+/** Pendant le jeu, les boutons restent sous le pouce même si la partition dépasse l'écran. */
+:host(.est-en-jeu) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--j6n-space-3);
+  background: var(--j6n-bg);
 }
 
 .pulsation {

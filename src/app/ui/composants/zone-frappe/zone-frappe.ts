@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { situerTemps } from '../../../domaine/rythme/mesure';
 import { HorlogeAudio } from '../../../infra/audio/horloge';
 import { Metronome } from '../../../infra/audio/metronome';
 
@@ -25,13 +26,19 @@ type Phase = 'pret' | 'amorce' | 'frappe' | 'fini';
   templateUrl: './zone-frappe.html',
   styleUrl: './zone-frappe.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'clavier($event)', '(document:visibilitychange)': 'visibilite()' },
+  host: {
+    '[class.est-en-jeu]': "phase() === 'amorce' || phase() === 'frappe'",
+    '(document:keydown)': 'clavier($event)',
+    '(document:visibilitychange)': 'visibilite()',
+  },
 })
 export class ZoneFrappe {
   readonly clicsMs = input.required<readonly number[]>();
   /** Le dernier instant à frapper : la zone se ferme une demi-pulsation après. */
   readonly finMs = input.required<number>();
   readonly tempsParMesure = input(4);
+  /** Temps de chaque mesure, amorce comprise, quand la mesure change en route. */
+  readonly battus = input<readonly number[] | null>(null);
   /** Avec des noms, chaque frappe se fait sur un bouton (touches 1 à n) : on sait lequel. */
   readonly noms = input<readonly string[] | null>(null);
   readonly terminee = output<number[]>();
@@ -47,13 +54,14 @@ export class ZoneFrappe {
   protected readonly temps = signal<number | null>(null);
   protected readonly frappes = signal(0);
   protected readonly message = signal<string | null>(null);
+  private readonly mesures = computed(() => this.battus() ?? [this.tempsParMesure()]);
+  private readonly situation = computed(() => situerTemps(this.mesures(), this.temps() ?? 0));
   protected readonly points = computed(() =>
-    Array.from({ length: this.tempsParMesure() }, (_, i) => i),
+    Array.from({ length: this.situation().temps }, (_, i) => i),
   );
-  protected readonly tempsDansMesure = computed(() => {
-    const t = this.temps();
-    return t === null ? null : t % this.tempsParMesure();
-  });
+  protected readonly tempsDansMesure = computed(() =>
+    this.temps() === null ? null : this.situation().rang,
+  );
 
   private debutMs = 0;
   private enregistrees: number[] = [];
@@ -71,7 +79,7 @@ export class ZoneFrappe {
     this.debutMs = debutS * 1000;
     this.metronome.programmer(
       this.clicsMs().map((ms) => debutS + ms / 1000),
-      this.tempsParMesure(),
+      (index) => situerTemps(this.mesures(), index).rang === 0,
     );
     this.enregistrees = [];
     this.boutons = [];
