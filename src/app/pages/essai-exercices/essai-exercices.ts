@@ -83,6 +83,31 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E9 · Mélodie en mi♭ majeur',
+    exercice: {
+      type: 'lire-melodie',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(4, 4),
+        evenements: lireMelodie(
+          'mi♭4:1/8 ré4:1/4 do4:1/8 si♭3:1/2 la♭3:1/4 sol3:1/4 la3:1/4 si♭3:1/4 mi♭4:1/1',
+        ),
+        tempos: [60],
+        armure: -3,
+      },
+    },
+  },
+  {
+    libelle: 'E8 · Oreille : intervalles',
+    exercice: {
+      type: 'oreille',
+      params: {
+        variante: 'intervalle',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'),
+      },
+    },
+  },
+  {
     libelle: 'E10 · Doigté (trompette)',
     exercice: { type: 'doigte', params: { notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3') } },
   },

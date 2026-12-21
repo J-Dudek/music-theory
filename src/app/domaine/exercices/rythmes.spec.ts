@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { creerHasard } from '../hasard/hasard';
 import { chiffrage, decouperEnMesures } from '../rythme/mesure';
-import { Figure, figureDe } from '../rythme/figures';
+import { additionner, duree } from '../rythme/duree';
+import { Figure, figureDe, FIGURES, lireFigures } from '../rythme/figures';
 import { genererRythme, memeRythme } from './rythmes';
 
 const QUATRE = chiffrage(4, 4);
@@ -57,6 +58,28 @@ describe('genererRythme', () => {
     expect(() => genererRythme(h, { chiffrage: QUATRE, mesures: 1, figures: [] })).toThrow(
       RangeError,
     );
+  });
+});
+
+describe('genererRythme avec la syncope', () => {
+  it('ne la fait partir que d’un temps fort : elle n’enjambe pas le milieu de la mesure', () => {
+    let vues = 0;
+    for (let graine = 0; graine < 300; graine++) {
+      const rythme = genererRythme(creerHasard(graine), {
+        chiffrage: QUATRE,
+        mesures: 1,
+        figures: ['noire', 'syncope'],
+      });
+      let debut = duree(0, 1);
+      for (const { figure } of lireFigures(rythme) ?? []) {
+        if (figure === 'syncope') {
+          vues++;
+          expect([0, 0.5]).toContain(debut.num / debut.den);
+        }
+        debut = additionner(debut, FIGURES[figure].duree);
+      }
+    }
+    expect(vues).toBeGreaterThan(50);
   });
 });
 

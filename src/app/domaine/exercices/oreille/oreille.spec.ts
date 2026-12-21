@@ -47,4 +47,19 @@ describe('oreille', () => {
     const q = oreille.generer({ variante: 'hauteur', notes: notes('do3', 'sol3') }, 2);
     expect(oreille.corriger(q, { reponse: 'saut' }).score).toBe(0);
   });
+
+  it('reconnaît seconde, tierce, quinte et octave, dans les deux sens', () => {
+    const e = (a: string, b: string) => entendu('intervalle', lireNote(a), lireNote(b));
+    expect(e('do3', 'ré3')).toBe('seconde');
+    expect(e('mi3', 'fa3')).toBe('seconde');
+    expect(e('do3', 'mi3')).toBe('tierce');
+    expect(e('fa3', 'ré3')).toBe('tierce');
+    expect(e('do3', 'sol3')).toBe('quinte');
+    expect(e('do4', 'do3')).toBe('octave');
+    // Pas au programme, ou pas juste : quarte, sixte, quinte diminuée, unisson.
+    expect(e('do3', 'fa3')).toBeNull();
+    expect(e('do3', 'la3')).toBeNull();
+    expect(e('si3', 'fa3')).toBeNull();
+    expect(e('do3', 'do3')).toBeNull();
+  });
 });

@@ -63,7 +63,7 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
     case 'doigte':
       return { type: json.type, params: { notes: json.params.notes.map(lireNote) } };
     case 'lire-melodie': {
-      const { cle, melodie, tempos } = json.params;
+      const { cle, melodie, tempos, armure } = json.params;
       const c = lireChiffrage(json.params.chiffrage);
       const evenements = lireMelodie(melodie);
       const decoupage = decouperEnMesures(evenements, c);
@@ -72,7 +72,7 @@ export function exerciceDe(json: ExerciceJson): ExerciceParametre {
           `mélodie : la mesure ${decoupage.mesure} ${decoupage.raison === 'incomplete' ? 'est incomplète' : 'déborde'}.`,
         );
       }
-      return { type: json.type, params: { cle, chiffrage: c, evenements, tempos } };
+      return { type: json.type, params: { cle, chiffrage: c, evenements, tempos, armure } };
     }
   }
 }

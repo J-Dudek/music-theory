@@ -89,12 +89,17 @@ const ENTENDU_AFFICHE: Record<ReponseEntendue, string> = {
   saut: 'Saut',
   ton: 'Un ton',
   'demi-ton': 'Un demi-ton',
+  seconde: 'Seconde',
+  tierce: 'Tierce',
+  quinte: 'Quinte',
+  octave: 'Octave',
 };
 
 const CONSIGNE_OREILLE = {
   hauteur: 'La deuxième note est-elle plus grave, pareille ou plus aiguë ?',
   mouvement: 'Passe-t-on à la note voisine, ou saute-t-on ?',
   ton: 'Entre ces deux notes voisines : un ton ou un demi-ton ?',
+  intervalle: 'Quel intervalle entends-tu entre ces deux notes ?',
 } as const;
 
 export const FIGURE_AFFICHE: Record<Figure, string> = {
@@ -108,6 +113,7 @@ export const FIGURE_AFFICHE: Record<Figure, string> = {
   'deux-croches': 'Deux croches',
   'demi-soupir': 'Demi-soupir et croche',
   'noire-pointee-croche': 'Noire pointée et croche',
+  syncope: 'Croche, noire, croche',
 };
 
 /** E13 : la valeur avec son article, et son pluriel pour « combien de … ? ». */
@@ -488,7 +494,7 @@ export class QuestionExercice {
     this.reponse.set(0);
     const noms = this.nomsSuite();
     const resultat = lireSuite.corriger(q, { noms, tempsMs: this.tempsSuite });
-    const justes = resultat.competences.filter((c) => c.reussi).length;
+    const justes = resultat.competences.filter((c) => c.reussi && c.id.startsWith('note:')).length;
     const manquees = q.notes.length - noms.length;
     this.emettre(
       resultat,
@@ -543,7 +549,10 @@ export class QuestionExercice {
     const q = this.dictee();
     if (!q || this.verrouillee() || !this.dicteePleine()) return;
     this.reponse.set(0);
-    const resultat = dicteeRythmique.corriger(q, { figures: this.ecrites(), tempsMs: this.temps() });
+    const resultat = dicteeRythmique.corriger(q, {
+      figures: this.ecrites(),
+      tempsMs: this.temps(),
+    });
     this.emettre(resultat, 'Voici ce qui était joué.');
   }
 

@@ -13,6 +13,7 @@ const FIGURES: Record<string, string> = {
   'deux-croches': 'les deux croches',
   'demi-soupir': 'le demi-soupir',
   'noire-pointee-croche': 'la noire pointée',
+  syncope: 'la syncope',
   liaison: 'la liaison',
   pulsation: 'la pulsation',
 };
@@ -27,10 +28,11 @@ const OREILLE: Record<string, string> = {
   hauteur: 'le grave et l’aigu',
   mouvement: 'les notes voisines et les sauts',
   ton: 'les tons et demi-tons',
+  intervalle: 'les intervalles',
 };
 
 /** « sib » → « si♭ » ; l'octave n'est pas dite, le contexte suffit. */
-function libelleDoigte(nom: string): string {
+function nomAltere(nom: string): string {
   const lu = /^(do|re|mi|fa|sol|la|si)([bd]?)$/.exec(nom);
   if (!lu) return nom;
   const signe = lu[2] === 'b' ? '♭' : lu[2] === 'd' ? '♯' : '';
@@ -50,12 +52,12 @@ function nomDeNote(nom: string, midi: number): string {
 export function libelleCompetence(id: string): string {
   const [famille, nom] = id.split(':');
   if (famille === 'note') return `le ${nomDeNote(nom ?? '', Number(id.split(':')[2]))}`;
-  if (famille === 'armure') return `l’armure de ${NOM_AFFICHE[nom as NomNote] ?? nom} majeur`;
+  if (famille === 'armure') return `l’armure de ${nomAltere(nom ?? '')} majeur`;
   if (id === 'alteration:becarre') return 'le bécarre';
   if (famille === 'rythme') return FIGURES[nom ?? ''] ?? nom ?? id;
   if (famille === 'portee') return PORTEE[nom ?? ''] ?? nom ?? id;
   if (famille === 'oreille') return OREILLE[nom ?? ''] ?? id;
-  if (famille === 'doigte') return `le doigté du ${libelleDoigte(nom ?? '')}`;
+  if (famille === 'doigte') return `le doigté du ${nomAltere(nom ?? '')}`;
   return id;
 }
 

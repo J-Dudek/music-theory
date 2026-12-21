@@ -69,7 +69,11 @@ test.describe('valeurs et équivalences (E13)', () => {
     // Le chiffrage trahirait la réponse : il n'est pas dessiné.
     await expect(page.locator('.valeurs svg')).toHaveCount(1);
     await expect(page.locator('.valeurs .vf-timesignature')).toHaveCount(0);
-    await page.getByRole('group', { name: 'Réponses proposées' }).getByRole('button').nth(1).click();
+    await page
+      .getByRole('group', { name: 'Réponses proposées' })
+      .getByRole('button')
+      .nth(1)
+      .click();
     await expect(page.getByRole('status')).toContainText(/dure \d temps\./);
     await capturer(page, 'valeurs-temps', info.project.name);
   });
@@ -152,5 +156,20 @@ test.describe('dictée de notes (E15)', () => {
     await expect(page.getByRole('status')).toBeVisible();
     await expect(page.getByRole('img', { name: /^Ce qui était joué : / })).toBeVisible();
     await capturer(page, 'dictee-notes-corrigee', info.project.name);
+  });
+});
+
+test.describe('niveau 5', () => {
+  test('mélodie avec armure, et choix d’un intervalle', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E9 · Mélodie en mi♭ majeur' }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote')).toHaveCount(9);
+    await capturer(page, 'melodie-armure', info.project.name);
+
+    await page.getByRole('button', { name: 'E8 · Oreille : intervalles' }).click();
+    await expect(page.getByRole('button', { name: /Octave/ })).toBeVisible();
+    await capturer(page, 'intervalles', info.project.name);
+    await page.keyboard.press('1');
+    await expect(page.getByRole('status')).toContainText(/Juste|Réponse/);
   });
 });
