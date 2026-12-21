@@ -2,7 +2,7 @@
  * Adresse et projet du serveur : publics par nature, ils sont dans le build. Aucune clé
  * d'API ici : les droits viennent de la session de l'utilisateur et des permissions par ligne.
  */
-/** Adresse publique de l'application : l'APK y renvoie les liens de connexion. */
+/** Adresse publique de l'application : l'APK ouvre lui-même ses liens. */
 export const SITE = 'https://solfa.byj6n.fr';
 
 export const APPWRITE = {

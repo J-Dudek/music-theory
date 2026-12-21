@@ -16,10 +16,14 @@ import { Distant, ProfilEnfantEnLigne, ProfilEnLigne, SeanceSynchro } from './sy
 
 const PAR_PAGE = 100;
 
-/** Ce que porte le lien reçu par e-mail. */
-export interface LienConnexion {
+/** Désigne une demande de connexion auprès du serveur ; sans le code, elle n'ouvre rien. */
+export interface DemandeConnexion {
   userId?: string;
   tokenId?: string;
+}
+
+/** Ce que porte un lien reçu par e-mail. */
+export interface LienConnexion extends DemandeConnexion {
   secret: string;
 }
 
@@ -66,8 +70,25 @@ export class ServeurAppwrite {
     }
   }
 
-  async envoyerLien(email: string, retour: string): Promise<void> {
-    await this.compte.createMagicURLToken({ userId: ID.unique(), email, url: retour });
+  async envoyerCode(email: string): Promise<DemandeConnexion> {
+    const jeton = await this.compte.createEmailToken({ userId: ID.unique(), email });
+    return { userId: jeton.userId, tokenId: jeton.$id };
+  }
+
+  /**
+   * Les serveurs récents attendent « tokenId » et peuvent masquer le vrai « userId » ; ceux
+   * jusqu'à la 2.7 au moins refusent « tokenId » (400) sans compter d'essai.
+   */
+  async ouvrirSessionParCode(
+    { userId, tokenId }: DemandeConnexion,
+    code: string,
+  ): Promise<'ok' | 'refuse'> {
+    try {
+      return await this.ouvrirSession({ tokenId, secret: code });
+    } catch (e) {
+      if (!invalide(e)) throw e;
+      return this.ouvrirSession({ userId, secret: code });
+    }
   }
 
   /**

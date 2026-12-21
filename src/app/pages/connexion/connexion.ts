@@ -29,8 +29,8 @@ import { Synchro } from '../../infra/synchro/synchro';
         }
         @case ('echec') {
           <p role="alert">
-            Ce lien ne marche plus : il a peut-être déjà servi ou dépassé une heure. Demande-en un
-            nouveau depuis les réglages.
+            Ce lien ne marche plus : il a peut-être déjà servi ou dépassé une heure. Demande un code
+            de connexion depuis les réglages.
           </p>
           <a class="j6n-btn" routerLink="/reglages">Aller aux réglages</a>
         }

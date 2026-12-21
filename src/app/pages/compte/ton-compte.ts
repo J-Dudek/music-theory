@@ -32,7 +32,7 @@ const ENGAGEMENTS = [
   {
     icone: '✉️',
     titre: 'Sans mot de passe',
-    texte: 'Un lien de connexion arrive par e-mail : rien à retenir, rien à se faire voler.',
+    texte: 'Un code de connexion arrive par e-mail : rien à retenir, rien à se faire voler.',
   },
   {
     icone: '🗝️',
