@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creerHasard } from '../hasard/hasard';
-import { chiffrage, decouperEnMesures } from '../rythme/mesure';
+import { Chiffrage, chiffrage, decouperEnMesures } from '../rythme/mesure';
 import { additionner, duree } from '../rythme/duree';
 import { Figure, figureDe, FIGURES, lireFigures } from '../rythme/figures';
 import { genererRythme, memeRythme } from './rythmes';
@@ -80,6 +80,28 @@ describe('genererRythme avec la syncope', () => {
       }
     }
     expect(vues).toBeGreaterThan(50);
+  });
+});
+
+describe('genererRythme à 6/8', () => {
+  it('remplit la mesure par groupes de trois croches', () => {
+    const c = chiffrage(6, 8);
+    for (let graine = 0; graine < 300; graine++) {
+      const rythme = genererRythme(creerHasard(graine), {
+        chiffrage: c,
+        mesures: 2,
+        figures: ['trois-croches', 'noire-pointee', 'noire-croche', 'blanche-pointee'],
+      });
+      expect(decouperEnMesures(rythme, c)).toMatchObject({ ok: true });
+      expect(lireFigures(rythme, true)).not.toBeNull();
+    }
+  });
+
+  it('refuse une figure de l’autre famille de mesures', () => {
+    const essayer = (c: Chiffrage, figures: Figure[]) => () =>
+      genererRythme(creerHasard(1), { chiffrage: c, mesures: 1, figures });
+    expect(essayer(chiffrage(6, 8), ['deux-croches'])).toThrow(RangeError);
+    expect(essayer(QUATRE, ['noire', 'trois-croches'])).toThrow(RangeError);
   });
 });
 

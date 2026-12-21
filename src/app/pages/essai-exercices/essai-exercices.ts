@@ -108,6 +108,58 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E9 · Mélodie à 6/8',
+    exercice: {
+      type: 'lire-melodie',
+      params: {
+        cle: 'sol',
+        chiffrage: chiffrage(6, 8),
+        evenements: lireMelodie(
+          'do3:3/8 mi3:3/8 sol3:1/4 mi3:1/8 do3:3/8 re3:1/8 mi3:1/8 fa3:1/8 sol3:1/4 re3:1/8 do3:3/4',
+        ),
+        tempos: [60],
+      },
+    },
+  },
+  {
+    libelle: 'E4 · Doubles croches et triolet',
+    exercice: {
+      type: 'frapper-rythme',
+      params: {
+        chiffrage: chiffrage(4, 4),
+        mesures: 2,
+        figures: ['quatre-doubles', 'croche-deux-doubles', 'deux-doubles-croche', 'triolet'],
+        tempos: [50],
+      },
+    },
+  },
+  {
+    libelle: 'E12 · Dictée avec triolet',
+    exercice: {
+      type: 'dictee-rythmique',
+      params: {
+        chiffrage: chiffrage(2, 4),
+        mesures: 1,
+        figures: ['triolet', 'noire'],
+        tempos: [60],
+      },
+    },
+  },
+  {
+    libelle: 'E16 · Binaire ou ternaire',
+    exercice: { type: 'metre', params: { tempos: [60] } },
+  },
+  {
+    libelle: 'E17 · Lire un intervalle',
+    exercice: {
+      type: 'lire-intervalle',
+      params: {
+        cle: 'sol',
+        notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'),
+      },
+    },
+  },
+  {
     libelle: 'E10 · Doigté (trompette)',
     exercice: { type: 'doigte', params: { notes: notes('do3', 're3', 'mi3', 'fa3', 'sol3') } },
   },

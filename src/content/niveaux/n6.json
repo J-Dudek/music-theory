@@ -1,0 +1,930 @@
+{
+  "id": "n6",
+  "titre": "Le rythme avance",
+  "unites": [
+    {
+      "id": "n6-u1",
+      "titre": "Lire par groupes",
+      "lecons": [
+        {
+          "id": "n6-u1-l1",
+          "titre": "Voir un intervalle",
+          "nouveaute": "lecture:intervalle",
+          "intro": [
+            {
+              "titre": "L’écart plutôt que le nom",
+              "texte": [
+                "Un lecteur rapide regarde la distance entre deux notes. D’une ligne à l’interligne voisin : une seconde. D’une ligne à la ligne suivante : une tierce."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "fa3", "mi3", "sol3"]
+              }
+            },
+            {
+              "titre": "Plus loin",
+              "texte": [
+                "De ligne à ligne en sautant une ligne : une quinte. L’octave est le grand écart, d’une ligne à un interligne, ou l’inverse."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["mi3", "si3", "do3", "do4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-intervalle",
+              "nombre": 8,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            },
+            {
+              "type": "oreille",
+              "nombre": 2,
+              "params": {
+                "variante": "intervalle",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u1-l2",
+          "titre": "Partout sur la portée",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Même dessin, autre endroit",
+              "texte": [
+                "Une tierce a toujours la même allure, en bas comme en haut de la portée. Fie-toi au dessin."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["la2", "do3", "mi4", "sol4"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-intervalle",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+              }
+            },
+            {
+              "type": "lire-intervalle",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"]
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"],
+                "longueur": 6,
+                "limiteMs": 15000
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u1-l3",
+          "titre": "Des groupes de notes",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Trois par trois",
+              "texte": [
+                "Nomme la première note du groupe, puis laisse l’œil suivre les écarts. Tu n’as plus besoin de compter les lignes."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-suite",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+                "longueur": 9,
+                "limiteMs": 18000
+              }
+            },
+            {
+              "type": "lire-suite",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"],
+                "longueur": 6,
+                "limiteMs": 15000
+              }
+            },
+            {
+              "type": "lire-intervalle",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"]
+              }
+            },
+            {
+              "type": "dictee-notes",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"],
+                "longueur": 3,
+                "sautMax": 2,
+                "positions": {
+                  "min": -2,
+                  "max": 4
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n6-u1-bilan",
+        "titre": "Bilan : lire par groupes",
+        "exercices": [
+          {
+            "type": "lire-intervalle",
+            "nombre": 3,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol2", "la2", "si2", "do3", "ré3", "mi3", "fa3", "sol3"]
+            }
+          },
+          {
+            "type": "lire-intervalle",
+            "nombre": 4,
+            "params": {
+              "cle": "sol",
+              "notes": ["sol3", "la3", "si3", "do4", "ré4", "mi4", "fa4", "sol4"]
+            }
+          },
+          {
+            "type": "lire-suite",
+            "nombre": 3,
+            "params": {
+              "cle": "sol",
+              "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"],
+              "longueur": 9,
+              "limiteMs": 18000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6-u2",
+      "titre": "Les doubles croches",
+      "lecons": [
+        {
+          "id": "n6-u2-l1",
+          "titre": "Quatre doubles croches",
+          "nouveaute": "rythme:quatre-doubles",
+          "intro": [
+            {
+              "titre": "Quatre dans un temps",
+              "texte": [
+                "La double croche dure la moitié d’une croche. Quatre doubles croches, reliées par deux barres, remplissent un temps."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["quatre-doubles", "noire"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « dou-ble-cro-che » sur un seul temps, bien régulier."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "deux-croches", "quatre-doubles"],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "quatre-doubles"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u2-l2",
+          "titre": "Croche et deux doubles",
+          "nouveaute": "rythme:croche-deux-doubles",
+          "intro": [
+            {
+              "titre": "Une longue, deux brèves",
+              "texte": [
+                "La croche prend la première moitié du temps, les deux doubles la seconde."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["croche-deux-doubles", "noire"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « croche-dou-ble » : un son posé, puis deux rapides."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "croche-deux-doubles", "deux-croches"],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "croche-deux-doubles", "quatre-doubles", "deux-croches"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u2-l3",
+          "titre": "Deux doubles et croche",
+          "nouveaute": "rythme:deux-doubles-croche",
+          "intro": [
+            {
+              "titre": "Deux brèves, une longue",
+              "texte": ["C’est l’inverse : les deux doubles d’abord, puis la croche."],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["deux-doubles-croche", "noire"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « dou-ble-croche » : deux rapides, puis un son posé."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "deux-doubles-croche", "deux-croches"],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-doubles-croche", "croche-deux-doubles", "deux-croches"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u2-l4",
+          "titre": "Lire avec des doubles",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Dans une mélodie",
+              "texte": [
+                "Regarde le groupe entier avant de le jouer : ici, les notes rapides se répètent."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "melodie": "do3:1/16 do3:1/16 do3:1/16 do3:1/16 mi3:1/4 sol3:1/8 sol3:1/16 sol3:1/16 mi3:1/4 ré3:1/16 ré3:1/16 ré3:1/8 fa3:1/4 mi3:1/8 ré3:1/8 do3:1/4",
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": [
+                  "noire",
+                  "quatre-doubles",
+                  "croche-deux-doubles",
+                  "deux-doubles-croche"
+                ],
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "quatre-doubles", "croche-deux-doubles"],
+                "tempos": [50]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n6-u2-bilan",
+        "titre": "Bilan : les doubles croches",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 2,
+              "figures": ["noire", "quatre-doubles", "croche-deux-doubles", "deux-doubles-croche"],
+              "tempos": [50]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 1,
+              "figures": ["noire", "quatre-doubles", "croche-deux-doubles", "deux-doubles-croche"],
+              "tempos": [60],
+              "choix": 3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "2/4",
+              "melodie": "do3:1/16 do3:1/16 do3:1/16 do3:1/16 mi3:1/4 sol3:1/8 sol3:1/16 sol3:1/16 mi3:1/4 ré3:1/16 ré3:1/16 ré3:1/8 fa3:1/4 mi3:1/8 ré3:1/8 do3:1/4",
+              "tempos": [50]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6-u3",
+      "titre": "Le triolet",
+      "lecons": [
+        {
+          "id": "n6-u3-l1",
+          "titre": "Trois dans un temps",
+          "nouveaute": "rythme:triolet",
+          "intro": [
+            {
+              "titre": "Le triolet",
+              "texte": [
+                "Le petit 3 dit que trois croches se partagent un seul temps, à parts égales."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["triolet", "noire"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « tri-o-let » sur chaque temps, sans presser la fin."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 6,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "triolet"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "triolet"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u3-l2",
+          "titre": "Deux ou trois ?",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Ne pas confondre",
+              "texte": [
+                "Deux croches coupent le temps en deux, le triolet en trois. La pulsation, elle, ne bouge pas."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "2/4",
+                "figures": ["deux-croches", "triolet"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "choisir-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "triolet"],
+                "tempos": [60],
+                "choix": 3
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 2,
+                "figures": ["noire", "deux-croches", "triolet"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["noire", "deux-croches", "triolet"],
+                "tempos": [50]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u3-l3",
+          "titre": "Lire avec le triolet",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Dans une mélodie",
+              "texte": [
+                "Garde la pulsation dans le pied, et pose les trois notes du triolet bien égales au-dessus."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "melodie": "do3:1/12 ré3:1/12 mi3:1/12 fa3:1/4 sol3:1/12 sol3:1/12 sol3:1/12 mi3:1/4 fa3:1/12 mi3:1/12 ré3:1/12 mi3:1/8 ré3:1/8 do3:1/2",
+                "tempos": [50]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "4/4",
+                "mesures": 1,
+                "figures": ["noire", "blanche", "triolet"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "2/4",
+                "mesures": 1,
+                "figures": ["quatre-doubles", "triolet", "deux-croches"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n6-u3-bilan",
+        "titre": "Bilan : le triolet",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 2,
+              "figures": ["noire", "deux-croches", "triolet"],
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "mesures": 1,
+              "figures": ["noire", "deux-croches", "triolet"],
+              "tempos": [60],
+              "choix": 3
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "2/4",
+              "melodie": "do3:1/12 ré3:1/12 mi3:1/12 fa3:1/4 sol3:1/12 sol3:1/12 sol3:1/12 mi3:1/4 fa3:1/12 mi3:1/12 ré3:1/12 mi3:1/8 ré3:1/8 do3:1/2",
+              "tempos": [50]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6-u4",
+      "titre": "La mesure à 6/8",
+      "lecons": [
+        {
+          "id": "n6-u4-l1",
+          "titre": "Six croches, deux temps",
+          "nouveaute": "rythme:trois-croches",
+          "intro": [
+            {
+              "titre": "La mesure à 6/8",
+              "texte": [
+                "Six croches par mesure, groupées par trois : on bat seulement deux temps. La blanche pointée remplit toute la mesure."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "6/8",
+                "figures": ["trois-croches", "trois-croches", "blanche-pointee"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Dis « un-et-a, deux-et-a » : le métronome ne bat que « un » et « deux »."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 6,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["trois-croches", "blanche-pointee"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["trois-croches", "blanche-pointee"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u4-l2",
+          "titre": "Un temps entier",
+          "nouveaute": "rythme:noire-pointee",
+          "intro": [
+            {
+              "titre": "La noire pointée",
+              "texte": ["À 6/8, la noire pointée dure trois croches : exactement un temps."],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "6/8",
+                "figures": ["noire-pointee", "trois-croches"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["trois-croches", "noire-pointee", "blanche-pointee"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 1,
+                "figures": ["trois-croches", "noire-pointee", "blanche-pointee"],
+                "tempos": [60],
+                "choix": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u4-l3",
+          "titre": "Noire et croche",
+          "nouveaute": "rythme:noire-croche",
+          "intro": [
+            {
+              "titre": "Le balancement",
+              "texte": [
+                "Une noire, puis une croche : longue, brève, longue, brève. C’est l’allure des berceuses et des rondes."
+              ],
+              "illustration": {
+                "type": "rythme",
+                "chiffrage": "6/8",
+                "figures": ["noire-croche", "noire-croche"]
+              }
+            },
+            {
+              "titre": "Pour compter",
+              "texte": ["Sur « un-et-a », frappe « un » et « a »."]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["noire-croche", "noire-pointee", "trois-croches"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "choisir-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 1,
+                "figures": ["noire-croche", "noire-pointee", "trois-croches"],
+                "tempos": [60],
+                "choix": 3
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 1,
+                "figures": ["noire-croche", "noire-pointee", "trois-croches"],
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u4-l4",
+          "titre": "Binaire ou ternaire",
+          "nouveaute": "oreille:metre",
+          "intro": [
+            {
+              "titre": "Deux familles",
+              "texte": [
+                "Quand le temps se partage en deux, la musique est binaire, comme une marche. Quand il se partage en trois, elle est ternaire : elle se balance."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "metre",
+              "nombre": 8,
+              "params": {
+                "tempos": [60, 66, 72]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 2,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["trois-croches", "noire-pointee", "noire-croche", "blanche-pointee"],
+                "tempos": [60]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n6-u4-l5",
+          "titre": "Lire à 6/8",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Dans une mélodie",
+              "texte": [
+                "Repère d’abord les deux temps de chaque mesure : les barres qui relient les croches te les montrent."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "6/8",
+                "melodie": "do3:3/8 mi3:3/8 sol3:1/4 mi3:1/8 do3:3/8 ré3:1/8 mi3:1/8 fa3:1/8 sol3:1/4 ré3:1/8 do3:3/4",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 2,
+                "figures": ["trois-croches", "noire-pointee", "noire-croche", "blanche-pointee"],
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "dictee-rythmique",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "6/8",
+                "mesures": 1,
+                "figures": ["noire-croche", "noire-pointee", "trois-croches"],
+                "tempos": [60]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n6-u4-bilan",
+        "titre": "Bilan : la mesure à 6/8",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "6/8",
+              "mesures": 2,
+              "figures": ["trois-croches", "noire-pointee", "noire-croche", "blanche-pointee"],
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "choisir-rythme",
+            "nombre": 3,
+            "params": {
+              "chiffrage": "6/8",
+              "mesures": 1,
+              "figures": ["noire-croche", "noire-pointee", "trois-croches"],
+              "tempos": [60],
+              "choix": 3
+            }
+          },
+          {
+            "type": "metre",
+            "nombre": 3,
+            "params": {
+              "tempos": [60, 72]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "6/8",
+              "melodie": "do3:3/8 mi3:3/8 sol3:1/4 mi3:1/8 do3:3/8 ré3:1/8 mi3:1/8 fa3:1/8 sol3:1/4 ré3:1/8 do3:3/4",
+              "tempos": [60]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n6-defi",
+    "titre": "Défi : une ronde à 6/8",
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "« Row, Row, Row Your Boat », une ronde américaine du XIXe siècle, en entier. Toutes les figures du 6/8 y sont : laisse-toi balancer."
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "6/8",
+          "melodie": "do3:3/8 do3:3/8 do3:1/4 ré3:1/8 mi3:3/8 mi3:1/4 ré3:1/8 mi3:1/4 fa3:1/8 sol3:3/4 do4:1/8 do4:1/8 do4:1/8 sol3:1/8 sol3:1/8 sol3:1/8 mi3:1/8 mi3:1/8 mi3:1/8 do3:1/8 do3:1/8 do3:1/8 sol3:1/4 fa3:1/8 mi3:1/4 ré3:1/8 do3:3/4",
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 3,
+        "params": {
+          "chiffrage": "6/8",
+          "mesures": 2,
+          "figures": ["trois-croches", "noire-pointee", "noire-croche", "blanche-pointee"],
+          "tempos": [60]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 2,
+        "params": {
+          "chiffrage": "2/4",
+          "mesures": 2,
+          "figures": ["quatre-doubles", "triolet", "noire"],
+          "tempos": [50]
+        }
+      },
+      {
+        "type": "lire-intervalle",
+        "nombre": 3,
+        "params": {
+          "cle": "sol",
+          "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+        }
+      },
+      {
+        "type": "metre",
+        "nombre": 2,
+        "params": {
+          "tempos": [60, 72]
+        }
+      }
+    ]
+  }
+}

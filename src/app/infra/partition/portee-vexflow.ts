@@ -11,10 +11,23 @@ export function chargerVexflow(): Promise<ModuleVexflow> {
     const url = new URL('polices/bravura.woff2', document.baseURI).href;
     await vf.Font.load('Bravura', url, { display: 'block' });
     vf.VexFlow.setFonts('Bravura');
+    // VexFlow impose des hampes noires, illisibles en sombre : elles suivent la couleur du texte.
+    vf.MetricsDefaults['Stem'].strokeStyle = 'currentColor';
+    vf.Metrics.clear('Stem');
     return vf;
   })();
   chargement.catch(() => (chargement = null));
   return chargement;
+}
+
+type Contexte = ReturnType<InstanceType<ModuleVexflow['Renderer']>['getContext']>;
+
+/** La couleur vient du CSS (color), pour suivre le thème clair ou sombre. */
+export function suivreLeTexte(contexte: Contexte): void {
+  contexte.setFillStyle('currentColor');
+  contexte.setStrokeStyle('currentColor');
+  // Sans style par défaut, VexFlow dessine les lignes supplémentaires en gris foncé.
+  contexte.setDefaultStyle({ fillStyle: 'currentColor', strokeStyle: 'currentColor' });
 }
 
 const LETTRE: Record<NomNote, string> = {
@@ -89,9 +102,7 @@ export async function dessinerPortee(
   renderer.resize(options.largeurPx, Math.ceil(lignes.length * HAUTEUR_LIGNE * echelle));
   const contexte = renderer.getContext();
   contexte.scale(echelle, echelle);
-  // La couleur vient du CSS (color), pour suivre le thème clair ou sombre.
-  contexte.setFillStyle('currentColor');
-  contexte.setStrokeStyle('currentColor');
+  suivreLeTexte(contexte);
 
   const svg = conteneur.querySelector('svg') as SVGSVGElement;
   const dessinees: NoteDessinee[] = [];

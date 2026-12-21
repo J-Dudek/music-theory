@@ -68,3 +68,34 @@ describe('lireFigures', () => {
     expect(lireFigures([{ type: 'note', hauteur: HAUTEUR_RYTHME, duree: CROCHE }])).toBeNull();
   });
 });
+
+describe('lireFigures selon la mesure', () => {
+  const lire = (figures: Figure[], compose?: boolean) =>
+    lireFigures(
+      figures.flatMap((f) => evenementsDe(f)),
+      compose,
+    )?.map((l) => l.figure);
+
+  it('relit doubles croches et triolet en mesure simple', () => {
+    const figures: Figure[] = [
+      'deux-croches',
+      'quatre-doubles',
+      'croche-deux-doubles',
+      'deux-doubles-croche',
+      'triolet',
+      'noire',
+      'deux-croches',
+      'deux-croches',
+    ];
+    expect(lire(figures)).toEqual(figures);
+  });
+
+  it('groupe les croches par trois en mesure composée', () => {
+    const figures: Figure[] = ['noire-pointee', 'trois-croches', 'noire-croche', 'trois-croches'];
+    expect(lire(figures, true)).toEqual(figures);
+    expect(lire(['blanche-pointee', 'noire-pointee'], true)).toEqual([
+      'blanche-pointee',
+      'noire-pointee',
+    ]);
+  });
+});

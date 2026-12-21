@@ -1,7 +1,7 @@
 import { Hasard } from '../hasard/hasard';
 import { additionner, comparer, Duree, duree, egales } from '../rythme/duree';
-import { evenementsDe, Figure, FIGURES } from '../rythme/figures';
-import { Chiffrage, dureeMesure, Evenement } from '../rythme/mesure';
+import { evenementsDe, Figure, figureAdmise, FIGURES } from '../rythme/figures';
+import { Chiffrage, dureeMesure, estCompose, Evenement } from '../rythme/mesure';
 
 export interface ParamsRythme {
   chiffrage: Chiffrage;
@@ -53,6 +53,10 @@ export function genererRythme(
 ): Evenement[] {
   if (!Number.isInteger(mesures) || mesures < 1) throw new RangeError('Au moins une mesure.');
   if (figures.length === 0) throw new RangeError('Au moins une figure.');
+  const etrangere = figures.find((f) => !figureAdmise(f, estCompose(chiffrage)));
+  if (etrangere) {
+    throw new RangeError(`${etrangere} ne va pas à ${chiffrage.temps}/${chiffrage.unite}.`);
+  }
   if (liaisons && mesures < 2) throw new RangeError('Une liaison demande deux mesures.');
   // La pause remplit à elle seule une mesure entière : elle se place à part.
   const pause = figures.includes('pause') && egales(FIGURES.pause.duree, dureeMesure(chiffrage));

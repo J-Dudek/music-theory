@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { capturer } from './outils';
+import { capturer, regler } from './outils';
 
 test.describe('banc d’essai des exercices de la phase 2', () => {
   test.beforeEach(async ({ page }) => {
@@ -172,4 +172,99 @@ test.describe('niveau 5', () => {
     await page.keyboard.press('1');
     await expect(page.getByRole('status')).toContainText(/Juste|Réponse/);
   });
+});
+
+test.describe('niveau 6', () => {
+  test('6/8 : deux temps battus, croches groupées par trois', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E9 · Mélodie à 6/8' }).click();
+    await expect(page.getByText('60 à la noire pointée')).toBeVisible();
+    await expect(page.locator('app-zone-frappe .point')).toHaveCount(2);
+    await expect(page.locator('app-rythme-ecrit .vf-beam')).toHaveCount(1);
+    await capturer(page, 'melodie-6-8', info.project.name);
+  });
+
+  test('doubles croches et triolets s’écrivent, même en dictée', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E4 · Doubles croches et triolet' }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-beam')).toHaveCount(8);
+    await capturer(page, 'doubles-triolet', info.project.name);
+
+    await page.getByRole('button', { name: 'E12 · Dictée avec triolet' }).click();
+    await page.getByRole('button', { name: /Triolet/ }).click();
+    await expect(page.locator('app-rythme-ecrit .vf-stavenote')).toHaveCount(3);
+    await page.keyboard.press('1');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toBeVisible();
+    // Le « 3 » sous la poutre tient en entier dans le dessin.
+    // On compare les lignes de base : la boîte d'un glyphe musical déborde largement de son tracé.
+    const marges = await page.locator('app-rythme-ecrit svg').evaluateAll((dessins) =>
+      dessins.map((svg) => {
+        const bas = [...svg.querySelectorAll('text')].map((t) => {
+          const base = new DOMPoint(0, t.getStartPositionOfChar(0).y);
+          return base.matrixTransform(t.getScreenCTM() ?? undefined).y;
+        });
+        return svg.getBoundingClientRect().bottom - Math.max(...bas);
+      }),
+    );
+    expect(marges).toHaveLength(2);
+    for (const marge of marges) expect(marge).toBeGreaterThanOrEqual(0);
+    await capturer(page, 'dictee-triolet', info.project.name);
+  });
+
+  test('binaire ou ternaire, puis un intervalle lu', async ({ page }, info) => {
+    await page.goto('/essai/exercices');
+    await page.getByRole('button', { name: 'E16 · Binaire ou ternaire' }).click();
+    await page.getByRole('button', { name: 'Écouter' }).click();
+    await page.keyboard.press('2');
+    await expect(page.getByRole('status')).toContainText(/Juste|le temps se partage/);
+    await capturer(page, 'metre', info.project.name);
+
+    await page.getByRole('button', { name: 'E17 · Lire un intervalle' }).click();
+    await expect(page.locator('app-portee-notes .vf-stavenote')).toHaveCount(2);
+    await capturer(page, 'lire-intervalle', info.project.name);
+    await page.keyboard.press('1');
+    await expect(page.getByRole('status')).toContainText(/Juste|Réponse/);
+  });
+});
+
+test('en sombre, tout le tracé suit la couleur du texte et la consigne est centrée', async ({
+  page,
+}, info) => {
+  await page.goto('/');
+  await regler(page, 'Ado', 'Sombre');
+  await page.goto('/essai/exercices');
+  for (const exercice of ['E4 · Doubles croches et triolet', 'E17 · Lire un intervalle']) {
+    await page.getByRole('button', { name: exercice }).click();
+    await expect(page.locator('app-question .vf-stavenote').first()).toBeAttached();
+    const intrus = await page
+      .locator('app-question svg')
+      .first()
+      .evaluate((svg) => {
+        const encre = getComputedStyle(svg).color;
+        return [...svg.querySelectorAll('path, rect, text')]
+          .flatMap((e) => {
+            const { fill, stroke } = getComputedStyle(e);
+            return [fill, stroke].map((c) => `${e.parentElement?.getAttribute('class')} ${c}`);
+          })
+          .filter((c) => !c.endsWith(encre) && !/ (none|rgba\(0, 0, 0, 0\))$/.test(c));
+      });
+    expect([...new Set(intrus)]).toEqual([]);
+  }
+
+  await page.getByRole('button', { name: 'E16 · Binaire ou ternaire' }).click();
+  await page.getByRole('button', { name: 'Écouter' }).click();
+  await page.keyboard.press('2');
+  await expect(page.getByRole('status')).toBeVisible();
+  const milieu = (e: Element) => {
+    const texte = document.createRange();
+    texte.selectNodeContents(e);
+    const { left, right } = texte.getBoundingClientRect();
+    return (left + right) / 2;
+  };
+  const cadre = await page.locator('app-question').boundingBox();
+  const attendu = (cadre?.x ?? 0) + (cadre?.width ?? 0) / 2;
+  const consigne = await page.locator('.consigne').evaluate(milieu);
+  expect(Math.abs(consigne - attendu)).toBeLessThan(3);
+  await capturer(page, 'metre-sombre', info.project.name);
 });

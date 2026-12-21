@@ -11,7 +11,7 @@ import {
   somme,
 } from '../../rythme/duree';
 import { evenementsDe, Figure, FIGURES, lireFigures } from '../../rythme/figures';
-import { Chiffrage, dureeMesure, Evenement } from '../../rythme/mesure';
+import { Chiffrage, dureeMesure, estCompose, Evenement, pulsationDe } from '../../rythme/mesure';
 import { verifierTempos } from '../frappes';
 import { genererRythme, memeRythme } from '../rythmes';
 import { Generateur } from '../types';
@@ -80,7 +80,7 @@ export function sonsDeLaDictee(
   bpm: number,
   c: Chiffrage,
 ): { debutMs: number; dureeMs: number }[] {
-  const tempo = { bpm, unite: duree(1, c.unite) };
+  const tempo = { bpm, unite: pulsationDe(c).unite };
   let instantMs = 0;
   return rythme.flatMap((e) => {
     const debutMs = instantMs;
@@ -113,7 +113,11 @@ export const dicteeRythmique: Generateur<
   corriger(question, { figures, tempsMs }) {
     const ecrit = figures.flatMap((f) => evenementsDe(f));
     const reussi = memeRythme(ecrit, question.rythme);
-    const ids = new Set((lireFigures(question.rythme) ?? []).map((l) => `rythme:${l.figure}`));
+    const ids = new Set(
+      (lireFigures(question.rythme, estCompose(question.chiffrage)) ?? []).map(
+        (l) => `rythme:${l.figure}`,
+      ),
+    );
     return {
       score: reussi ? 1 : 0,
       competences: [...ids].map((id) =>

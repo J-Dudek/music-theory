@@ -14,6 +14,13 @@ const FIGURES: Record<string, string> = {
   'demi-soupir': 'le demi-soupir',
   'noire-pointee-croche': 'la noire pointée',
   syncope: 'la syncope',
+  'quatre-doubles': 'les doubles croches',
+  'croche-deux-doubles': 'la croche et deux doubles',
+  'deux-doubles-croche': 'les deux doubles et croche',
+  triolet: 'le triolet',
+  'trois-croches': 'les trois croches à 6/8',
+  'noire-pointee': 'la noire pointée à 6/8',
+  'noire-croche': 'la noire et croche à 6/8',
   liaison: 'la liaison',
   pulsation: 'la pulsation',
 };
@@ -29,6 +36,7 @@ const OREILLE: Record<string, string> = {
   mouvement: 'les notes voisines et les sauts',
   ton: 'les tons et demi-tons',
   intervalle: 'les intervalles',
+  metre: 'le binaire et le ternaire',
 };
 
 /** « sib » → « si♭ » ; l'octave n'est pas dite, le contexte suffit. */
@@ -57,6 +65,7 @@ export function libelleCompetence(id: string): string {
   if (famille === 'rythme') return FIGURES[nom ?? ''] ?? nom ?? id;
   if (famille === 'portee') return PORTEE[nom ?? ''] ?? nom ?? id;
   if (famille === 'oreille') return OREILLE[nom ?? ''] ?? id;
+  if (id === 'lecture:intervalle') return 'la lecture des intervalles';
   if (famille === 'doigte') return `le doigté du ${nomAltere(nom ?? '')}`;
   return id;
 }

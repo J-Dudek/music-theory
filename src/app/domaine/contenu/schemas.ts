@@ -18,6 +18,13 @@ const figure = z.enum([
   'demi-soupir',
   'noire-pointee-croche',
   'syncope',
+  'quatre-doubles',
+  'croche-deux-doubles',
+  'deux-doubles-croche',
+  'triolet',
+  'trois-croches',
+  'noire-pointee',
+  'noire-croche',
 ]);
 const notes = z.array(z.string()).min(1);
 const tempos = z.array(z.number()).min(1);
@@ -100,6 +107,16 @@ export const schemaExercice = z.discriminatedUnion('type', [
       variante: z.enum(['hauteur', 'mouvement', 'ton', 'intervalle']),
       notes,
     }),
+  }),
+  z.strictObject({
+    type: z.literal('metre'),
+    nombre,
+    params: z.strictObject({ tempos }),
+  }),
+  z.strictObject({
+    type: z.literal('lire-intervalle'),
+    nombre,
+    params: z.strictObject({ cle, notes }),
   }),
   z.strictObject({
     type: z.literal('lire-melodie'),
