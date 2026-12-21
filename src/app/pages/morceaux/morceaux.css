@@ -98,3 +98,20 @@ h3 {
   font-size: var(--j6n-text-lg);
   font-weight: 700;
 }
+
+.tempo {
+  display: flex;
+  gap: var(--j6n-space-2);
+}
+
+.tempo__champ {
+  width: 5.5rem;
+  min-height: var(--solfa-cible-tactile);
+  text-align: center;
+}
+
+.tempo__pas {
+  min-width: var(--solfa-cible-tactile);
+  padding-inline: 0;
+  justify-content: center;
+}

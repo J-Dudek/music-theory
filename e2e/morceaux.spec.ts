@@ -76,7 +76,7 @@ test.describe('tes morceaux', () => {
 
     await page.getByRole('button', { name: 'Mesures 1 à 4' }).click();
     await expect(page.getByRole('link', { name: 'Aller au contenu' })).not.toBeInViewport();
-    await page.getByLabel('Tempo (à la noire)').selectOption('132');
+    await page.getByLabel('Tempo (à la noire)').fill('132');
     await expect(page.getByText('(132 à la noire)')).toBeVisible();
     await page.getByRole('button', { name: 'Écouter le passage' }).click();
     await expect(page.locator('app-rythme-ecrit svg .vf-stavenote')).toHaveCount(11);
@@ -118,7 +118,7 @@ test.describe('tes morceaux', () => {
     await page.getByRole('button', { name: 'Lire d’une traite' }).click();
     await expect(page.getByRole('heading', { name: 'Mesures 1 à 24' })).toBeVisible();
     await expect(page.locator('app-rythme-ecrit svg .vf-stavenote')).toHaveCount(66);
-    await page.getByLabel('Tempo (à la noire)').selectOption('132');
+    await page.getByLabel('Tempo (à la noire)').fill('132');
     await expect(page.getByText('(132 à la noire)')).toBeVisible();
     // Sans descendre jusqu'en bas de la partition.
     const commencer = page.getByRole('button', { name: /commencer/i });
@@ -144,6 +144,32 @@ test.describe('tes morceaux', () => {
     await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-suivi.png` });
     await page.getByRole('button', { name: 'Toute la partition' }).click();
     await expect(page.getByRole('heading', { name: 'La partition' })).toBeVisible();
+  });
+
+  test('le tempo se règle à la main', async ({ page }, info) => {
+    await page.goto('/morceaux');
+    await importer(page, longuePartition(4));
+    await page.getByRole('button', { name: 'Lire d’une traite' }).click();
+    const champ = page.getByLabel('Tempo (à la noire)');
+    await page.getByRole('button', { name: 'Accélérer' }).click();
+    await expect(champ).toHaveValue('65');
+    await champ.fill('93');
+    await expect(page.getByText('(93 à la noire)')).toBeVisible();
+    await capturer(page, 'morceau-tempo', info.project.name);
+    // Hors bornes, puis vide : on corrige en sortant du champ.
+    await champ.fill('999');
+    await champ.blur();
+    await expect(champ).toHaveValue('240');
+    await expect(page.getByRole('button', { name: 'Accélérer' })).toBeDisabled();
+    await champ.fill('');
+    await champ.blur();
+    await expect(champ).toHaveValue('240');
+    // Taper puis lancer aussitôt : un seul toucher suffit.
+    await champ.fill('');
+    await champ.pressSequentially('118');
+    await page.getByRole('button', { name: /commencer/i }).click();
+    await expect(page.getByRole('group', { name: 'Noms des notes' })).toBeVisible();
+    await expect(page.getByText('(118 à la noire)')).toBeVisible();
   });
 
   test('au micro, la partition avance à chaque note juste', async ({ page }, info) => {

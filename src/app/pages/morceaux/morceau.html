@@ -28,16 +28,38 @@
         }
         <div class="j6n-field">
           <label class="j6n-label" for="tempo">Tempo ({{ battue() }})</label>
-          <select
-            id="tempo"
-            class="j6n-select"
-            [ngModel]="bpm()"
-            (ngModelChange)="choisirTempo($event)"
-          >
-            @for (t of tempos; track t) {
-              <option [ngValue]="t">{{ t }}</option>
-            }
-          </select>
+          <div class="tempo">
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary tempo__pas"
+              aria-label="Ralentir"
+              [disabled]="bpm() <= tempoMin"
+              (click)="changerTempo(-pasTempo)"
+            >
+              −
+            </button>
+            <input
+              #champTempo
+              id="tempo"
+              class="j6n-input tempo__champ"
+              type="number"
+              inputmode="numeric"
+              [min]="tempoMin"
+              [max]="tempoMax"
+              [value]="bpm()"
+              (input)="saisirTempo(champTempo)"
+              (change)="finirTempo(champTempo)"
+            />
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary tempo__pas"
+              aria-label="Accélérer"
+              [disabled]="bpm() >= tempoMax"
+              (click)="changerTempo(pasTempo)"
+            >
+              +
+            </button>
+          </div>
         </div>
         <button type="button" class="j6n-btn j6n-btn--secondary" (click)="ecouter()">
           {{ entier() === null ? 'Écouter le passage' : 'Écouter' }}
