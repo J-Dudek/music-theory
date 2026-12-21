@@ -45,7 +45,7 @@ const ENGAGEMENTS = [
   selector: 'app-ton-compte',
   imports: [FormsModule, RouterLink, Compte],
   templateUrl: './ton-compte.html',
-  styleUrl: './ton-compte.css',
+  styleUrls: ['../page.css', './ton-compte.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TonCompte {

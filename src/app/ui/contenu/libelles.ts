@@ -2,6 +2,8 @@ import { NOM_AFFICHE } from '../exercices/question';
 import { nomsDuMidi } from '../../domaine/accordage/accordage';
 import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
+import type { SeanceEnregistree } from '../../domaine/seance/journal';
+import { VERSION_CONTENU } from '../../../content/parcours';
 
 const FIGURES: Record<string, string> = {
   ronde: 'la ronde',
@@ -137,4 +139,20 @@ export function nomJoue(midiReel: number, transposition: number): string {
   return nomsDuMidi(Math.round(midiReel) - transposition)
     .map(libelleNote)
     .join(' ou ');
+}
+
+/** Ligne du journal pour une séance commencée à `debutMs` et finie maintenant. */
+export function seanceFinie(
+  leconId: string,
+  debutMs: number,
+  resultats: SeanceEnregistree['resultats'],
+): SeanceEnregistree {
+  return {
+    id: nouvelIdentifiant(),
+    leconId,
+    debutMs,
+    dureeS: Math.round((Date.now() - debutMs) / 1000),
+    versionContenu: VERSION_CONTENU,
+    resultats,
+  };
 }

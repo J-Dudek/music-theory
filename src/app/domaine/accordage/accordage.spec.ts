@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libelleNote } from '../notes/hauteur';
-import { etatAccord, lireFrequence, mediane, midiExact, nomsDuMidi } from './accordage';
+import { etatAccord, lireFrequence, midiExact, nomsDuMidi } from './accordage';
 
 describe('accordage', () => {
   it('donne la hauteur exacte, entre deux notes s’il le faut', () => {
@@ -50,11 +50,5 @@ describe('accordage', () => {
     expect(etatAccord(5)).toBe('juste');
     expect(etatAccord(6)).toBe('haut');
     expect(etatAccord(12, 15)).toBe('juste');
-  });
-
-  it('la médiane écarte une mesure aberrante', () => {
-    expect(mediane([440, 441, 880, 439, 440])).toBe(440);
-    expect(mediane([1, 2, 3, 4])).toBe(2.5);
-    expect(mediane([])).toBeNull();
   });
 });

@@ -1,9 +1,6 @@
 :host {
-  display: grid;
+  --page-largeur: 44rem;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--j6n-space-5);
-  max-width: 44rem;
-  margin-inline: auto;
 }
 
 .entete,
@@ -20,19 +17,11 @@ p {
   overflow-wrap: anywhere;
 }
 
-h1 {
-  font-size: var(--j6n-text-2xl);
-}
-
 h2 {
   font-size: var(--j6n-text-xl);
 }
 
 h3 {
-  font-size: var(--j6n-text-lg);
-}
-
-.chapo {
   font-size: var(--j6n-text-lg);
 }
 

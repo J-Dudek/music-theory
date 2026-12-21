@@ -15,7 +15,7 @@ import { nouvelIdentifiant } from '../../ui/contenu/libelles';
   selector: 'app-morceaux',
   imports: [RouterLink],
   templateUrl: './morceaux.html',
-  styleUrl: './morceaux.css',
+  styleUrls: ['../page.css', './morceaux.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Morceaux {

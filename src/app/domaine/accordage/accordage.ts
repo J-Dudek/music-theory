@@ -72,12 +72,3 @@ export function etatAccord(cents: number, tolerance = TOLERANCE_CENTS): EtatAcco
   if (cents > tolerance) return 'haut';
   return 'juste';
 }
-
-export function mediane(valeurs: readonly number[]): number | null {
-  if (valeurs.length === 0) return null;
-  const triees = [...valeurs].sort((a, b) => a - b);
-  const milieu = Math.floor(triees.length / 2);
-  return triees.length % 2 === 1
-    ? (triees[milieu] as number)
-    : ((triees[milieu - 1] as number) + (triees[milieu] as number)) / 2;
-}

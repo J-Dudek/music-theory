@@ -42,21 +42,20 @@ export class ClavierPiano {
   readonly touche = output<number>();
 
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
-  protected readonly touches = computed(() =>
-    touchesDuClavier(this.premier(), this.dernier()).map((t) => ({
+  /** Blanches puis noires ; une noire se place à cheval sur la limite entre deux blanches. */
+  protected readonly touches = computed(() => {
+    const toutes = touchesDuClavier(this.premier(), this.dernier()).map((t) => ({
       ...t,
       libelle: libelleTouche(t.midi),
       repere: t.midi % 12 === 0 ? `do${Math.floor(t.midi / 12) - 2}` : null,
-    })),
-  );
-  protected readonly blanches = computed(() => this.touches().filter((t) => !t.noire));
-  /** Une noire se place à cheval sur la limite entre deux blanches. */
-  protected readonly noires = computed(() => {
-    const blanches = this.blanches();
-    return this.touches()
+    }));
+    const blanches = toutes.filter((t) => !t.noire);
+    const noires = toutes
       .filter((t) => t.noire)
       .map((t) => ({ ...t, apres: blanches.filter((b) => b.midi < t.midi).length }));
+    return [...blanches.map((t) => ({ ...t, apres: null })), ...noires];
   });
+  protected readonly nombreBlanches = computed(() => this.touches().filter((t) => !t.noire).length);
   protected readonly focus = signal<number | null>(null);
   protected readonly cible = computed(() => this.focus() ?? this.premier());
 

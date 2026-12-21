@@ -59,17 +59,7 @@
       </button>
     }
 
-    @switch (micro.etat()) {
-      @case ('refuse') {
-        <p role="alert">
-          Le micro n’est pas autorisé. Tu peux le permettre dans les réglages du navigateur ou du
-          téléphone, puis réessayer.
-        </p>
-      }
-      @case ('indisponible') {
-        <p role="alert">Aucun micro n’est disponible sur cet appareil ou dans ce navigateur.</p>
-      }
-    }
+    <app-etat-micro />
   </section>
 
   <section class="j6n-card bloc">

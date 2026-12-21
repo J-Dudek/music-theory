@@ -1,28 +1,6 @@
 :host {
-  display: grid;
+  --page-largeur: 40rem;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--j6n-space-5);
-  max-width: 40rem;
-  margin-inline: auto;
-}
-
-.entete {
-  display: grid;
-  gap: var(--j6n-space-2);
-}
-
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-h1 {
-  font-size: var(--j6n-text-2xl);
-}
-
-.chapo {
-  font-size: var(--j6n-text-lg);
 }
 
 .bloc {

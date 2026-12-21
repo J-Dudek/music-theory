@@ -11,7 +11,7 @@ import { Parcours } from '../../ui/contenu/parcours';
   selector: 'app-cle-de-fa',
   imports: [RouterLink, NgTemplateOutlet, PorteeNotes],
   templateUrl: './cle-de-fa.html',
-  styleUrls: ['../../ui/parcours/etapes.css', './cle-de-fa.css'],
+  styleUrls: ['../page.css', '../../ui/parcours/etapes.css', './cle-de-fa.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CleDeFa {

@@ -16,12 +16,11 @@ import { RouterLink } from '@angular/router';
 import { illustrationDe } from '../../domaine/contenu/convertir';
 import { composerSeance, QuestionPrevue } from '../../domaine/seance/composer';
 import { Journal } from '../../infra/stockage/journal';
-import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
-import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { graineAuHasard, libelleCompetence, seanceFinie } from '../../ui/contenu/libelles';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { InvitationCompte } from '../../ui/compte/invitation';
 import { bilanSeance, verdict } from '../../ui/contenu/ton';
@@ -181,21 +180,18 @@ export class Seance {
   }
 
   private async enregistrer(): Promise<void> {
-    const id = nouvelIdentifiant();
     const questions = this.questions();
+    const seance = seanceFinie(
+      this.id(),
+      this.debutMs,
+      this.corrections().map((c, i) => ({
+        type: (questions[i] as QuestionPrevue).question.type,
+        resultat: c.resultat,
+      })),
+    );
     try {
-      await this.journal.ajouter({
-        id,
-        leconId: this.id(),
-        debutMs: this.debutMs,
-        dureeS: Math.round((Date.now() - this.debutMs) / 1000),
-        versionContenu: VERSION_CONTENU,
-        resultats: this.corrections().map((c, i) => ({
-          type: (questions[i] as QuestionPrevue).question.type,
-          resultat: c.resultat,
-        })),
-      });
-      this.xpGagne.set(this.parcours.bilan().xpParSeance.get(id) ?? null);
+      await this.journal.ajouter(seance);
+      this.xpGagne.set(this.parcours.bilan().xpParSeance.get(seance.id) ?? null);
       this.enregistrement.set('fait');
     } catch (erreur) {
       console.error(erreur);

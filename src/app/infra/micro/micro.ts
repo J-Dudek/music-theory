@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { PitchDetector } from 'pitchy';
-import { mediane } from '../../domaine/accordage/accordage';
+import { mediane } from '../../domaine/rythme/statistiques';
 import { EtatNiveau, NIVEAU_MUET, suivreNiveau } from '../../domaine/accordage/attaque';
 import { HorlogeAudio } from '../audio/horloge';
 

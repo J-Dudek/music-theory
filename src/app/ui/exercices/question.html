@@ -24,24 +24,7 @@
       }
     </div>
   }
-  <div class="choix" role="group" aria-label="Noms de notes">
-    @for (nom of q.choix; track nom; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && nom === q.note.nom"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ nomAffiche[nom] }}{{ q.alterations ? signeChoisi() : '' }}
-        @if (verrouillee() && nom === q.note.nom) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Noms de notes' }" />
 } @else if (placer(); as q) {
   <p class="consigne">
     Place le <strong>{{ nomComplet(q.note) }}</strong> sur la portée.
@@ -81,24 +64,7 @@
     [cle]="q.cle"
     libelle="Deux notes sur la portée"
   />
-  <div class="choix" role="group" aria-label="Sens">
-    @for (s of q.choix; track s; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && s === sensAttendu()"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ sensAffiche[s] }}
-        @if (verrouillee() && s === sensAttendu()) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Sens' }" />
 } @else if (battre(); as q) {
   <p class="consigne">Frappe chaque temps avec le métronome ({{ q.bpm }} à la noire).</p>
   <app-zone-frappe
@@ -160,24 +126,12 @@
     [courant]="verrouillee() ? q.trou : null"
     libelle="Une mesure à laquelle il manque une figure"
   />
-  <div class="choix choix--figures" role="group" aria-label="Figures proposées">
-    @for (figure of q.choix; track figure; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && i === q.bonne"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ figureAffiche[figure] }}
-        @if (verrouillee() && i === q.bonne) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container
+    *ngTemplateOutlet="
+      boutonsDeChoix;
+      context: { groupe: 'Figures proposées', variante: 'choix--figures' }
+    "
+  />
 } @else if (suite(); as q) {
   <p class="consigne">Nomme les notes dans l’ordre, le plus vite possible.</p>
   <app-portee-notes
@@ -232,47 +186,13 @@
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterNotes()">
     Écouter
   </button>
-  <div class="choix" role="group" aria-label="Réponses">
-    @for (c of q.choix; track c; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && c === entenduAttendu()"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ entenduAffiche[c] }}
-        @if (verrouillee() && c === entenduAttendu()) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
 } @else if (partage(); as q) {
   <p class="consigne">Écoute : après les clics, le temps se partage en deux ou en trois ?</p>
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMetre()">
     Écouter
   </button>
-  <div class="choix" role="group" aria-label="Réponses">
-    @for (m of q.choix; track m; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && m === q.reponse"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ metreAffiche[m].nom }}
-        @if (verrouillee() && m === q.reponse) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
   @if (verrouillee()) {
     <app-rythme-ecrit
       [chiffrage]="q.chiffrage"
@@ -288,24 +208,7 @@
     [cle]="q.cle"
     libelle="Deux notes sur la portée"
   />
-  <div class="choix" role="group" aria-label="Réponses">
-    @for (c of q.choix; track c; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && i === q.bonne"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ entenduAffiche[c] }}
-        @if (verrouillee() && i === q.bonne) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
 } @else if (couleur(); as q) {
   <p class="consigne">
     @if (q.forme === 'gamme') {
@@ -315,24 +218,7 @@
     }
   </p>
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMode()">Écouter</button>
-  <div class="choix" role="group" aria-label="Réponses">
-    @for (m of q.choix; track m; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && m === q.reponse"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ modeAffiche[m].nom }}
-        @if (verrouillee() && m === q.reponse) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
   @if (verrouillee()) {
     <app-portee-notes [hauteurs]="q.notes" libelle="Les notes qui étaient jouées" />
   }
@@ -353,24 +239,9 @@
       Écouter
     </button>
   }
-  <div class="choix choix--phrases" role="group" aria-label="Réponses">
-    @for (s of q.choix; track s; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && i === q.bonne"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ symboleAffiche[s].sens }}
-        @if (verrouillee() && i === q.bonne) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--phrases' }"
+  />
   @if (verrouillee() && q.sens === 'entendre') {
     <app-rythme-ecrit
       [chiffrage]="chiffragePhrase"
@@ -384,24 +255,9 @@
 } @else if (parcoursMesures(); as q) {
   <p class="consigne">Dans quel ordre joue-t-on ces mesures ?</p>
   <app-structure-ecrite [structure]="q.structure" />
-  <div class="choix choix--long" role="group" aria-label="Réponses">
-    @for (c of q.choix; track $index; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && i === q.bonne"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ lettres(c) }}
-        @if (verrouillee() && i === q.bonne) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--long' }"
+  />
 } @else if (melodie(); as q) {
   <p class="consigne">
     @if (q.aVue) {
@@ -458,24 +314,7 @@
       [marquee]="verrouillee() ? null : q.note.midi"
       [correcte]="verrouillee() ? q.note.midi : null"
     />
-    <div class="choix" role="group" aria-label="Noms de notes">
-      @for (nom of nomsNaturels; track nom; let i = $index) {
-        <button
-          type="button"
-          class="j6n-btn j6n-btn--secondary choix__bouton"
-          [class.est-choisi]="reponse() === i"
-          [class.est-correct]="verrouillee() && nom === q.note.nom"
-          [attr.aria-disabled]="verrouillee()"
-          (click)="repondreChoix(i)"
-        >
-          <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-          {{ nomAffiche[nom] }}
-          @if (verrouillee() && nom === q.note.nom) {
-            <span aria-hidden="true">✓</span>
-          }
-        </button>
-      }
-    </div>
+    <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Noms de notes' }" />
   }
 } @else if (dictee(); as q) {
   <p class="consigne">Écoute la mesure, puis écris-la figure par figure.</p>
@@ -612,24 +451,7 @@
       />
     }
   </div>
-  <div class="choix" role="group" aria-label="Réponses proposées">
-    @for (n of q.choix; track n; let i = $index) {
-      <button
-        type="button"
-        class="j6n-btn j6n-btn--secondary choix__bouton"
-        [class.est-choisi]="reponse() === i"
-        [class.est-correct]="verrouillee() && i === q.bonne"
-        [attr.aria-disabled]="verrouillee()"
-        (click)="repondreChoix(i)"
-      >
-        <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
-        {{ n }}
-        @if (verrouillee() && i === q.bonne) {
-          <span aria-hidden="true">✓</span>
-        }
-      </button>
-    }
-  </div>
+  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses proposées' }" />
 } @else if (doigter(); as q) {
   <p class="consigne">
     Quels pistons pour cette note ? <span class="j6n-muted">(trompette en si♭)</span>
@@ -673,3 +495,27 @@
     <p>{{ texte }}</p>
   </details>
 }
+
+<!-- Boutons de réponse des questions à choix : libellés et bonne réponse viennent de choixSimples(). -->
+<ng-template #boutonsDeChoix let-groupe="groupe" let-variante="variante">
+  @if (choixSimples(); as c) {
+    <div class="choix" [class]="variante" role="group" [attr.aria-label]="groupe">
+      @for (libelle of c.libelles; track $index; let i = $index) {
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--secondary choix__bouton"
+          [class.est-choisi]="reponse() === i"
+          [class.est-correct]="verrouillee() && i === c.bonne"
+          [attr.aria-disabled]="verrouillee()"
+          (click)="repondreChoix(i)"
+        >
+          <span class="choix__touche" aria-hidden="true">{{ i + 1 }}</span>
+          {{ libelle }}
+          @if (verrouillee() && i === c.bonne) {
+            <span aria-hidden="true">✓</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</ng-template>
