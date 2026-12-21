@@ -72,3 +72,51 @@ export async function importerSeances(page: Page, lecons: readonly string[]): Pr
   });
   await expect(page.getByRole('status')).toContainText(String(lecons.length));
 }
+
+type Fenetre = Window & {
+  solfaSouffler?: (hz: number | null) => void;
+  solfaLangue?: () => void;
+};
+
+/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
+export async function installerInstrument(page: Page, graine = 1): Promise<void> {
+  await page.addInitScript((tirage) => {
+    const tirer = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = <T extends ArrayBufferView | null>(t: T): T => {
+      if (t instanceof Uint32Array) {
+        t.fill(tirage);
+        return t;
+      }
+      return tirer(t as never) as T;
+    };
+    navigator.mediaDevices.getUserMedia = async () => {
+      const contexte = new AudioContext();
+      await contexte.resume();
+      const source = contexte.createOscillator();
+      const volume = contexte.createGain();
+      const sortie = contexte.createMediaStreamDestination();
+      volume.gain.value = 0;
+      source.connect(volume).connect(sortie);
+      source.start();
+      (window as Fenetre).solfaSouffler = (hz) => {
+        volume.gain.value = hz === null ? 0 : 0.4;
+        if (hz !== null) source.frequency.value = hz;
+      };
+      // Un coup de langue : 40 ms de creux, trop court pour passer pour un silence.
+      (window as Fenetre).solfaLangue = () => {
+        const t = contexte.currentTime;
+        volume.gain.setValueAtTime(0.02, t);
+        volume.gain.setValueAtTime(0.4, t + 0.04);
+      };
+      return sortie.stream;
+    };
+  }, graine);
+}
+
+export const souffler = (page: Page, midi: number | null) =>
+  page.evaluate(
+    (hz) => (window as Fenetre).solfaSouffler?.(hz),
+    midi === null ? null : 440 * 2 ** ((midi - 69) / 12),
+  );
+
+export const rejouer = (page: Page) => page.evaluate(() => (window as Fenetre).solfaLangue?.());

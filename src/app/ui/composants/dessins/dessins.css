@@ -21,3 +21,11 @@ app-structure-ecrite {
 :is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .est-courante {
   color: var(--j6n-accent);
 }
+
+:is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .est-jouee {
+  color: var(--j6n-text-muted);
+}
+
+:is(app-portee-notes, app-rythme-ecrit, app-structure-ecrite) .est-ratee {
+  color: var(--j6n-danger);
+}

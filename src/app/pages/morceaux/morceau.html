@@ -12,6 +12,20 @@
     <section #travail tabindex="-1" class="bloc" [attr.aria-label]="titre(p)">
       <h2>{{ titre(p) }}</h2>
       <div class="reglages">
+        @if (microPermis()) {
+          <div class="j6n-field">
+            <label class="j6n-label" for="maniere">Je réponds</label>
+            <select
+              id="maniere"
+              class="j6n-select"
+              [ngModel]="maniere()"
+              (ngModelChange)="choisirManiere($event)"
+            >
+              <option ngValue="toucher">En touchant les noms, en rythme</option>
+              <option ngValue="micro">Au micro, à ma vitesse</option>
+            </select>
+          </div>
+        }
         <div class="j6n-field">
           <label class="j6n-label" for="tempo">Tempo ({{ battue() }})</label>
           <select
@@ -31,7 +45,9 @@
       </div>
       <div class="j6n-card">
         @for (q of [question()]; track q) {
-          @if (q) {
+          @if (q && maniere() === 'micro') {
+            <app-jeu-au-micro [passage]="p" (corrigee)="corriger($event)" />
+          } @else if (q) {
             <app-question [question]="q" [niveau]="niveau()" (corrigee)="corriger($event)" />
           }
         }
@@ -41,7 +57,12 @@
           <p class="retour__verdict">
             <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span>
             @if (!c.juste) {
-              Ça vient. Reprends, plus lentement si tu veux.
+              Ça vient.
+              {{
+                maniere() === 'micro'
+                  ? 'Reprends-le quand tu veux.'
+                  : 'Reprends, plus lentement si tu veux.'
+              }}
             } @else if (entier() === null) {
               Passage réussi !
             } @else {
@@ -87,12 +108,24 @@
           }
         </h2>
         <div class="actions">
-          <button type="button" class="j6n-btn" (click)="lire($index)">
+          <button type="button" class="j6n-btn" (click)="lire($index, 'toucher')">
             {{ blocs().length === 1 ? 'Lire d’une traite' : 'Lire ces mesures' }}
             @if (blocs().length > 1) {
               <span class="j6n-sr-only">, {{ titre(b).toLowerCase() }}</span>
             }
           </button>
+          @if (microPermis()) {
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary"
+              (click)="lire($index, 'micro')"
+            >
+              Jouer au micro
+              @if (blocs().length > 1) {
+                <span class="j6n-sr-only">, {{ titre(b).toLowerCase() }}</span>
+              }
+            </button>
+          }
           @if ($first && m.passages.length > 1) {
             <button type="button" class="j6n-btn j6n-btn--ghost" (click)="allerAuxPassages()">
               Travailler par petits passages
@@ -117,7 +150,7 @@
         @for (p of m.passages; track $index) {
           <button type="button" class="j6n-btn j6n-btn--secondary" (click)="choisir($index)">
             {{ titre(p) }}
-            @if (reussis().has('' + $index)) {
+            @if (estReussi('' + $index)) {
               <span aria-hidden="true">✓</span><span class="j6n-sr-only">, réussi</span>
             }
           </button>

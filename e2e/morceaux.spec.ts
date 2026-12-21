@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { capturer, regler } from './outils';
+import { capturer, installerInstrument, regler, rejouer, souffler } from './outils';
 import { expect, test } from './test';
 
 const DIVISIONS = 2;
@@ -144,6 +144,91 @@ test.describe('tes morceaux', () => {
     await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-suivi.png` });
     await page.getByRole('button', { name: 'Toute la partition' }).click();
     await expect(page.getByRole('heading', { name: 'La partition' })).toBeVisible();
+  });
+
+  test('au micro, la partition avance à chaque note juste', async ({ page }, info) => {
+    await installerInstrument(page);
+    await page.goto('/reglages');
+    await page.getByLabel('Je joue').selectOption({ label: 'De la trompette en si♭' });
+    await expect(page.getByLabel('Je veux entendre')).toBeVisible();
+    await page.goto('/morceaux');
+    await importer(page, partition('Trompette'));
+    await page.getByRole('button', { name: 'Mesures 1 à 4', exact: true }).click();
+    await page.getByLabel('Je réponds').selectOption({ label: 'Au micro, à ma vitesse' });
+    await capturer(page, 'morceau-micro-pret', info.project.name);
+    await page.getByRole('button', { name: 'Activer le micro' }).click();
+    await expect(page.getByText('Note 1 sur 11')).toBeVisible();
+
+    // Sons réels de la trompette, un ton sous la note écrite.
+    const [SOL, LA, SI] = [65, 67, 69];
+    await souffler(page, SOL);
+    await expect(page.getByText('Note 2 sur 11')).toBeVisible();
+    // La même note qui dure ne compte pas deux fois ; un coup de langue, si.
+    await expect(page.getByText('Oui ! Rejoue-la.')).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.getByText('Note 2 sur 11')).toBeVisible();
+    await rejouer(page);
+    await expect(page.getByText('Note 3 sur 11')).toBeVisible();
+    await rejouer(page);
+    await expect(page.getByText('Note 4 sur 11')).toBeVisible();
+
+    // Une fausse note se dit, et se rattrape.
+    await souffler(page, SI);
+    await expect(page.getByText('J’entends si3…')).toBeVisible();
+    await page.waitForTimeout(600);
+    await souffler(page, LA);
+    await expect(page.getByText('Note 5 sur 11')).toBeVisible();
+    const notes = page.locator('app-rythme-ecrit svg .vf-stavenote');
+    await expect(notes.nth(0)).toHaveClass(/est-jouee/);
+    await expect(notes.nth(3)).toHaveClass(/est-ratee/);
+    await expect(notes.nth(4)).toHaveClass(/est-courante/);
+    await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-micro-jeu.png` });
+
+    await page.getByRole('button', { name: 'Passer cette note' }).click();
+    await expect(page.getByText('C’était si3, piston 2.')).toBeVisible();
+    // La, la dernière note entendue, était bien tenue : on enchaîne jusqu'au bout.
+    await souffler(page, null);
+    for (const [i, midi] of [LA, SOL, SI, LA, LA, SOL].entries()) {
+      await expect(page.getByText(`Note ${i + 6} sur 11`)).toBeVisible();
+      await souffler(page, null);
+      await page.waitForTimeout(200);
+      await souffler(page, midi);
+    }
+    await expect(page.locator('.retour')).toContainText('Passage réussi !');
+    await expect(page.locator('.retour')).toContainText('9 sur 11 du premier coup.');
+    await expect(page.locator('.retour')).toContainText(
+      'À revoir : la3, pistons 1-2 ; si3, piston 2.',
+    );
+    await expect(page.getByText('Le micro est coupé.')).toBeVisible();
+    await capturer(page, 'morceau-micro-fin', info.project.name);
+    await page.getByRole('button', { name: 'Toute la partition' }).click();
+    await expect(page.getByRole('button', { name: /Mesures 1 à 4\s*, réussi/ })).toBeVisible();
+  });
+
+  test('en chantant, à son octave ; micro refusé ; absent en Enfant', async ({ page }, info) => {
+    await installerInstrument(page);
+    await page.goto('/morceaux');
+    await regler(page, 'Ado', 'Sombre');
+    await importer(page, longuePartition(4));
+    await capturer(page, 'morceau-entier-sombre', info.project.name);
+    await page.getByRole('button', { name: 'Jouer au micro' }).click();
+    await page.getByRole('button', { name: 'Activer le micro' }).click();
+    await souffler(page, 67 - 12);
+    await expect(page.getByText('Note 2 sur 11')).toBeVisible();
+    await page.screenshot({
+      path: `e2e/captures/${info.project.name}/morceau-micro-sombre.png`,
+    });
+    await page.getByRole('button', { name: 'Arrêter' }).click();
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException('non', 'NotAllowedError'));
+    });
+    await page.getByRole('button', { name: 'Activer le micro' }).click();
+    await expect(page.getByRole('alert')).toContainText('n’est pas autorisé');
+
+    await regler(page, 'Enfant', 'Clair');
+    await expect(page.getByRole('button', { name: 'Lire d’une traite' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Jouer au micro' })).toHaveCount(0);
   });
 
   test('demande la partie quand il y en a plusieurs', async ({ page }, info) => {

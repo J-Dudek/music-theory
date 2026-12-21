@@ -1,5 +1,6 @@
 import { NOM_AFFICHE } from '../exercices/question';
-import { hauteur, NomNote } from '../../domaine/notes/hauteur';
+import { nomsDuMidi } from '../../domaine/accordage/accordage';
+import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
 
 const FIGURES: Record<string, string> = {
@@ -129,4 +130,11 @@ export function graineAuHasard(): number {
 export function jourLocal(instantMs: number): number {
   const date = new Date(instantMs);
   return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+}
+
+/** Nom écrit de ce qui est joué, tel que l'instrumentiste le lit. */
+export function nomJoue(midiReel: number, transposition: number): string {
+  return nomsDuMidi(Math.round(midiReel) - transposition)
+    .map(libelleNote)
+    .join(' ou ');
 }

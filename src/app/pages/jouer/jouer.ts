@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { midiExact, nomsDuMidi } from '../../domaine/accordage/accordage';
+import { midiExact } from '../../domaine/accordage/accordage';
 import {
   ecouter,
   EtatEcoute,
@@ -31,7 +31,7 @@ import { Journal } from '../../infra/stockage/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
-import { graineAuHasard, nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { graineAuHasard, nomJoue, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
 import { nomComplet } from '../../ui/exercices/question';
 
@@ -109,7 +109,7 @@ export class Jouer {
       case 'haut':
         return 'Presque : descends un peu.';
       case 'autre':
-        return `J’entends ${this.nomJoue(exact)}…`;
+        return `J’entends ${nomJoue(exact, this.transposition())}…`;
     }
   });
 
@@ -194,7 +194,7 @@ export class Jouer {
         ? ''
         : exact === null
           ? `C’était ${attendu}. Écoute-la, tu la joueras la prochaine fois.`
-          : `J’ai entendu ${this.nomJoue(exact)} ; la note écrite est ${attendu}.`,
+          : `J’ai entendu ${nomJoue(exact, this.transposition())} ; la note écrite est ${attendu}.`,
     });
   }
 
@@ -216,13 +216,6 @@ export class Jouer {
     this.arreterEcoute();
     this.phase.set('fin');
     void this.enregistrer();
-  }
-
-  /** Nom écrit de ce qui est joué, tel que l'instrumentiste le lit. */
-  private nomJoue(exact: number): string {
-    return nomsDuMidi(Math.round(exact) - this.transposition())
-      .map(libelleNote)
-      .join(' ou ');
   }
 
   private arreterEcoute(): void {

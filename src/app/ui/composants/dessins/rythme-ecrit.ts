@@ -16,7 +16,7 @@ import { dessinerRythme } from '../../../infra/partition/dessins';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';
-import { garderVisible, marquerCourant } from './courante';
+import { garderVisible, Marque, marquerCourant, marquerJouees } from './courante';
 import { suivreLargeur, variableCss } from './largeur';
 
 const LARGEUR_PAR_MESURE_MAX_PX = 300;
@@ -52,6 +52,9 @@ export class RythmeEcrit {
   readonly sansChiffrage = input(false);
   /** Événement mis en valeur (E9). */
   readonly courant = input<number | null>(null);
+
+  /** Notes déjà jouées au micro, par rang d'événement. */
+  readonly marques = input<ReadonlyMap<number, Marque>>(new Map());
 
   protected readonly erreur = signal(false);
   private readonly zone = viewChild.required<ElementRef<HTMLDivElement>>('zone');
@@ -97,6 +100,7 @@ export class RythmeEcrit {
         () => this.erreur.set(true),
       );
     });
+    effect(() => marquerJouees(this.elements(), this.marques()));
     effect(() => {
       const courant = this.courant();
       marquerCourant(this.elements(), courant);
