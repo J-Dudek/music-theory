@@ -1,0 +1,1161 @@
+{
+  "id": "n7",
+  "titre": "Les couleurs",
+  "unites": [
+    {
+      "id": "n7-u1",
+      "titre": "Majeur et mineur",
+      "lecons": [
+        {
+          "id": "n7-u1-l1",
+          "titre": "Majeur ou mineur ?",
+          "nouveaute": "oreille:mode",
+          "intro": [
+            {
+              "titre": "Une seule note change",
+              "texte": [
+                "Deux gammes partent de la même note. En mineur, la troisième note descend d’un demi-ton : do ré mi devient do ré mi♭."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "ré3", "mi♭3", "fa3", "sol3"]
+              }
+            },
+            {
+              "titre": "Une question de couleur",
+              "texte": [
+                "Le majeur sonne souvent clair, le mineur plus sombre. Guette la troisième note : c’est elle qui décide."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "mode",
+              "nombre": 8,
+              "params": {
+                "forme": "gamme",
+                "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            },
+            {
+              "type": "oreille",
+              "nombre": 2,
+              "params": {
+                "variante": "ton",
+                "notes": ["do3", "ré3", "mi3", "fa3", "sol3", "la3", "si3", "do4"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u1-l2",
+          "titre": "L’accord",
+          "nouveaute": "oreille:accord",
+          "intro": [
+            {
+              "titre": "Trois notes ensemble",
+              "texte": [
+                "Prends la première, la troisième et la cinquième note d’une gamme, et joue-les en même temps : c’est un accord. Sa note du milieu dit s’il est majeur ou mineur."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["do3", "mi3", "sol3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "mode",
+              "nombre": 8,
+              "params": {
+                "forme": "accord",
+                "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            },
+            {
+              "type": "mode",
+              "nombre": 2,
+              "params": {
+                "forme": "gamme",
+                "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u1-l3",
+          "titre": "La gamme de la mineur",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "La voisine de do majeur",
+              "texte": [
+                "La mineur n’a rien à la clé, comme do majeur. Mais la mélodie se repose sur le la. Souvent, son sol monte d’un demi-ton et devient sol♯, pour mieux y conduire."
+              ],
+              "illustration": {
+                "type": "notes",
+                "cle": "sol",
+                "notes": ["la2", "si2", "do3", "ré3", "mi3", "fa3", "sol♯3", "la3"]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "nommer-note",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "notes": ["la2", "si2", "do3", "ré3", "mi3", "fa3", "sol♯3", "la3"]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "la2:1/4 si2:1/4 do3:1/4 ré3:1/4 mi3:1/4 fa3:1/4 sol♯3:1/4 la3:1/4",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "la3:1/4 mi3:1/4 do3:1/4 mi3:1/4 fa3:1/4 mi3:1/4 ré3:1/2 do3:1/4 si2:1/4 la2:1/4 si2:1/4 la2:1/1",
+                "tempos": [60]
+              }
+            },
+            {
+              "type": "mode",
+              "nombre": 2,
+              "params": {
+                "forme": "gamme",
+                "toniques": ["la2", "la3"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u1-l4",
+          "titre": "Ré mineur et mi mineur",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "La même armure pour deux gammes",
+              "texte": [
+                "Avec un si♭ à la clé, on est en fa majeur ou en ré mineur. Avec un fa♯, en sol majeur ou en mi mineur. La dernière note te donne souvent la réponse."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 mi3:1/4 fa3:1/4 mi3:1/4 ré3:1/1",
+                "armure": -1
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "ré3:1/4 mi3:1/4 fa3:1/4 sol3:1/4 la3:1/4 si♭3:1/4 la3:1/2 sol3:1/4 fa3:1/4 mi3:1/4 fa3:1/4 ré3:1/1",
+                "tempos": [60],
+                "armure": -1
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "mi3:1/4 fa♯3:1/4 sol3:1/4 la3:1/4 si3:1/4 do4:1/4 si3:1/2 la3:1/4 sol3:1/4 fa♯3:1/4 sol3:1/4 mi3:1/1",
+                "tempos": [60],
+                "armure": 1
+              }
+            },
+            {
+              "type": "mode",
+              "nombre": 2,
+              "params": {
+                "forme": "accord",
+                "toniques": ["ré3", "mi3"]
+              }
+            },
+            {
+              "type": "mode",
+              "nombre": 2,
+              "params": {
+                "forme": "gamme",
+                "toniques": ["ré3", "mi3"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n7-u1-bilan",
+        "titre": "Bilan : majeur et mineur",
+        "exercices": [
+          {
+            "type": "mode",
+            "nombre": 4,
+            "params": {
+              "forme": "gamme",
+              "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+            }
+          },
+          {
+            "type": "mode",
+            "nombre": 4,
+            "params": {
+              "forme": "accord",
+              "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "la3:1/4 mi3:1/4 do3:1/4 mi3:1/4 fa3:1/4 mi3:1/4 ré3:1/2 do3:1/4 si2:1/4 la2:1/4 si2:1/4 la2:1/1",
+              "tempos": [60]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "ré3:1/4 mi3:1/4 fa3:1/4 sol3:1/4 la3:1/4 si♭3:1/4 la3:1/2 sol3:1/4 fa3:1/4 mi3:1/4 fa3:1/4 ré3:1/1",
+              "tempos": [60],
+              "armure": -1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n7-u2",
+      "titre": "Le caractère",
+      "lecons": [
+        {
+          "id": "n7-u2-l1",
+          "titre": "Les nuances",
+          "nouveaute": "signe:nuances",
+          "intro": [
+            {
+              "titre": "Doux ou fort",
+              "texte": [
+                "Les nuances s’écrivent sous la portée, en italien : p pour piano, doux ; f pour forte, fort."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4",
+                "annotations": [
+                  {
+                    "symbole": "piano",
+                    "de": 1
+                  },
+                  {
+                    "symbole": "forte",
+                    "de": 3
+                  }
+                ]
+              }
+            },
+            {
+              "titre": "Toutes les nuances entre les deux",
+              "texte": [
+                "Un m veut dire « moyennement » : mp, mf. Une lettre doublée renforce : pp est très doux, ff très fort."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4",
+                "annotations": [
+                  {
+                    "symbole": "mezzo-piano",
+                    "de": 1
+                  },
+                  {
+                    "symbole": "mezzo-forte",
+                    "de": 3
+                  }
+                ]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "symbole",
+              "nombre": 2,
+              "params": {
+                "sens": "lire",
+                "symboles": ["piano", "forte"],
+                "choix": 2
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 3,
+              "params": {
+                "sens": "lire",
+                "symboles": ["piano", "mezzo-piano", "mezzo-forte", "forte"],
+                "choix": 4
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 5,
+              "params": {
+                "sens": "lire",
+                "symboles": [
+                  "pianissimo",
+                  "piano",
+                  "mezzo-piano",
+                  "mezzo-forte",
+                  "forte",
+                  "fortissimo"
+                ],
+                "choix": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u2-l2",
+          "titre": "Crescendo, decrescendo",
+          "nouveaute": "signe:crescendo",
+          "intro": [
+            {
+              "titre": "Le son s’ouvre ou se ferme",
+              "texte": [
+                "Quand les deux traits s’écartent, joue de plus en plus fort : crescendo. Quand ils se rejoignent, de plus en plus doux : decrescendo."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4 fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4",
+                "annotations": [
+                  {
+                    "symbole": "crescendo",
+                    "de": 1,
+                    "a": 4
+                  },
+                  {
+                    "symbole": "decrescendo",
+                    "de": 5,
+                    "a": 8
+                  }
+                ]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "symbole",
+              "nombre": 4,
+              "params": {
+                "sens": "lire",
+                "symboles": ["crescendo", "decrescendo"],
+                "choix": 2
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 5,
+              "params": {
+                "sens": "lire",
+                "symboles": ["crescendo", "decrescendo", "piano", "forte", "fortissimo"],
+                "choix": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u2-l3",
+          "titre": "Les articulations",
+          "nouveaute": "signe:articulations",
+          "intro": [
+            {
+              "titre": "Détaché ou lié",
+              "texte": [
+                "Un point sous la note la rend courte : staccato. Une courbe qui relie des notes différentes demande de les enchaîner sans coupure : legato."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4 fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4",
+                "annotations": [
+                  {
+                    "symbole": "staccato",
+                    "de": 1,
+                    "a": 4
+                  },
+                  {
+                    "symbole": "legato",
+                    "de": 5,
+                    "a": 8
+                  }
+                ]
+              }
+            },
+            {
+              "titre": "Appuyé ou tenu",
+              "texte": [
+                "Le signe > demande une attaque plus forte : c’est l’accent. Un petit trait demande de tenir la note jusqu’au bout : c’est le tenu."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "fa3:1/4 sol3:1/4 la3:1/4 sol3:1/4",
+                "annotations": [
+                  {
+                    "symbole": "accent",
+                    "de": 1
+                  },
+                  {
+                    "symbole": "tenu",
+                    "de": 3
+                  }
+                ]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "symbole",
+              "nombre": 6,
+              "params": {
+                "sens": "lire",
+                "symboles": ["staccato", "accent", "tenu", "legato"],
+                "choix": 4
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 4,
+              "params": {
+                "sens": "lire",
+                "symboles": [
+                  "staccato",
+                  "accent",
+                  "tenu",
+                  "legato",
+                  "crescendo",
+                  "decrescendo",
+                  "piano",
+                  "forte"
+                ],
+                "choix": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u2-l4",
+          "titre": "Entendre le caractère",
+          "nouveaute": "oreille:expression",
+          "intro": [
+            {
+              "titre": "À toi d’écouter",
+              "texte": [
+                "Une même phrase, jouée de plusieurs façons. Le son grandit-il ou diminue-t-il ? Les notes sont-elles détachées ou liées ?"
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "symbole",
+              "nombre": 4,
+              "params": {
+                "sens": "entendre",
+                "symboles": ["crescendo", "decrescendo"],
+                "choix": 2
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 4,
+              "params": {
+                "sens": "entendre",
+                "symboles": ["staccato", "legato"],
+                "choix": 2
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 2,
+              "params": {
+                "sens": "lire",
+                "symboles": [
+                  "pianissimo",
+                  "piano",
+                  "mezzo-piano",
+                  "mezzo-forte",
+                  "forte",
+                  "fortissimo",
+                  "crescendo",
+                  "decrescendo",
+                  "staccato",
+                  "accent",
+                  "tenu",
+                  "legato"
+                ],
+                "choix": 4
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n7-u2-bilan",
+        "titre": "Bilan : le caractère",
+        "exercices": [
+          {
+            "type": "symbole",
+            "nombre": 6,
+            "params": {
+              "sens": "lire",
+              "symboles": [
+                "pianissimo",
+                "piano",
+                "mezzo-piano",
+                "mezzo-forte",
+                "forte",
+                "fortissimo",
+                "crescendo",
+                "decrescendo",
+                "staccato",
+                "accent",
+                "tenu",
+                "legato"
+              ],
+              "choix": 4
+            }
+          },
+          {
+            "type": "symbole",
+            "nombre": 4,
+            "params": {
+              "sens": "entendre",
+              "symboles": ["crescendo", "decrescendo", "staccato", "legato"],
+              "choix": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n7-u3",
+      "titre": "Des mesures qui surprennent",
+      "lecons": [
+        {
+          "id": "n7-u3-l1",
+          "titre": "L’anacrouse",
+          "nouveaute": "rythme:anacrouse",
+          "intro": [
+            {
+              "titre": "Partir avant le premier temps",
+              "texte": [
+                "Certaines mélodies commencent par une ou deux notes placées avant la première mesure : c’est l’anacrouse, aussi appelée levée. Elle s’élance vers le premier temps."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "melodie": "ré3:1/4 sol3:1/2 si3:1/4 la3:1/2",
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "titre": "Compter le départ",
+              "texte": [
+                "Après la mesure de clics, compte la mesure suivante et entre sur sa fin. La dernière mesure du morceau est plus courte : elle complète l’anacrouse."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "melodie": "ré3:1/4 sol3:1/2 si3:1/4 la3:1/2",
+                "tempos": [60],
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 3,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "sol3:1/8 la3:1/8 si3:1/4 si3:1/4 la3:1/4 la3:1/4 sol3:1/2 si3:1/4",
+                "tempos": [60],
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "melodie": "do3:1/4 fa3:1/8 fa3:1/8 fa3:3/8 sol3:1/8 la3:1/8 la3:1/8 la3:3/8 la3:1/8 sol3:1/8 la3:1/8 si♭3:1/4 mi3:1/4 sol3:1/4 fa3:1/4",
+                "tempos": [60],
+                "armure": -1,
+                "anacrouse": "1/4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u3-l2",
+          "titre": "Deux airs avec anacrouse",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Des airs connus",
+              "texte": [
+                "« Ce n’est qu’un au revoir » et « Amazing Grace » partent tous les deux sur une anacrouse. Chante-les dans ta tête avant de commencer."
+              ]
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "4/4",
+                "melodie": "do3:1/4 fa3:3/8 fa3:1/8 fa3:1/4 la3:1/4 sol3:3/8 fa3:1/8 sol3:1/4 la3:1/4 fa3:3/8 fa3:1/8 la3:1/4 do4:1/4 ré4:3/4",
+                "tempos": [66],
+                "armure": -1,
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "melodie": "ré3:1/4 sol3:1/2 si3:1/8 sol3:1/8 si3:1/2 la3:1/4 sol3:1/2 mi3:1/4 ré3:1/2 ré3:1/4 sol3:1/2 si3:1/8 sol3:1/8 si3:1/2 la3:1/4 ré4:1/2",
+                "tempos": [66],
+                "armure": 1,
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 1,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "3/4",
+                "melodie": "do3:1/4 fa3:1/8 fa3:1/8 fa3:3/8 sol3:1/8 la3:1/8 la3:1/8 la3:3/8 la3:1/8 sol3:1/8 la3:1/8 si♭3:1/4 mi3:1/4 sol3:1/4 fa3:1/4",
+                "tempos": [66],
+                "armure": -1,
+                "anacrouse": "1/4"
+              }
+            },
+            {
+              "type": "mode",
+              "nombre": 2,
+              "params": {
+                "forme": "gamme",
+                "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+              }
+            },
+            {
+              "type": "symbole",
+              "nombre": 2,
+              "params": {
+                "sens": "lire",
+                "symboles": [
+                  "pianissimo",
+                  "piano",
+                  "mezzo-piano",
+                  "mezzo-forte",
+                  "forte",
+                  "fortissimo",
+                  "staccato",
+                  "accent",
+                  "tenu",
+                  "legato"
+                ],
+                "choix": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u3-l3",
+          "titre": "Changer de mesure",
+          "nouveaute": "rythme:changement-mesure",
+          "intro": [
+            {
+              "titre": "Un nouveau chiffrage en route",
+              "texte": [
+                "Quand un nouveau chiffrage apparaît, le nombre de temps change, mais pas leur vitesse. La pulsation continue, seul le premier temps se déplace."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "melodie": "si3:1/4 si3:1/4 si3:1/4 si3:1/4 si3:1/4",
+                "changements": [
+                  {
+                    "mesure": 2,
+                    "chiffrage": "3/4"
+                  }
+                ]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "frapper-rythme",
+              "nombre": 3,
+              "params": {
+                "chiffrage": "2/4",
+                "autres": ["3/4"],
+                "mesures": 2,
+                "figures": ["noire", "blanche"],
+                "tempos": [60, 66]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 5,
+              "params": {
+                "chiffrage": "2/4",
+                "autres": ["3/4"],
+                "mesures": 3,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "tempos": [60, 66]
+              }
+            },
+            {
+              "type": "lire-melodie",
+              "nombre": 2,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "2/4",
+                "melodie": "sol3:1/4 la3:1/4 si3:1/4 do4:1/4 si3:1/4 sol3:1/2",
+                "tempos": [60],
+                "changements": [
+                  {
+                    "mesure": 2,
+                    "chiffrage": "3/4"
+                  },
+                  {
+                    "mesure": 3,
+                    "chiffrage": "2/4"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u3-l4",
+          "titre": "La Promenade",
+          "nouveaute": null,
+          "intro": [
+            {
+              "titre": "Une marche irrégulière",
+              "texte": [
+                "Dans la « Promenade » de Moussorgski (1874), les mesures ont cinq puis six temps. On marche dans une exposition, en s’arrêtant devant les tableaux."
+              ],
+              "illustration": {
+                "type": "melodie",
+                "cle": "sol",
+                "chiffrage": "5/4",
+                "melodie": "sol3:1/4 fa3:1/4 si♭3:1/4 do4:1/8 fa4:1/8 ré4:1/4 do4:1/8 fa4:1/8 ré4:1/4 si♭3:1/4 do4:1/4 sol3:1/4 fa3:1/4",
+                "armure": -2,
+                "changements": [
+                  {
+                    "mesure": 2,
+                    "chiffrage": "6/4"
+                  }
+                ]
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "lire-melodie",
+              "nombre": 4,
+              "params": {
+                "cle": "sol",
+                "chiffrage": "5/4",
+                "melodie": "sol3:1/4 fa3:1/4 si♭3:1/4 do4:1/8 fa4:1/8 ré4:1/4 do4:1/8 fa4:1/8 ré4:1/4 si♭3:1/4 do4:1/4 sol3:1/4 fa3:1/4",
+                "tempos": [66],
+                "armure": -2,
+                "changements": [
+                  {
+                    "mesure": 2,
+                    "chiffrage": "6/4"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "frapper-rythme",
+              "nombre": 4,
+              "params": {
+                "chiffrage": "2/4",
+                "autres": ["3/4"],
+                "mesures": 3,
+                "figures": ["noire", "blanche", "deux-croches"],
+                "tempos": [60, 66]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n7-u3-bilan",
+        "titre": "Bilan : des mesures qui surprennent",
+        "exercices": [
+          {
+            "type": "frapper-rythme",
+            "nombre": 4,
+            "params": {
+              "chiffrage": "2/4",
+              "autres": ["3/4"],
+              "mesures": 3,
+              "figures": ["noire", "blanche", "deux-croches"],
+              "tempos": [60, 66]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 2,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "3/4",
+              "melodie": "ré3:1/4 sol3:1/2 si3:1/8 sol3:1/8 si3:1/2 la3:1/4 sol3:1/2 mi3:1/4 ré3:1/2 ré3:1/4 sol3:1/2 si3:1/8 sol3:1/8 si3:1/2 la3:1/4 ré4:1/2",
+              "tempos": [66],
+              "armure": 1,
+              "anacrouse": "1/4"
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "5/4",
+              "melodie": "sol3:1/4 fa3:1/4 si♭3:1/4 do4:1/8 fa4:1/8 ré4:1/4 do4:1/8 fa4:1/8 ré4:1/4 si♭3:1/4 do4:1/4 sol3:1/4 fa3:1/4",
+              "tempos": [66],
+              "armure": -2,
+              "changements": [
+                {
+                  "mesure": 2,
+                  "chiffrage": "6/4"
+                }
+              ]
+            }
+          },
+          {
+            "type": "lire-melodie",
+            "nombre": 1,
+            "params": {
+              "cle": "sol",
+              "chiffrage": "4/4",
+              "melodie": "do3:1/4 fa3:3/8 fa3:1/8 fa3:1/4 la3:1/4 sol3:3/8 fa3:1/8 sol3:1/4 la3:1/4 fa3:3/8 fa3:1/8 la3:1/4 do4:1/4 ré4:3/4",
+              "tempos": [66],
+              "armure": -1,
+              "anacrouse": "1/4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "n7-u4",
+      "titre": "Le chemin de la partition",
+      "lecons": [
+        {
+          "id": "n7-u4-l1",
+          "titre": "Les barres de reprise",
+          "nouveaute": "lecture:reprise",
+          "intro": [
+            {
+              "titre": "Rejouer un passage",
+              "texte": [
+                "Deux points devant une double barre : on reprend. On repart de la barre qui a ses points de l’autre côté."
+              ],
+              "illustration": {
+                "type": "structure",
+                "structure": {
+                  "mesures": 4,
+                  "reprise": {
+                    "de": 2,
+                    "a": 3
+                  }
+                }
+              }
+            },
+            {
+              "titre": "Sans barre d’ouverture",
+              "texte": [
+                "S’il n’y a pas de première barre, on repart du début du morceau. On ne reprend qu’une fois."
+              ],
+              "illustration": {
+                "type": "structure",
+                "structure": {
+                  "mesures": 3,
+                  "reprise": {
+                    "de": 1,
+                    "a": 2
+                  }
+                }
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "ordre",
+              "nombre": 8,
+              "params": {
+                "formes": ["reprise"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u4-l2",
+          "titre": "Première et deuxième fois",
+          "nouveaute": "lecture:volta",
+          "intro": [
+            {
+              "titre": "Deux fins différentes",
+              "texte": [
+                "Au premier passage, joue la mesure marquée 1. À la reprise, saute-la et joue celle marquée 2."
+              ],
+              "illustration": {
+                "type": "structure",
+                "structure": {
+                  "mesures": 4,
+                  "reprise": {
+                    "de": 1,
+                    "a": 2
+                  },
+                  "volta": true
+                }
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "ordre",
+              "nombre": 6,
+              "params": {
+                "formes": ["volta"]
+              }
+            },
+            {
+              "type": "ordre",
+              "nombre": 3,
+              "params": {
+                "formes": ["reprise", "volta"]
+              }
+            }
+          ]
+        },
+        {
+          "id": "n7-u4-l3",
+          "titre": "Da capo al Fine",
+          "nouveaute": "lecture:da-capo",
+          "intro": [
+            {
+              "titre": "Revenir au début",
+              "texte": [
+                "D.C. veut dire da capo, « depuis la tête » : on reprend au début. « Al Fine » : jusqu’au mot Fine, et c’est fini."
+              ],
+              "illustration": {
+                "type": "structure",
+                "structure": {
+                  "mesures": 4,
+                  "fin": 2
+                }
+              }
+            }
+          ],
+          "exercices": [
+            {
+              "type": "ordre",
+              "nombre": 6,
+              "params": {
+                "formes": ["da-capo"]
+              }
+            },
+            {
+              "type": "ordre",
+              "nombre": 4,
+              "params": {
+                "formes": ["reprise", "volta", "da-capo"]
+              }
+            }
+          ]
+        }
+      ],
+      "bilan": {
+        "id": "n7-u4-bilan",
+        "titre": "Bilan : le chemin de la partition",
+        "exercices": [
+          {
+            "type": "ordre",
+            "nombre": 10,
+            "params": {
+              "formes": ["reprise", "volta", "da-capo"]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "defi": {
+    "id": "n7-defi",
+    "titre": "Défi : Greensleeves",
+    "intro": [
+      {
+        "titre": "Le défi",
+        "texte": [
+          "« Greensleeves », un air anglais du XVIe siècle, en la mineur et à 6/8. Tout y est : l’anacrouse, les nuances, le crescendo, le legato.",
+          "Repère les signes avant de partir : seuls les notes et le rythme comptent dans ton score."
+        ]
+      }
+    ],
+    "exercices": [
+      {
+        "type": "lire-melodie",
+        "nombre": 2,
+        "params": {
+          "cle": "sol",
+          "chiffrage": "6/8",
+          "melodie": "la3:1/8 do4:1/4 ré4:1/8 mi4:1/8 fa4:1/8 mi4:1/8 ré4:1/4 si3:1/8 sol3:1/8 la3:1/8 si3:1/8 do4:1/4 la3:1/8 la3:1/8 sol♯3:1/8 la3:1/8 si3:1/4 sol♯3:1/8 mi3:1/4 la3:1/8 do4:1/4 ré4:1/8 mi4:1/8 fa4:1/8 mi4:1/8 ré4:1/4 si3:1/8 sol3:1/8 la3:1/8 si3:1/8 do4:1/8 si3:1/8 la3:1/8 sol♯3:1/8 fa♯3:1/8 sol♯3:1/8 la3:3/8 la3:1/4",
+          "tempos": [40],
+          "anacrouse": "1/8",
+          "annotations": [
+            {
+              "symbole": "mezzo-piano",
+              "de": 1
+            },
+            {
+              "symbole": "legato",
+              "de": 2,
+              "a": 6
+            },
+            {
+              "symbole": "crescendo",
+              "de": 2,
+              "a": 6
+            },
+            {
+              "symbole": "decrescendo",
+              "de": 7,
+              "a": 11
+            },
+            {
+              "symbole": "forte",
+              "de": 21
+            },
+            {
+              "symbole": "legato",
+              "de": 21,
+              "a": 25
+            },
+            {
+              "symbole": "decrescendo",
+              "de": 31,
+              "a": 36
+            },
+            {
+              "symbole": "piano",
+              "de": 37
+            }
+          ]
+        }
+      },
+      {
+        "type": "ordre",
+        "nombre": 3,
+        "params": {
+          "formes": ["reprise", "volta", "da-capo"]
+        }
+      },
+      {
+        "type": "symbole",
+        "nombre": 3,
+        "params": {
+          "sens": "lire",
+          "symboles": [
+            "pianissimo",
+            "piano",
+            "mezzo-piano",
+            "mezzo-forte",
+            "forte",
+            "fortissimo",
+            "crescendo",
+            "decrescendo",
+            "staccato",
+            "accent",
+            "tenu",
+            "legato"
+          ],
+          "choix": 4
+        }
+      },
+      {
+        "type": "mode",
+        "nombre": 2,
+        "params": {
+          "forme": "gamme",
+          "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+        }
+      },
+      {
+        "type": "mode",
+        "nombre": 1,
+        "params": {
+          "forme": "accord",
+          "toniques": ["do3", "ré3", "mi3", "fa3", "sol3", "la3"]
+        }
+      },
+      {
+        "type": "frapper-rythme",
+        "nombre": 1,
+        "params": {
+          "chiffrage": "2/4",
+          "autres": ["3/4"],
+          "mesures": 3,
+          "figures": ["noire", "blanche", "deux-croches"],
+          "tempos": [60, 66]
+        }
+      }
+    ]
+  }
+}

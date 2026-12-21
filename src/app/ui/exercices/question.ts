@@ -14,6 +14,13 @@ import { completerMesure } from '../../domaine/exercices/completer-mesure/comple
 import { doigte } from '../../domaine/exercices/doigte/doigte';
 import { lireIntervalle } from '../../domaine/exercices/lire-intervalle/lire-intervalle';
 import { Metre, metre } from '../../domaine/exercices/metre/metre';
+import { Mode, mode } from '../../domaine/exercices/mode/mode';
+import { ordre } from '../../domaine/exercices/ordre/ordre';
+import { symbole } from '../../domaine/exercices/symbole/symbole';
+import { Annotation, Symbole } from '../../domaine/rythme/annotations';
+import { Duree, NOIRE } from '../../domaine/rythme/duree';
+import { LETTRES_MESURES } from '../../infra/partition/dessins';
+import { StructureEcrite } from '../composants/dessins/structure-ecrite';
 import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
 import { entendu, oreille, ReponseEntendue } from '../../domaine/exercices/oreille/oreille';
@@ -37,9 +44,11 @@ import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/
 import { Resultat } from '../../domaine/exercices/types';
 import { POURQUOI } from '../contenu/pourquoi';
 import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
-import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
+import { Alteration, Hauteur, lireNote, NomNote } from '../../domaine/notes/hauteur';
 import {
   attaques,
+  chiffrage,
+  Changement,
   Chiffrage,
   decouperEnMesures,
   estCompose,
@@ -107,6 +116,54 @@ const METRE_AFFICHE: Record<Metre, { nom: string; aide: string }> = {
   binaire: { nom: 'Binaire', aide: 'le temps se partage en deux' },
   ternaire: { nom: 'Ternaire', aide: 'le temps se partage en trois' },
 };
+
+const MODE_AFFICHE: Record<Mode, { nom: string; aide: string }> = {
+  majeur: { nom: 'Majeur', aide: 'la troisième note est plus haute, la couleur plus claire' },
+  mineur: { nom: 'Mineur', aide: 'la troisième note est plus basse, la couleur plus sombre' },
+};
+
+/** Ce que le signe demande : c'est le choix proposé ; son nom vient à la correction. */
+const SYMBOLE_AFFICHE: Record<Symbole, { nom: string; sens: string }> = {
+  pianissimo: { nom: 'pp, pianissimo', sens: 'Très doux' },
+  piano: { nom: 'p, piano', sens: 'Doux' },
+  'mezzo-piano': { nom: 'mp, mezzo piano', sens: 'Moyennement doux' },
+  'mezzo-forte': { nom: 'mf, mezzo forte', sens: 'Moyennement fort' },
+  forte: { nom: 'f, forte', sens: 'Fort' },
+  fortissimo: { nom: 'ff, fortissimo', sens: 'Très fort' },
+  crescendo: { nom: 'crescendo', sens: 'De plus en plus fort' },
+  decrescendo: { nom: 'decrescendo', sens: 'De plus en plus doux' },
+  staccato: { nom: 'staccato', sens: 'Notes détachées' },
+  accent: { nom: 'accent', sens: 'Note appuyée' },
+  tenu: { nom: 'tenu', sens: 'Note bien tenue' },
+  legato: { nom: 'legato', sens: 'Notes enchaînées' },
+};
+
+/** Phrase où le signe s'écrit ou s'entend. */
+const PHRASE_LUE = ['fa3', 'sol3', 'la3', 'sol3'].map(lireNote);
+const PHRASE_JOUEE = ['do3', 'ré3', 'mi3', 'fa3', 'sol3', 'fa3', 'mi3', 'ré3'].map(lireNote);
+const PAS_PHRASE_MS = 380;
+const SUR_TOUTE_LA_PHRASE: readonly Symbole[] = [
+  'crescendo',
+  'decrescendo',
+  'legato',
+  'staccato',
+  'tenu',
+];
+
+/** Force et longueur de chaque note, selon le signe à faire entendre. */
+function jeuDe(s: Symbole, rang: number): { force: number; dureeMs: number } {
+  const part = rang / (PHRASE_JOUEE.length - 1);
+  switch (s) {
+    case 'crescendo':
+      return { force: 0.12 + 0.88 * part, dureeMs: PAS_PHRASE_MS };
+    case 'decrescendo':
+      return { force: 1 - 0.88 * part, dureeMs: PAS_PHRASE_MS };
+    case 'staccato':
+      return { force: 0.7, dureeMs: PAS_PHRASE_MS * 0.25 };
+    default:
+      return { force: 0.7, dureeMs: PAS_PHRASE_MS * 1.2 };
+  }
+}
 
 const CONSIGNE_OREILLE = {
   hauteur: 'La deuxième note est-elle plus grave, pareille ou plus aiguë ?',
@@ -190,15 +247,15 @@ const RAFRAICHISSEMENT_MS = 250;
 
 function nombreMesures(
   evenements: readonly Evenement[],
-  q: { chiffrage: { temps: number; unite: number } },
+  q: { chiffrage: Chiffrage; anacrouse?: Duree; changements?: readonly Changement[] },
 ): number {
-  const decoupage = decouperEnMesures(evenements, q.chiffrage);
+  const decoupage = decouperEnMesures(evenements, q.chiffrage, q);
   return decoupage.ok ? decoupage.mesures.length : 1;
 }
 
 @Component({
   selector: 'app-question',
-  imports: [ClavierPiano, PorteeNotes, PorteePositions, RythmeEcrit, ZoneFrappe],
+  imports: [ClavierPiano, PorteeNotes, PorteePositions, RythmeEcrit, StructureEcrite, ZoneFrappe],
   templateUrl: './question.html',
   styleUrl: './question.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -273,6 +330,25 @@ export class QuestionExercice {
   protected readonly partage = computed(() => this.si('metre'));
   protected readonly metreAffiche = METRE_AFFICHE;
   protected readonly intervalle = computed(() => this.si('lire-intervalle'));
+  protected readonly couleur = computed(() => this.si('mode'));
+  protected readonly modeAffiche = MODE_AFFICHE;
+  protected readonly signe = computed(() => this.si('symbole'));
+  protected readonly symboleAffiche = SYMBOLE_AFFICHE;
+  protected readonly phraseLue: readonly Evenement[] = PHRASE_LUE.map((h) => ({
+    type: 'note',
+    hauteur: h,
+    duree: NOIRE,
+  }));
+  protected readonly chiffragePhrase = chiffrage(4, 4);
+  protected readonly signeEcrit = computed((): Annotation[] => {
+    const q = this.signe();
+    if (!q) return [];
+    const etendu = SUR_TOUTE_LA_PHRASE.includes(q.symbole);
+    return [{ symbole: q.symbole, de: 0, a: etendu ? PHRASE_LUE.length - 1 : 0 }];
+  });
+  protected readonly parcoursMesures = computed(() => this.si('ordre'));
+  protected readonly lettres = (mesures: readonly number[]) =>
+    mesures.map((i) => LETTRES_MESURES[i]).join(' ');
   protected readonly pulsationDe = pulsationDe;
   protected readonly uniteBattue = (c: Chiffrage) => (estCompose(c) ? 'noire pointée' : 'noire');
   protected readonly doigter = computed(() => this.si('doigte'));
@@ -354,7 +430,10 @@ export class QuestionExercice {
       q.type === 'oreille' ||
       q.type === 'lire-suite' ||
       q.type === 'metre' ||
-      q.type === 'lire-intervalle'
+      q.type === 'lire-intervalle' ||
+      q.type === 'mode' ||
+      q.type === 'symbole' ||
+      q.type === 'ordre'
       ? q.choix.length
       : 0;
   });
@@ -370,6 +449,10 @@ export class QuestionExercice {
       if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
       // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
       if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
+      if (q.type === 'mode' && this.horloge.active()) void this.ecouterMode();
+      if (q.type === 'symbole' && q.sens === 'entendre' && this.horloge.active()) {
+        void this.ecouterSymbole();
+      }
       if (q.type === 'dictee-notes' && this.horloge.active()) void this.ecouterDicteeNotes();
     });
   }
@@ -490,6 +573,26 @@ export class QuestionExercice {
       const resultat = metre.corriger(b, { reponse: b.choix[indice] as Metre, tempsMs });
       const { nom, aide } = METRE_AFFICHE[b.reponse];
       this.emettre(resultat, `${nom} : ${aide}.`);
+      return;
+    }
+    const k = this.couleur();
+    if (k) {
+      const resultat = mode.corriger(k, { reponse: k.choix[indice] as Mode, tempsMs });
+      const { nom, aide } = MODE_AFFICHE[k.reponse];
+      this.emettre(resultat, `${nom} : ${aide}.`);
+      return;
+    }
+    const x = this.signe();
+    if (x) {
+      const { nom, sens } = SYMBOLE_AFFICHE[x.symbole];
+      const resultat = symbole.corriger(x, { choix: indice, tempsMs });
+      this.emettre(resultat, `${majuscule(nom)} : ${sens.toLowerCase()}.`);
+      return;
+    }
+    const w = this.parcoursMesures();
+    if (w) {
+      const juste = this.lettres(w.choix[w.bonne] ?? []);
+      this.emettre(ordre.corriger(w, { choix: indice, tempsMs }), `On joue : ${juste}.`);
       return;
     }
     const i = this.intervalle();
@@ -638,13 +741,34 @@ export class QuestionExercice {
     if (q) await this.ecoute.jouerSuite([q.premiere, q.seconde]);
   }
 
+  protected async ecouterMode(): Promise<void> {
+    const q = this.couleur();
+    if (!q) return;
+    if (q.forme === 'accord') return this.ecoute.jouerAccord(q.notes);
+    // On monte puis on redescend : la troisième note s'entend deux fois.
+    const retour = q.notes.slice(0, -1).reverse();
+    await this.ecoute.jouerSuite([...q.notes, ...retour], { dureeS: 0.35, ecartS: 0.4 });
+  }
+
+  protected async ecouterSymbole(): Promise<void> {
+    const q = this.signe();
+    if (!q) return;
+    const notes = PHRASE_JOUEE.map((h, i) => ({
+      midi: this.ecoute.midiEntendu(h),
+      debutMs: i * PAS_PHRASE_MS,
+      ...jeuDe(q.symbole, i),
+    }));
+    await this.ecoute.jouerTenues(notes, 0);
+  }
+
   protected suivreMelodie(ms: number): void {
     const q = this.melodie();
     if (!q) return;
     const periode = periodeMs(q.bpm);
     // La note en cours est celle dont l'attaque est passée (à une demi-pulsation près).
     const index = q.attendusMs.filter((a) => a - periode / 2 <= ms).length - 1;
-    this.attaqueCourante.set(index >= 0 ? index : null);
+    // Pendant l'amorce, la première note montre d'où l'on part.
+    this.attaqueCourante.set(Math.max(index, 0));
   }
 
   protected noterTouches(touches: number[]): void {
@@ -665,7 +789,7 @@ export class QuestionExercice {
       compensationMs: this.compensations.lire(this.compensations.sortieChoisie()) ?? 0,
       toleranceMs: toleranceNiveau(this.niveau()) + this.ambiance.config().bonusToleranceMs,
     });
-    const justes = resultat.competences.filter((c) => c.reussi).length;
+    const justes = resultat.competences.filter((c) => c.reussi && c.id.startsWith('note:')).length;
     this.emettre(resultat, `${justes} notes sur ${q.attaquees.length}, justes et à temps.`, true);
   }
 

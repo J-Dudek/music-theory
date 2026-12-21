@@ -41,6 +41,20 @@
                   [armure]="illustration.armure"
                   libelle="Illustration sur la portée"
                 />
+              } @else if (illustration.type === 'melodie') {
+                <app-rythme-ecrit
+                  [chiffrage]="illustration.chiffrage"
+                  [evenements]="illustration.evenements"
+                  [cle]="illustration.cle"
+                  [armure]="illustration.armure ?? 0"
+                  [anacrouse]="illustration.anacrouse"
+                  [changements]="illustration.changements"
+                  [annotations]="illustration.annotations"
+                  [mesures]="2"
+                  libelle="Illustration : une mélodie écrite"
+                />
+              } @else if (illustration.type === 'structure') {
+                <app-structure-ecrite [structure]="illustration.structure" />
               } @else {
                 <app-rythme-ecrit
                   [chiffrage]="illustration.chiffrage"

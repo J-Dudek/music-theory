@@ -12,7 +12,15 @@ import {
   pointee as pointee_,
   RONDE,
 } from '../../domaine/rythme/duree';
-import { Chiffrage, decouperEnMesures, estCompose, Evenement } from '../../domaine/rythme/mesure';
+import {
+  Changement,
+  Chiffrage,
+  decouperEnMesures,
+  estCompose,
+  Evenement,
+} from '../../domaine/rythme/mesure';
+import { Annotation, Symbole } from '../../domaine/rythme/annotations';
+import { Structure } from '../../domaine/exercices/ordre/ordre';
 import { chargerVexflow, cleVexflow, ModuleVexflow, suivreLeTexte } from './portee-vexflow';
 
 /** Écart entre deux lignes de portée, en unités VexFlow. */
@@ -24,6 +32,25 @@ const MESURE_MIN = 30;
 const PAR_EVENEMENT = 24;
 /** Le « 3 » d'un triolet descend sous les poutres. */
 const PLACE_TRIOLET = 20;
+/** Nuances et soufflets s'écrivent sous la portée. */
+const PLACE_NUANCES = 30;
+const BASE_NUANCES = 42;
+const OUVERTURE_SOUFFLET = 6;
+
+const ARTICULATION_VEXFLOW: Partial<Record<Symbole, string>> = {
+  staccato: 'a.',
+  accent: 'a>',
+  tenu: 'a-',
+};
+/** Glyphes SMuFL des nuances. */
+const NUANCE_BRAVURA: Partial<Record<Symbole, string>> = {
+  pianissimo: '\uE52B',
+  piano: '\uE520',
+  'mezzo-piano': '\uE52C',
+  'mezzo-forte': '\uE52D',
+  forte: '\uE522',
+  fortissimo: '\uE52F',
+};
 
 const CLE_VEXFLOW: Record<Cle, string> = { sol: 'treble', fa: 'bass' };
 
@@ -226,6 +253,9 @@ export interface OptionsRythme {
   trou?: { debut: number; taille: number };
   /** Une figure seule (E13) : le chiffrage trahirait sa durée. */
   sansChiffrage?: boolean;
+  anacrouse?: Duree;
+  changements?: readonly Changement[];
+  annotations?: readonly Annotation[];
 }
 
 /**
@@ -236,9 +266,11 @@ export async function dessinerRythme(
   conteneur: HTMLElement,
   chiffrage: Chiffrage,
   evenements: readonly Evenement[],
-  { largeurPx, echelle, cle, armure = 0, trou, sansChiffrage }: OptionsRythme,
+  options: OptionsRythme,
 ): Promise<(SVGElement | null)[]> {
-  const decoupage = decouperEnMesures(evenements, chiffrage);
+  const { largeurPx, echelle, cle, armure = 0, trou, sansChiffrage } = options;
+  const { anacrouse, changements = [], annotations = [] } = options;
+  const decoupage = decouperEnMesures(evenements, chiffrage, { anacrouse, changements });
   if (!decoupage.ok) throw new RangeError('Rythme incomplet.');
   const largeur = largeurPx / echelle;
   // La première mesure de chaque ligne porte la clé (et le chiffrage) : elle reçoit leur place.
@@ -247,19 +279,24 @@ export async function dessinerRythme(
     (ligne === 0 && !sansChiffrage ? CHIFFRAGE_LARGEUR : 0);
   const disponible = largeur - 2 * MARGE;
   // Chaque mesure demande de la place selon son nombre de figures ; on passe à la ligne au-delà.
-  const besoin = (mesure: readonly Evenement[]) => MESURE_MIN + PAR_EVENEMENT * mesure.length;
+  const changementA = (i: number) =>
+    changements.find((c) => c.mesure === i + (anacrouse ? 0 : 1))?.chiffrage;
+  const besoin = (i: number) =>
+    MESURE_MIN +
+    PAR_EVENEMENT * (decoupage.mesures[i]?.length ?? 0) +
+    (changementA(i) ? CHIFFRAGE_LARGEUR : 0);
   const lignesDeMesures: number[][] = [[]];
-  decoupage.mesures.forEach((mesure, i) => {
+  decoupage.mesures.forEach((_, i) => {
     const courante = lignesDeMesures[lignesDeMesures.length - 1] as number[];
-    const pris = courante.reduce((t, j) => t + besoin(decoupage.mesures[j] ?? []), 0);
+    const pris = courante.reduce((t, j) => t + besoin(j), 0);
     const ligne = lignesDeMesures.length - 1;
-    if (courante.length > 0 && pris + besoin(mesure) > disponible - debutLigne(ligne)) {
+    if (courante.length > 0 && pris + besoin(i) > disponible - debutLigne(ligne)) {
       lignesDeMesures.push([i]);
     } else {
       courante.push(i);
     }
   });
-  const hauteurLigne = cle ? 120 : 100;
+  const hauteurLigne = (cle ? 120 : 100) + (annotations.length > 0 ? PLACE_NUANCES : 0);
   const { vf, contexte } = await preparer(
     conteneur,
     largeurPx,
@@ -269,12 +306,11 @@ export async function dessinerRythme(
     echelle,
   );
   const placement = lignesDeMesures.flatMap((indices, ligne) => {
-    const total = indices.reduce((t, j) => t + besoin(decoupage.mesures[j] ?? []), 0);
+    const total = indices.reduce((t, j) => t + besoin(j), 0);
     const facteur = (disponible - debutLigne(ligne)) / total;
     let x = MARGE;
     return indices.map((j, colonne) => {
-      const l =
-        besoin(decoupage.mesures[j] ?? []) * facteur + (colonne === 0 ? debutLigne(ligne) : 0);
+      const l = besoin(j) * facteur + (colonne === 0 ? debutLigne(ligne) : 0);
       const place = { ligne, colonne, x, l };
       x += l;
       return place;
@@ -284,6 +320,7 @@ export async function dessinerRythme(
   const dessinees: unknown[] = [];
   const lignesDesNotes: number[] = [];
   const elements: (SVGElement | null)[] = [];
+  const reperes: Repere[] = [];
   let rang = 0;
   decoupage.mesures.forEach((mesure, i) => {
     const { ligne, colonne, x, l } = placement[i] as (typeof placement)[number];
@@ -294,11 +331,17 @@ export async function dessinerRythme(
       if (armure !== 0) portee.addKeySignature(ARMURE_VEXFLOW[armure]);
     }
     if (i === 0 && !sansChiffrage) portee.addTimeSignature(`${chiffrage.temps}/${chiffrage.unite}`);
+    const change = changementA(i);
+    if (change) portee.addTimeSignature(`${change.temps}/${change.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
     portee.setContext(contexte).draw();
     const notes = mesure.map((e) => {
       const code = dureeVexflow(e.duree, e.type === 'silence');
       const index = rang++;
+      const articulations = annotations.flatMap(({ symbole, de, a }) => {
+        const signe = ARTICULATION_VEXFLOW[symbole];
+        return signe && index >= de && index <= a ? [signe] : [];
+      });
       if (trou && index >= trou.debut && index < trou.debut + trou.taille) {
         return new vf.GhostNote(code.replace('r', ''));
       }
@@ -310,6 +353,12 @@ export async function dessinerRythme(
               duration: code,
               clef: cle ? CLE_VEXFLOW[cle] : 'treble',
             });
+      for (const signe of articulations) {
+        // Du côté de la tête, à l'opposé de la hampe.
+        const { ABOVE, BELOW } = vf.ModifierPosition;
+        const position = note.getStemDirection() === vf.Stem.DOWN ? ABOVE : BELOW;
+        note.addModifier(new vf.Articulation(signe).setPosition(position));
+      }
       if (code.includes('d')) vf.Dot.buildAndAttach([note], { all: true });
       return note;
     });
@@ -341,7 +390,9 @@ export async function dessinerRythme(
         portee.getYForLine(4),
       );
     }
+    const basDeLigne = portee.getYForLine(4) + BASE_NUANCES;
     for (const note of notes) {
+      reperes.push({ x: note.getAbsoluteX(), y: basDeLigne, ligne });
       dessinees.push(note);
       lignesDesNotes.push(ligne);
       elements.push(note instanceof vf.StaveNote ? (note.getSVGElement() ?? null) : null);
@@ -363,7 +414,113 @@ export async function dessinerRythme(
           ];
     for (const partie of parties) new vf.StaveTie(partie).setContext(contexte).draw();
   });
+  for (const annotation of annotations) {
+    const { symbole, de, a } = annotation;
+    const nuance = NUANCE_BRAVURA[symbole];
+    const debut = reperes[de];
+    if (nuance && debut) {
+      contexte.save();
+      contexte.setFont('Bravura', 30);
+      contexte.fillText(nuance, debut.x - 4, debut.y);
+      contexte.restore();
+    } else if (symbole === 'crescendo' || symbole === 'decrescendo') {
+      dessinerSoufflet(contexte, reperes.slice(de, a + 1), symbole === 'crescendo');
+    } else if (symbole === 'legato') {
+      dessinerLegato(vf, contexte, dessinees.slice(de, a + 1), lignesDesNotes.slice(de, a + 1));
+    }
+  }
   return elements;
+}
+
+/** Où écrire sous une note : son abscisse et la ligne de base des nuances. */
+interface Repere {
+  x: number;
+  y: number;
+  ligne: number;
+}
+
+/** « < » ou « > » étiré ; d'une ligne à l'autre, il se poursuit avec la même ouverture. */
+function dessinerSoufflet(
+  contexte: Surface['contexte'],
+  reperes: readonly Repere[],
+  croissant: boolean,
+): void {
+  const lignes = [...new Set(reperes.map((r) => r.ligne))];
+  const largeurs = lignes.map((ligne) => {
+    const xs = reperes.filter((r) => r.ligne === ligne).map((r) => r.x);
+    return { ligne, x1: Math.min(...xs), x2: Math.max(...xs) + 12 };
+  });
+  const total = largeurs.reduce((t, l) => t + l.x2 - l.x1, 0);
+  const ouverture = (part: number) => OUVERTURE_SOUFFLET * (croissant ? part : 1 - part);
+  let parcouru = 0;
+  for (const { ligne, x1, x2 } of largeurs) {
+    const y = (reperes.find((r) => r.ligne === ligne)?.y ?? 0) - 4;
+    const debut = ouverture(parcouru / total);
+    parcouru += x2 - x1;
+    const fin = ouverture(parcouru / total);
+    for (const cote of [-1, 1]) {
+      contexte.beginPath();
+      contexte.moveTo(x1, y + cote * debut);
+      contexte.lineTo(x2, y + cote * fin);
+      contexte.stroke();
+    }
+  }
+}
+
+function dessinerLegato(
+  vf: ModuleVexflow,
+  contexte: Surface['contexte'],
+  notes: readonly unknown[],
+  lignes: readonly number[],
+): void {
+  for (const ligne of new Set(lignes)) {
+    const ici = notes.filter((n, i) => lignes[i] === ligne && n instanceof vf.StaveNote);
+    const [premiere] = ici;
+    const derniere = ici.at(-1);
+    if (premiere instanceof vf.StaveNote && derniere instanceof vf.StaveNote && ici.length > 1) {
+      new vf.Curve(premiere, derniere, {}).setContext(contexte).draw();
+    }
+  }
+}
+
+export const LETTRES_MESURES = ['A', 'B', 'C', 'D'] as const;
+
+/** Des mesures vides, repérées par une lettre, avec leurs barres de reprise. */
+export async function dessinerStructure(
+  conteneur: HTMLElement,
+  { mesures, reprise, volta, fin }: Structure,
+  { largeurPx, echelle }: { largeurPx: number; echelle: number },
+): Promise<void> {
+  const { vf, contexte } = await preparer(conteneur, largeurPx, 150, echelle);
+  const largeur = (largeurPx / echelle - 2 * MARGE) / mesures;
+  const texte = (contenu: string, x: number, y: number, taille: number, part: number) => {
+    contexte.save();
+    contexte.setFont('sans-serif', taille, 'bold');
+    // La largeur dépend de la police du système : on la mesure avant de placer le texte.
+    contexte.fillText(contenu, x - part * contexte.measureText(contenu).width, y);
+    contexte.restore();
+  };
+  for (let i = 0; i < mesures; i++) {
+    const portee = new vf.Stave(MARGE + i * largeur, 25, largeur);
+    // Depuis le début du morceau, l'usage est de ne pas écrire de barre d'ouverture.
+    if (reprise && i === reprise.de && i > 0) portee.setBegBarType(vf.BarlineType.REPEAT_BEGIN);
+    if (reprise && i === reprise.a) portee.setEndBarType(vf.BarlineType.REPEAT_END);
+    else if (i === mesures - 1) portee.setEndBarType(vf.BarlineType.END);
+    else if (i === fin) portee.setEndBarType(vf.BarlineType.DOUBLE);
+    if (volta && reprise && i === reprise.a) {
+      portee.setVoltaType(vf.VoltaType.BEGIN_END, '1.', 15);
+    }
+    if (volta && reprise && i === reprise.a + 1) {
+      portee.setVoltaType(vf.VoltaType.BEGIN_END, '2.', 15);
+    }
+    portee.setContext(contexte).draw();
+    const droite = MARGE + (i + 1) * largeur;
+    texte(LETTRES_MESURES[i] ?? '', droite - largeur / 2, portee.getYForLine(4) + 28, 16, 0.5);
+    if (i === fin) texte('Fine', droite, portee.getYForLine(0) - 8, 11, 1);
+    if (fin !== undefined && i === mesures - 1) {
+      texte('D.C. al Fine', droite, portee.getYForLine(0) - 8, 11, 1);
+    }
+  }
 }
 
 function dessinerTrou(

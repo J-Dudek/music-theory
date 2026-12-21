@@ -149,6 +149,15 @@
   opacity: 0.7;
 }
 
+/** Réponses longues : une par ligne sur téléphone. */
+.choix--long {
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.choix--phrases {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
 .pourquoi {
   justify-self: center;
   max-inline-size: 36rem;

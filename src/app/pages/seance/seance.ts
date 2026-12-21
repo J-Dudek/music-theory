@@ -18,6 +18,7 @@ import { composerSeance, QuestionPrevue } from '../../domaine/seance/composer';
 import { Journal } from '../../infra/stockage/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
+import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
@@ -37,7 +38,7 @@ const TITRE_GENRE = {
 
 @Component({
   selector: 'app-seance',
-  imports: [RouterLink, QuestionExercice, PorteeNotes, RythmeEcrit],
+  imports: [RouterLink, QuestionExercice, PorteeNotes, RythmeEcrit, StructureEcrite],
   templateUrl: './seance.html',
   styleUrl: './seance.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

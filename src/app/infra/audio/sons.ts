@@ -9,6 +9,8 @@ export interface NoteJouee {
   /** Temps audio (s). */
   instant: number;
   dureeS: number;
+  /** Part du volume habituel, de 0 à 1 (nuances, notes d'un accord). */
+  force?: number;
 }
 
 const VOLUME = 0.35;
@@ -30,7 +32,8 @@ export class Sons {
     for (const note of notes) this.note(note, timbre);
   }
 
-  private note({ midi, instant, dureeS }: NoteJouee, timbre: Timbre): void {
+  private note({ midi, instant, dureeS, force = 1 }: NoteJouee, timbre: Timbre): void {
+    const volume = VOLUME * force;
     const contexte = this.horloge.contexte;
     const oscillateur = contexte.createOscillator();
     const enveloppe = contexte.createGain();
@@ -39,7 +42,7 @@ export class Sons {
     if (timbre === 'piano') {
       oscillateur.type = 'triangle';
       // Attaque franche puis extinction, comme une corde frappée.
-      enveloppe.gain.setValueAtTime(VOLUME, instant);
+      enveloppe.gain.setValueAtTime(volume, instant);
       enveloppe.gain.exponentialRampToValueAtTime(0.001, instant + Math.max(dureeS, 0.4) + 0.3);
     } else {
       oscillateur.type = 'sawtooth';
@@ -50,8 +53,8 @@ export class Sons {
       sortie = filtre;
       // Le souffle met un instant à s'établir, puis la note tient.
       enveloppe.gain.setValueAtTime(0.001, instant);
-      enveloppe.gain.exponentialRampToValueAtTime(VOLUME * 0.6, instant + 0.04);
-      enveloppe.gain.setValueAtTime(VOLUME * 0.6, instant + dureeS);
+      enveloppe.gain.exponentialRampToValueAtTime(volume * 0.6, instant + 0.04);
+      enveloppe.gain.setValueAtTime(volume * 0.6, instant + dureeS);
       enveloppe.gain.exponentialRampToValueAtTime(0.001, instant + dureeS + 0.08);
     }
     oscillateur.connect(enveloppe);

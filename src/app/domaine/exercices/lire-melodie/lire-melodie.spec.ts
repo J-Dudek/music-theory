@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lireMelodie as lireTexte } from '../../rythme/melodie';
+import { duree } from '../../rythme/duree';
 import { chiffrage } from '../../rythme/mesure';
 import { lireMelodie } from './lire-melodie';
 
@@ -60,5 +61,71 @@ describe('lireMelodie', () => {
       { id: 'note:fa:66', reussi: true },
       { id: 'armure:re', reussi: true },
     ]);
+  });
+
+  it('une anacrouse part juste avant le premier temps qui suit l’amorce et sa mesure', () => {
+    const levee = lireMelodie.generer(
+      {
+        cle: 'sol',
+        chiffrage: chiffrage(3, 4),
+        evenements: lireTexte('ré3:1/4 sol3:1/2 si3:1/4 la3:1/2'),
+        tempos: [60],
+        anacrouse: duree(1, 4),
+      },
+      1,
+    );
+    // Trois temps d'amorce, deux temps vides, puis la levée.
+    expect(levee.attendusMs).toEqual([5000, 6000, 8000, 9000]);
+    expect(levee.battus).toEqual([3, 3, 3, 3]);
+    const { competences } = lireMelodie.corriger(levee, {
+      ...reglage,
+      frappes: [
+        { nom: 're', ms: 5000 },
+        { nom: 'do', ms: 6000 },
+      ],
+    });
+    expect(competences.at(-1)).toEqual({ id: 'rythme:anacrouse', reussi: true });
+    const manquee = lireMelodie.corriger(levee, {
+      ...reglage,
+      frappes: [{ nom: 'sol', ms: 6000 }],
+    });
+    expect(manquee.competences.at(-1)).toEqual({ id: 'rythme:anacrouse', reussi: false });
+  });
+
+  it('juge à part les notes qui suivent un changement de mesure', () => {
+    const change = lireMelodie.generer(
+      {
+        cle: 'sol',
+        chiffrage: chiffrage(2, 4),
+        evenements: lireTexte('sol3:1/4 la3:1/4 si3:1/4 la3:1/4 sol3:1/4'),
+        tempos: [60],
+        changements: [{ mesure: 2, chiffrage: chiffrage(3, 4) }],
+      },
+      1,
+    );
+    expect(change.battus).toEqual([2, 2, 3]);
+    const { competences } = lireMelodie.corriger(change, {
+      ...reglage,
+      frappes: [
+        { nom: 'si', ms: 4000 },
+        { nom: 'la', ms: 5000 },
+        { nom: 'sol', ms: 6000 },
+      ],
+    });
+    expect(competences.at(-1)).toEqual({ id: 'rythme:changement-mesure', reussi: true });
+  });
+
+  it('refuse une mélodie dont une mesure est fausse', () => {
+    expect(() =>
+      lireMelodie.generer(
+        {
+          cle: 'sol',
+          chiffrage: chiffrage(3, 4),
+          evenements: lireTexte('sol3:1/2'),
+          tempos: [60],
+        },
+        1,
+      ),
+    ).toThrow(RangeError);
   });
 });

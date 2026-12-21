@@ -9,12 +9,14 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
+import { Annotation } from '../../../domaine/rythme/annotations';
+import { Duree } from '../../../domaine/rythme/duree';
+import { Changement, Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
 import { dessinerRythme } from '../../../infra/partition/dessins';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';
-import { marquerCourant } from './courante';
+import { garderVisible, marquerCourant } from './courante';
 import { suivreLargeur, variableCss } from './largeur';
 
 const LARGEUR_PAR_MESURE_MAX_PX = 300;
@@ -40,6 +42,10 @@ export class RythmeEcrit {
   readonly armure = input<Armure>(0);
   /** Événement caché derrière une case vide (E6). */
   readonly trou = input<{ debut: number; taille: number } | null>(null);
+  readonly anacrouse = input<Duree>();
+  readonly changements = input<readonly Changement[]>();
+  /** Nuances et articulations. */
+  readonly annotations = input<readonly Annotation[]>();
   /** Figure seule, sans chiffrage (E13). */
   readonly sansChiffrage = input(false);
   /** Événement mis en valeur (E9). */
@@ -60,12 +66,25 @@ export class RythmeEcrit {
       const armure = this.armure();
       const trou = this.trou() ?? undefined;
       const sansChiffrage = this.sansChiffrage();
+      const anacrouse = this.anacrouse();
+      const changements = this.changements();
+      const annotations = this.annotations();
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
       const zone = this.zone().nativeElement;
       const echelle = (cle ? 1.1 : 1.3) * variableCss(zone, '--solfa-portee-echelle', 1);
-      const options = { largeurPx: largeur, echelle, cle, armure, trou, sansChiffrage };
+      const options = {
+        largeurPx: largeur,
+        echelle,
+        cle,
+        armure,
+        trou,
+        sansChiffrage,
+        anacrouse,
+        changements,
+        annotations,
+      };
       dessinerRythme(zone, chiffrage, evenements, options).then(
         (elements) => {
           this.erreur.set(false);
@@ -74,6 +93,11 @@ export class RythmeEcrit {
         () => this.erreur.set(true),
       );
     });
-    effect(() => marquerCourant(this.elements(), this.courant()));
+    effect(() => {
+      const courant = this.courant();
+      marquerCourant(this.elements(), courant);
+      const element = courant === null ? null : this.elements()[courant];
+      if (element) garderVisible(element);
+    });
   }
 }

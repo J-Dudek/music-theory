@@ -6,6 +6,7 @@ import { HorlogeAudio } from './horloge';
 import { Sons, Timbre } from './sons';
 
 const DELAI_S = 0.15;
+const ARPEGE_S = 0.4;
 
 /** Fait entendre des notes écrites selon le réglage « Je veux entendre ». */
 @Injectable({ providedIn: 'root' })
@@ -38,9 +39,30 @@ export class Ecoute {
     );
   }
 
+  /** Un accord : ses notes une à une, puis ensemble. */
+  async jouerAccord(notes: readonly Hauteur[]): Promise<void> {
+    const contexte = await this.horloge.activer();
+    const debut = contexte.currentTime + DELAI_S;
+    const force = 1 / notes.length;
+    const midis = notes.map((h) => this.midiEntendu(h));
+    this.sons.arreter();
+    this.sons.jouer(
+      [
+        ...midis.map((midi, i) => ({ midi, instant: debut + i * ARPEGE_S, dureeS: ARPEGE_S })),
+        ...midis.map((midi) => ({
+          midi,
+          instant: debut + midis.length * ARPEGE_S + ARPEGE_S / 2,
+          dureeS: 1.6,
+          force,
+        })),
+      ],
+      this.timbre,
+    );
+  }
+
   /** Notes tenues, au timbre soufflé : on entend où chacune s'arrête, donc les silences. */
   async jouerTenues(
-    notes: readonly { midi: number; debutMs: number; dureeMs: number }[],
+    notes: readonly { midi: number; debutMs: number; dureeMs: number; force?: number }[],
     avantS: number,
   ): Promise<number> {
     const contexte = await this.horloge.activer();
@@ -52,6 +74,7 @@ export class Ecoute {
         instant: debut + n.debutMs / 1000,
         // Un léger détaché : deux notes voisines restent deux attaques.
         dureeS: (n.dureeMs * 0.85) / 1000,
+        force: n.force,
       })),
       'trompette',
     );

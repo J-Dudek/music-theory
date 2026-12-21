@@ -1,5 +1,5 @@
 import { Hauteur } from '../notes/hauteur';
-import { additionner, comparer, Duree, duree, dureeEnMs } from './duree';
+import { additionner, comparer, Duree, duree, dureeEnMs, egales } from './duree';
 
 export type Evenement =
   | { type: 'note'; hauteur: Hauteur; duree: Duree; lieeASuivante?: boolean }
@@ -35,6 +35,57 @@ export function pulsationDe(c: Chiffrage): { temps: number; unite: Duree } {
     : { temps: c.temps, unite: duree(1, c.unite) };
 }
 
+/** À partir de la mesure `mesure` (la 1re mesure pleine est la mesure 1), nouveau chiffrage. */
+export interface Changement {
+  mesure: number;
+  chiffrage: Chiffrage;
+}
+
+export interface OptionsMesures {
+  /** Durée des notes qui précèdent la première mesure. */
+  anacrouse?: Duree;
+  changements?: readonly Changement[];
+}
+
+function chiffrageA(
+  numero: number,
+  c: Chiffrage,
+  changements: readonly Changement[] = [],
+): Chiffrage {
+  return changements.filter((x) => x.mesure <= numero).at(-1)?.chiffrage ?? c;
+}
+
+/** Numéro de la première mesure écrite : l'anacrouse est la mesure 0. */
+function premierNumero({ anacrouse }: OptionsMesures): number {
+  return anacrouse ? 0 : 1;
+}
+
+/** Temps à battre : une mesure d'amorce, puis chaque mesure écrite. */
+export function tempsBattus(c: Chiffrage, nombre: number, options: OptionsMesures = {}): number[] {
+  const premier = premierNumero(options);
+  return [
+    pulsationDe(c).temps,
+    ...Array.from(
+      { length: nombre },
+      (_, i) => pulsationDe(chiffrageA(premier + i, c, options.changements)).temps,
+    ),
+  ];
+}
+
+/** Où tombe le clic `index` : nombre de temps de sa mesure, et rang dans celle-ci. */
+export function situerTemps(
+  battus: readonly number[],
+  index: number,
+): { temps: number; rang: number } {
+  let rang = index;
+  for (const temps of battus) {
+    if (rang < temps) return { temps, rang };
+    rang -= temps;
+  }
+  const temps = battus.at(-1) ?? 1;
+  return { temps, rang: rang % temps };
+}
+
 export type Decoupage =
   | { ok: true; mesures: Evenement[][] }
   | { ok: false; mesure: number; raison: 'incomplete' | 'debordement' };
@@ -43,14 +94,19 @@ export type Decoupage =
 export function decouperEnMesures(
   evenements: readonly Evenement[],
   c: Chiffrage,
-  { anacrouse }: { anacrouse?: Duree } = {},
+  options: OptionsMesures = {},
 ): Decoupage {
-  const pleine = dureeMesure(c);
-  if (anacrouse && (anacrouse.num === 0 || comparer(anacrouse, pleine) >= 0)) {
+  const { anacrouse, changements } = options;
+  if (anacrouse && (anacrouse.num === 0 || comparer(anacrouse, dureeMesure(c)) >= 0)) {
     throw new RangeError('L’anacrouse doit être plus courte qu’une mesure, et non nulle.');
   }
+  if (changements?.some((x) => !egales(pulsationDe(x.chiffrage).unite, pulsationDe(c).unite))) {
+    throw new RangeError('Un changement de mesure garde la même durée de temps.');
+  }
+  const premier = premierNumero(options);
+  const pleine = () => dureeMesure(chiffrageA(premier + mesures.length - 1, c, changements));
   const mesures: Evenement[][] = [[]];
-  let attendue = anacrouse ?? pleine;
+  let attendue = anacrouse ?? pleine();
   let remplie = duree(0, 1);
   for (const evenement of evenements) {
     remplie = additionner(remplie, evenement.duree);
@@ -59,11 +115,18 @@ export function decouperEnMesures(
     if (ordre > 0) return { ok: false, mesure: mesures.length, raison: 'debordement' };
     if (ordre === 0) {
       mesures.push([]);
-      attendue = pleine;
+      attendue = pleine();
       remplie = duree(0, 1);
     }
   }
   const derniere = mesures[mesures.length - 1] as Evenement[];
+  // L'usage : la dernière mesure et l'anacrouse forment à elles deux une mesure pleine.
+  const completeLAnacrouse =
+    anacrouse !== undefined &&
+    mesures.length > 2 &&
+    derniere.length > 0 &&
+    egales(additionner(remplie, anacrouse), attendue);
+  if (completeLAnacrouse) return { ok: true, mesures };
   if (derniere.length > 0 || mesures.length === 1) {
     return { ok: false, mesure: mesures.length, raison: 'incomplete' };
   }
