@@ -16,6 +16,13 @@ import { Distant, ProfilEnfantEnLigne, ProfilEnLigne, SeanceSynchro } from './sy
 
 const PAR_PAGE = 100;
 
+/** Ce que porte le lien reçu par e-mail. */
+export interface LienConnexion {
+  userId?: string;
+  tokenId?: string;
+  secret: string;
+}
+
 interface LigneSeance extends Models.Row {
   proprietaire: string;
   leconId: string;
@@ -63,8 +70,24 @@ export class ServeurAppwrite {
     await this.compte.createMagicURLToken({ userId: ID.unique(), email, url: retour });
   }
 
-  async ouvrirSession(tokenId: string, secret: string): Promise<void> {
-    await this.compte.createSession({ tokenId, secret });
+  /**
+   * Le SDK n'envoie que « tokenId », inconnu des serveurs jusqu'à la 2.7 au moins ; « userId »
+   * est accepté par tous. On rend donc au serveur le paramètre qu'il a mis dans le lien.
+   */
+  async ouvrirSession({ userId, tokenId, secret }: LienConnexion): Promise<'ok' | 'refuse'> {
+    try {
+      if (userId) {
+        const url = new URL(`${APPWRITE.endpoint}/account/sessions/token`);
+        const entetes = { 'content-type': 'application/json' };
+        await this.client.call('post', url, entetes, { userId, secret });
+      } else {
+        await this.compte.createSession({ tokenId: tokenId ?? '', secret });
+      }
+      return 'ok';
+    } catch (e) {
+      if (e instanceof AppwriteException && e.code === 401) return 'refuse';
+      throw e;
+    }
   }
 
   async fermerSession(): Promise<void> {

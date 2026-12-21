@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Journal } from '../stockage/journal';
-import type { ServeurAppwrite } from './appwrite';
+import type { LienConnexion, ServeurAppwrite } from './appwrite';
 import { SITE } from './config';
 import { Local, synchroniser } from './synchroniser';
 
@@ -88,8 +88,9 @@ export class Synchro {
     await (await this.serveur()).envoyerLien(email, new URL('/connexion', origine).href);
   }
 
-  async terminerConnexion(tokenId: string, secret: string): Promise<void> {
-    await (await this.serveur()).ouvrirSession(tokenId, secret);
+  /** « refuse » : le lien a déjà servi ou il est trop vieux. Toute autre panne est levée. */
+  async terminerConnexion(lien: LienConnexion): Promise<'ok' | 'refuse'> {
+    if ((await (await this.serveur()).ouvrirSession(lien)) === 'refuse') return 'refuse';
     const utilisateur = await (await this.serveur()).utilisateur();
     if (typeof utilisateur === 'string') throw new Error('Session introuvable après connexion.');
     this.connecter(utilisateur);
@@ -98,6 +99,7 @@ export class Synchro {
       JSON.stringify([utilisateur.id, utilisateur.email]),
     );
     await this.synchroniser();
+    return 'ok';
   }
 
   async deconnecter(): Promise<void> {

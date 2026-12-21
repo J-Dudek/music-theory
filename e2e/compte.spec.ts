@@ -31,6 +31,45 @@ test.describe('compte facultatif', () => {
     expect(page.url()).not.toContain('secret');
   });
 
+  test('un lien valable connecte, avec le paramètre que le serveur attend', async ({ page }) => {
+    // Le serveur 2.7 ne connaît que « userId » : il refuse tout le reste, lien neuf ou non.
+    await page.route('https://appwrite.byj6n.fr/**', async (route) => {
+      const r = route.request();
+      const json = (corps: unknown, status = 200) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(corps) });
+      if (r.url().endsWith('/account/sessions/token')) {
+        const corps = JSON.parse(r.postData() ?? '{}') as Record<string, unknown>;
+        return corps['userId'] === 'u1' && corps['secret'] === 'abc'
+          ? json({ $id: 's1', userId: 'u1' }, 201)
+          : json({ code: 400, type: 'general_argument_invalid', message: 'userId' }, 400);
+      }
+      if (r.url().endsWith('/account')) return json({ $id: 'u1', email: 'julien@example.com' });
+      if (r.method() === 'GET' && /\/rows(\?|$)/.test(r.url())) return json({ total: 0, rows: [] });
+      if (r.method() === 'GET') return json({ code: 404, type: 'row_not_found' }, 404);
+      return json({ $id: 'x' }, 201);
+    });
+    await page.goto('/connexion?userId=u1&secret=abc&expire=2099-01-01');
+    await expect(page.getByText('C’est fait')).toBeVisible();
+    expect(page.url()).not.toContain('secret');
+  });
+
+  test('un lien refusé et une panne du serveur ne se confondent pas', async ({ page }) => {
+    let status = 503;
+    await page.route('https://appwrite.byj6n.fr/**', (route) =>
+      route.fulfill({
+        status,
+        contentType: 'application/json',
+        body: JSON.stringify({ code: status, type: 'user_invalid_token', message: 'refus' }),
+      }),
+    );
+    await page.goto('/connexion?userId=u1&secret=abc');
+    await expect(page.getByRole('alert')).toContainText('La connexion n’a pas abouti');
+    // Le lien n'a pas servi : on peut réessayer sans en redemander un.
+    status = 401;
+    await page.getByRole('button', { name: 'Réessayer' }).click();
+    await expect(page.getByRole('alert')).toContainText('Ce lien ne marche plus');
+  });
+
   test('la page vie privée est accessible depuis le pied de page', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('link', { name: 'Vie privée' }).click();

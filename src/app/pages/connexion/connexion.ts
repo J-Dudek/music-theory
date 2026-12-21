@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { LienConnexion } from '../../infra/synchro/appwrite';
 import { Synchro } from '../../infra/synchro/synchro';
 
 /** Arrivée par le lien magique reçu par e-mail. */
@@ -18,6 +19,13 @@ import { Synchro } from '../../infra/synchro/synchro';
             C’est fait : tes séances se synchronisent maintenant entre tes appareils.
           </p>
           <a class="j6n-btn" routerLink="/">Reprendre le parcours</a>
+        }
+        @case ('panne') {
+          <p role="alert">
+            La connexion n’a pas abouti : le serveur n’a pas répondu comme prévu. Ton lien n’est pas
+            en cause, réessaie dans un instant.
+          </p>
+          <button type="button" class="j6n-btn" (click)="connecter()">Réessayer</button>
         }
         @case ('echec') {
           <p role="alert">
@@ -53,25 +61,36 @@ import { Synchro } from '../../infra/synchro/synchro';
 export class Connexion implements OnInit {
   private readonly synchro = inject(Synchro);
   readonly tokenId = input<string>();
-  /** Nom du paramètre sur les serveurs plus anciens. */
+  /** Seul paramètre des serveurs jusqu'à la 2.7 ; les suivants l'acceptent encore. */
   readonly userId = input<string>();
   readonly secret = input<string>();
-  protected readonly etat = signal<'en-cours' | 'reussie' | 'echec'>('en-cours');
+  protected readonly etat = signal<'en-cours' | 'reussie' | 'panne' | 'echec'>('en-cours');
+
+  /** Gardé en mémoire : l'adresse est nettoyée dès l'arrivée. */
+  private lien: LienConnexion | null = null;
 
   async ngOnInit(): Promise<void> {
-    const id = this.tokenId() ?? this.userId();
+    const userId = this.userId();
+    const tokenId = this.tokenId();
     const secret = this.secret();
     // Le secret ne doit pas rester dans l'historique ni dans l'adresse affichée.
     history.replaceState(history.state, '', '/connexion');
-    if (!id || !secret) {
+    if (secret && (userId || tokenId)) this.lien = { userId, tokenId, secret };
+    await this.connecter();
+  }
+
+  protected async connecter(): Promise<void> {
+    if (!this.lien) {
       this.etat.set('echec');
       return;
     }
+    this.etat.set('en-cours');
     try {
-      await this.synchro.terminerConnexion(id, secret);
-      this.etat.set('reussie');
-    } catch {
-      this.etat.set('echec');
+      const issue = await this.synchro.terminerConnexion(this.lien);
+      this.etat.set(issue === 'ok' ? 'reussie' : 'echec');
+    } catch (erreur) {
+      console.error(erreur);
+      this.etat.set('panne');
     }
   }
 }
