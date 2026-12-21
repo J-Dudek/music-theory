@@ -8,6 +8,6 @@ android
 .git
 .github
 .openidea
-.env
+**/.env
 *.jks
 *.keystore

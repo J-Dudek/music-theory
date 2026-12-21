@@ -45,13 +45,20 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Déploiement
 
-L’image Docker construit l’application et la sert avec nginx, sans droits root, sur le port 8080,
-avec une CSP stricte. Le HTTPS est à assurer par le proxy inverse placé devant.
+Chaque fusion dans `main` publie une image Docker sur GHCR : l’application servie par nginx, sans
+droits root, avec une CSP stricte. Sur le NAS, un script l’installe et la met à jour :
 
 ```bash
-docker build -t solfa .
-docker run -d --name solfa -p 8080:8080 solfa
+git clone https://github.com/J-Dudek/music-theory.git /volume1/docker/solfa
+cd /volume1/docker/solfa
+scripts/nas.sh install     # premier démarrage
+scripts/nas.sh update      # git pull, nouvelle image, redémarrage, vérifications
+scripts/nas.sh rollback    # version précédente
+scripts/nas.sh status      # aussi logs et compose <arguments>
 ```
+
+Le conteneur écoute sur `127.0.0.1:8085` (`WEB_PORT` dans `deploiement/.env` pour changer). Le
+proxy inverse placé devant assure le HTTPS.
 
 ## Crédits
 
