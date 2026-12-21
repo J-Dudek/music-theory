@@ -69,6 +69,8 @@
 
 .themes li {
   display: grid;
+  animation: solfa-entre var(--j6n-dur-3) var(--j6n-ease) backwards;
+  animation-delay: calc(80ms + var(--rang) * 45ms);
 }
 
 .theme {
@@ -113,6 +115,9 @@ a.theme:focus-visible {
   border-radius: var(--j6n-radius-lg);
   background: var(--j6n-accent-soft);
   color: var(--j6n-accent-strong);
+  /* Une teinte par thème, tirée de l'accent : clair, sombre et ambiances suivent. */
+  background: oklch(from var(--j6n-accent-soft) l c calc(h + var(--rang) * 40));
+  color: oklch(from var(--j6n-accent-strong) l c calc(h + var(--rang) * 40));
   font-size: var(--j6n-text-xl);
   transition: transform var(--j6n-dur-3) var(--j6n-ease-spring);
 }

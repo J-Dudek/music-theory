@@ -5,6 +5,10 @@
   </p>
 }
 <section class="j6n-card reprise">
+  <app-portee-animee class="reprise__decor" />
+  @if (guide()) {
+    <app-mascotte class="reprise__guide" [taille]="72" [salue]="true" />
+  }
   @if (prochaine(); as p) {
     <p class="j6n-eyebrow">{{ debut() ? 'Pour commencer' : 'Pour continuer' }}</p>
     <h1 class="reprise__titre">{{ p.titre }}</h1>
@@ -23,11 +27,11 @@
     <p>Garde la main avec la révision, ou refais les leçons de ton choix.</p>
   }
   <dl class="stats">
-    <div class="j6n-stat">
+    <div class="j6n-stat stat">
       <dt class="j6n-stat__label">Expérience</dt>
       <dd class="j6n-stat__value">{{ xp() }} <span class="j6n-stat__unit">XP</span></dd>
     </div>
-    <div class="j6n-stat">
+    <div class="j6n-stat stat">
       <dt class="j6n-stat__label">Série</dt>
       <dd class="j6n-stat__value">
         {{ semaines() }}
@@ -35,6 +39,15 @@
       </dd>
     </div>
   </dl>
+</section>
+
+<section class="j6n-card revision raccourci" aria-labelledby="titre-exercices">
+  <span class="raccourci__icone"><app-icone nom="exercices" /></span>
+  <div class="raccourci__texte">
+    <h2 id="titre-exercices" class="revision__titre">Exercices au choix</h2>
+    <p class="j6n-muted">Rythme, lecture, oreille… Travaille ce que tu veux, sans niveau.</p>
+  </div>
+  <a class="j6n-btn j6n-btn--secondary" routerLink="/exercices">Choisir</a>
 </section>
 
 @if (invitation.carte() && !debut()) {
@@ -55,8 +68,9 @@
 }
 
 @if (parcours.revisionPossible()) {
-  <section class="j6n-card revision" aria-labelledby="titre-revision">
-    <div>
+  <section class="j6n-card revision raccourci" aria-labelledby="titre-revision">
+    <span class="raccourci__icone"><app-icone nom="progres" /></span>
+    <div class="raccourci__texte">
       <h2 id="titre-revision" class="revision__titre">Révision, 5 minutes</h2>
       <p class="j6n-muted">Ce qui coince encore d’abord, et un peu de ce que tu sais déjà.</p>
     </div>
@@ -65,8 +79,9 @@
 }
 
 @if (parcours.moduleOuvert()) {
-  <section class="j6n-card revision" aria-labelledby="titre-fa">
-    <div>
+  <section class="j6n-card revision raccourci" aria-labelledby="titre-fa">
+    <span class="raccourci__icone"><app-icone nom="cle-de-fa" /></span>
+    <div class="raccourci__texte">
       <h2 id="titre-fa" class="revision__titre">La clé de fa</h2>
       <p class="j6n-muted">
         @if (parcours.instrument()?.cle === 'fa') {
@@ -81,8 +96,9 @@
 }
 
 @if (jouerPropose()) {
-  <section class="j6n-card revision" aria-labelledby="titre-jouer">
-    <div>
+  <section class="j6n-card revision raccourci" aria-labelledby="titre-jouer">
+    <span class="raccourci__icone"><app-icone nom="accordeur" /></span>
+    <div class="raccourci__texte">
       <h2 id="titre-jouer" class="revision__titre">Joue la note</h2>
       <p class="j6n-muted">
         Les notes que tu sais lire, sur {{ parcours.instrument()?.tien }}. Le micro vérifie.

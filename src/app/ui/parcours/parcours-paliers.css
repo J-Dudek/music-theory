@@ -72,9 +72,13 @@
   background: var(--j6n-surface);
   color: inherit;
   text-decoration: none;
+  transition:
+    transform var(--j6n-dur-2) var(--j6n-ease-spring),
+    border-color var(--j6n-dur-2) var(--j6n-ease);
 }
 
 a.palier__lien:hover {
+  transform: translateX(4px);
   border-color: var(--j6n-border-strong);
 }
 
@@ -108,6 +112,10 @@ a.palier__lien:focus-visible {
   border-color: var(--j6n-accent);
   border-width: 2px;
   box-shadow: var(--j6n-glow);
+}
+
+.palier.est-ici .palier__numero {
+  animation: solfa-pulse 2.4s var(--j6n-ease) infinite;
 }
 
 .palier[data-etat='verrouillee'] .palier__lien {

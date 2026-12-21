@@ -21,10 +21,16 @@ import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Etape, Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, seanceFinie } from '../../ui/contenu/libelles';
+import { AnneauScore } from '../../ui/composants/fete/anneau-score';
+import { Fete } from '../../ui/composants/fete/fete';
+import { Mascotte } from '../../ui/composants/mascotte/mascotte';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { InvitationCompte } from '../../ui/compte/invitation';
 import { bilanSeance, verdict } from '../../ui/contenu/ton';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
+
+/** Part de bonnes réponses qui mérite une fête ⚙️ */
+const SEUIL_FETE = 0.8;
 
 type Phase = 'intro' | 'question' | 'fin';
 
@@ -44,7 +50,16 @@ const ORIGINES = {
 
 @Component({
   selector: 'app-seance',
-  imports: [RouterLink, QuestionExercice, PorteeNotes, RythmeEcrit, StructureEcrite],
+  imports: [
+    AnneauScore,
+    Fete,
+    Mascotte,
+    RouterLink,
+    QuestionExercice,
+    PorteeNotes,
+    RythmeEcrit,
+    StructureEcrite,
+  ],
   templateUrl: './seance.html',
   styleUrl: './seance.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,6 +98,10 @@ export class Seance {
       : Math.round(((this.rang() + (this.correction() ? 1 : 0)) / total) * 100);
   });
   protected readonly justes = computed(() => this.corrections().filter((c) => c.juste).length);
+  protected readonly fete = computed(
+    () => this.questions().length > 0 && this.justes() / this.questions().length >= SEUIL_FETE,
+  );
+  protected readonly guide = computed(() => this.ambiance.config().guide);
   protected readonly aConsolider = computed(() => {
     const ratees = new Map<string, number>();
     for (const c of this.corrections()) {

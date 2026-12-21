@@ -60,9 +60,18 @@
   box-shadow: inset 0 0 0 2px var(--j6n-accent);
 }
 
+/* Après la réponse : le choix faux se secoue, le bon rebondit. */
+.choix__bouton.est-choisi[aria-disabled='true']:not(.est-correct) {
+  border-color: var(--j6n-danger);
+  box-shadow: inset 0 0 0 2px var(--j6n-danger);
+  animation: solfa-secoue var(--j6n-dur-3) ease-in-out;
+}
+
 .choix__bouton.est-correct {
   border-color: var(--j6n-success);
+  background: color-mix(in oklab, var(--j6n-success) 14%, var(--j6n-surface));
   box-shadow: inset 0 0 0 2px var(--j6n-success);
+  animation: solfa-rebond var(--j6n-dur-3) var(--j6n-ease);
 }
 
 .choix__bouton[aria-disabled='true'] {

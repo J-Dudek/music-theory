@@ -1,5 +1,6 @@
 /* design-j6n (polices + thème) est chargé avant ce fichier, voir angular.json. */
 @import './styles/ambiances.css';
+@import './styles/animations.css';
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -20,6 +21,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
