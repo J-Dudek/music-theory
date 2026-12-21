@@ -7,7 +7,10 @@ test.describe('banc d’essai des exercices de la phase 2', () => {
   });
 
   test('E1 : D choisit le dièse, puis le chiffre donne le nom', async ({ page }) => {
+    // E1 est déjà affiché : le clic le remplace par une nouvelle question, qu'on attend.
+    const ancienne = await page.locator('app-question').elementHandle();
     await page.getByRole('button', { name: /E1 / }).click();
+    await expect.poll(() => ancienne?.evaluate((e) => e.isConnected)).toBe(false);
     const alterations = page.getByRole('group', { name: /Altération/ }).getByRole('button');
     await expect(alterations).toHaveCount(3);
     await page.keyboard.press('d');

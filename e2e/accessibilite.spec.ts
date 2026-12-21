@@ -10,6 +10,7 @@ const PAGES = [
   '/reglages',
   '/vie-privee',
   '/compte',
+  '/accordeur',
   '/connexion',
   '/essai/exercices',
 ];

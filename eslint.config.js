@@ -18,6 +18,11 @@ const APPWRITE = {
   message: 'Appwrite ne s’importe que dans src/app/infra/synchro/.',
 };
 
+const PITCHY = {
+  regex: '^pitchy(/|$)',
+  message: 'pitchy ne s’importe que dans src/app/infra/micro/.',
+};
+
 /** Paquets permis dans le domaine : aucun, hors tests. */
 const SANS_PAQUET = {
   regex: '^(?!\\.\\.?/|vitest$)',
@@ -68,20 +73,24 @@ module.exports = defineConfig([
       '@typescript-eslint/ban-ts-comment': 'error',
       // Un composant Angular peut n'avoir que son gabarit.
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
-      'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE, APPWRITE] }],
+      'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE, APPWRITE, PITCHY] }],
     },
   },
   {
     files: ['src/app/infra/partition/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [DEXIE, APPWRITE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [DEXIE, APPWRITE, PITCHY] }] },
   },
   {
     files: ['src/app/infra/stockage/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, APPWRITE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, APPWRITE, PITCHY] }] },
   },
   {
     files: ['src/app/infra/synchro/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE] }] },
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE, PITCHY] }] },
+  },
+  {
+    files: ['src/app/infra/micro/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [VEXFLOW, DEXIE, APPWRITE] }] },
   },
   {
     // Le domaine est du TypeScript pur : testable sans navigateur, sans Angular et sans hasard caché.

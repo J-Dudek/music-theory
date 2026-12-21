@@ -49,6 +49,9 @@
     <div class="j6n-container pied__contenu">
       <span class="j6n-muted">solfa · apprendre le solfège, cinq minutes à la fois</span>
       <span class="pied__liens">
+        @if (microPermis()) {
+          <a class="j6n-link" routerLink="/accordeur">Accordeur</a>
+        }
         <a class="j6n-link" routerLink="/vie-privee">Vie privée</a>
         <a class="j6n-link" href="https://me.byj6n.fr" rel="author">me.byj6n.fr</a>
       </span>

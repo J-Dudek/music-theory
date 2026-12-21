@@ -27,6 +27,8 @@ export interface AmbianceConfig {
   recompenses: 'collection' | 'records' | 'statistiques';
   /** Un « Pourquoi ? » dépliable sous chaque consigne. */
   pourquoi: boolean;
+  /** Accordeur au micro : pas pour les plus jeunes. */
+  micro: boolean;
 }
 
 export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
@@ -43,6 +45,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: true,
     recompenses: 'collection',
     pourquoi: false,
+    micro: false,
   },
   ado: {
     id: 'ado',
@@ -57,6 +60,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: false,
     recompenses: 'records',
     pourquoi: false,
+    micro: true,
   },
   adulte: {
     id: 'adulte',
@@ -71,6 +75,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     niveauxEnIles: false,
     recompenses: 'statistiques',
     pourquoi: true,
+    micro: true,
   },
 };
 
