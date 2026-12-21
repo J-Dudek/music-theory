@@ -7,35 +7,55 @@
       solfa
     </a>
     <nav class="navigation" aria-label="Navigation principale">
-      <a
-        class="j6n-nav__link"
-        routerLink="/"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-        >Parcours</a
-      >
-      <a
-        class="j6n-nav__link"
-        routerLink="/progres"
-        routerLinkActive="is-active"
-        ariaCurrentWhenActive="page"
-        >Progrès</a
-      >
-      <a
-        class="j6n-nav__link"
-        routerLink="/reglages"
-        routerLinkActive="is-active"
-        ariaCurrentWhenActive="page"
-        >Réglages</a
-      >
-      <a
-        class="j6n-nav__link"
-        routerLink="/compte"
-        routerLinkActive="is-active"
-        ariaCurrentWhenActive="page"
-        >Compte</a
-      >
+      <div class="navigation__groupe">
+        <a
+          class="j6n-nav__link"
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          >Parcours</a
+        >
+        <a
+          class="j6n-nav__link"
+          routerLink="/morceaux"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >Morceaux</a
+        >
+        @if (microPermis()) {
+          <a
+            class="j6n-nav__link"
+            routerLink="/accordeur"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            >Accordeur</a
+          >
+        }
+        <a
+          class="j6n-nav__link"
+          routerLink="/progres"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >Progrès</a
+        >
+      </div>
+      <div class="navigation__groupe navigation__groupe--perso">
+        <a
+          class="j6n-nav__link"
+          routerLink="/reglages"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >Réglages</a
+        >
+        <a
+          class="j6n-nav__link"
+          routerLink="/compte"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          >Compte</a
+        >
+      </div>
     </nav>
   </header>
 }
@@ -49,10 +69,6 @@
     <div class="j6n-container pied__contenu">
       <span class="j6n-muted">solfa · apprendre le solfège, cinq minutes à la fois</span>
       <span class="pied__liens">
-        @if (microPermis()) {
-          <a class="j6n-link" routerLink="/accordeur">Accordeur</a>
-        }
-        <a class="j6n-link" routerLink="/morceaux">Tes morceaux</a>
         <a class="j6n-link" routerLink="/vie-privee">Vie privée</a>
         <a class="j6n-link" href="https://me.byj6n.fr" rel="author">me.byj6n.fr</a>
       </span>
