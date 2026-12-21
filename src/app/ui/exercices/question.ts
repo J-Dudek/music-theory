@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -256,7 +257,15 @@ function nombreMesures(
 
 @Component({
   selector: 'app-question',
-  imports: [ClavierPiano, PorteeNotes, PorteePositions, RythmeEcrit, StructureEcrite, ZoneFrappe],
+  imports: [
+    ClavierPiano,
+    NgTemplateOutlet,
+    PorteeNotes,
+    PorteePositions,
+    RythmeEcrit,
+    StructureEcrite,
+    ZoneFrappe,
+  ],
   templateUrl: './question.html',
   styleUrl: './question.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -413,6 +422,46 @@ export class QuestionExercice {
   protected readonly amorce = computed(() => {
     const q = this.frapper();
     return q ? pulsationDe(q.chiffrage).temps : TEMPS_AMORCE;
+  });
+  /** Questions à choix : libellé de chaque bouton et rang de la bonne réponse. */
+  protected readonly choixSimples = computed((): { libelles: string[]; bonne: number } | null => {
+    const q = this.question();
+    const parRang = <T>(choix: readonly T[], libelle: (c: T) => string, bonne: number) => ({
+      libelles: choix.map(libelle),
+      bonne,
+    });
+    const parValeur = <T>(choix: readonly T[], libelle: (c: T) => string, juste: T | null) =>
+      parRang(choix, libelle, juste === null ? -1 : choix.indexOf(juste));
+    switch (q.type) {
+      case 'nommer-note': {
+        const signe = q.alterations ? this.signeChoisi() : '';
+        return parValeur(q.choix, (n) => `${NOM_AFFICHE[n]}${signe}`, q.note.nom);
+      }
+      case 'clavier':
+        return q.variante === 'vers-clavier'
+          ? null
+          : parValeur(NOMS_NATURELS, (n) => NOM_AFFICHE[n], q.note.nom);
+      case 'monte-descend':
+        return parValeur(q.choix, (c) => SENS_AFFICHE[c], this.sensAttendu());
+      case 'oreille':
+        return parValeur(q.choix, (c) => ENTENDU_AFFICHE[c], this.entenduAttendu());
+      case 'metre':
+        return parValeur(q.choix, (c) => METRE_AFFICHE[c].nom, q.reponse);
+      case 'mode':
+        return parValeur(q.choix, (c) => MODE_AFFICHE[c].nom, q.reponse);
+      case 'completer-mesure':
+        return parRang(q.choix, (c) => FIGURE_AFFICHE[c], q.bonne);
+      case 'lire-intervalle':
+        return parRang(q.choix, (c) => ENTENDU_AFFICHE[c], q.bonne);
+      case 'symbole':
+        return parRang(q.choix, (c) => SYMBOLE_AFFICHE[c].sens, q.bonne);
+      case 'ordre':
+        return parRang(q.choix, (c) => this.lettres(c), q.bonne);
+      case 'valeurs':
+        return parRang(q.choix, (c) => `${c}`, q.bonne);
+      default:
+        return null;
+    }
   });
   protected readonly nombreChoix = computed(() => {
     const q = this.question();

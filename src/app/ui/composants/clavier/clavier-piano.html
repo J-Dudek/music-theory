@@ -2,12 +2,16 @@
   class="clavier"
   role="group"
   aria-label="Clavier de piano"
-  [style.--blanches]="blanches().length"
+  [style.--blanches]="nombreBlanches()"
 >
-  @for (t of blanches(); track t.midi) {
+  <!-- Blanches d'abord, puis noires : l'ordre du DOM fait passer les noires dessus. -->
+  @for (t of touches(); track t.midi) {
     <button
       type="button"
-      class="touche touche--blanche"
+      class="touche"
+      [class.touche--blanche]="!t.noire"
+      [class.touche--noire]="t.noire"
+      [style.--apres]="t.apres"
       [attr.data-midi]="t.midi"
       [attr.aria-label]="t.libelle"
       [attr.aria-disabled]="!actif()"
@@ -24,23 +28,5 @@
         <span class="repere" aria-hidden="true">{{ t.repere }}</span>
       }
     </button>
-  }
-  @for (t of noires(); track t.midi) {
-    <button
-      type="button"
-      class="touche touche--noire"
-      [style.--apres]="t.apres"
-      [attr.data-midi]="t.midi"
-      [attr.aria-label]="t.libelle"
-      [attr.aria-disabled]="!actif()"
-      [tabindex]="t.midi === cible() ? 0 : -1"
-      [class.est-marquee]="marquee() === t.midi"
-      [class.est-correcte]="correcte() === t.midi"
-      [class.est-fausse]="choisie() === t.midi && correcte() !== t.midi"
-      (pointerdown)="jouer(t.midi)"
-      (keydown.enter)="jouer(t.midi)"
-      (keydown.space)="$event.preventDefault(); jouer(t.midi)"
-      (keydown)="deplacer($event, t.midi)"
-    ></button>
   }
 </div>
