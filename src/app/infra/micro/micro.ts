@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { PitchDetector } from 'pitchy';
 import { mediane } from '../../domaine/accordage/accordage';
+import { EtatNiveau, NIVEAU_MUET, suivreNiveau } from '../../domaine/accordage/attaque';
 import { HorlogeAudio } from '../audio/horloge';
 
 export type EtatMicro = 'arrete' | 'demande' | 'ecoute' | 'refuse' | 'indisponible';
@@ -16,6 +17,14 @@ const FENETRE = 5;
 const SILENCE_MS = 600;
 /** Pour juger une note tenue, le silence doit se voir tout de suite ; un raté isolé passe. */
 const SILENCE_DIRECT_MS = 100;
+/** Le volume se mesure sur la fin du son capté : 20 ms, pour voir un coup de langue. */
+const TAILLE_NIVEAU = 1024;
+
+function niveauDb(echantillons: Float32Array): number {
+  let somme = 0;
+  for (const x of echantillons) somme += x * x;
+  return 10 * Math.log10(somme / echantillons.length);
+}
 
 /**
  * Hauteur jouée au micro, analysée sur l'appareil : le son n'est ni enregistré ni envoyé,
@@ -30,6 +39,10 @@ export class Micro {
   /** La même, qui retombe à null dès que le son s'arrête. */
   readonly frequenceDirecte = signal<number | null>(null);
 
+  /** Compte les débuts de son : la même note rejouée ne change pas la fréquence. */
+  readonly attaques = signal(0);
+
+  private niveau: EtatNiveau = NIVEAU_MUET;
   private flux: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   /** Change à chaque démarrage et arrêt : une autorisation tardive se reconnaît périmée. */
@@ -76,10 +89,17 @@ export class Micro {
     const detecteur = PitchDetector.forFloat32Array(TAILLE);
     detecteur.minVolumeDecibels = VOLUME_MIN_DB;
     const echantillons = new Float32Array(TAILLE);
+    this.niveau = NIVEAU_MUET;
     this.etat.set('ecoute');
 
     const lire = (maintenantMs: number) => {
       analyseur.getFloatTimeDomainData(echantillons);
+      const { etat, attaque } = suivreNiveau(
+        this.niveau,
+        niveauDb(echantillons.subarray(-TAILLE_NIVEAU)),
+      );
+      this.niveau = etat;
+      if (attaque) this.attaques.update((n) => n + 1);
       const [frequence, clarte] = detecteur.findPitch(echantillons, contexte.sampleRate);
       if (clarte >= CLARTE_MIN) {
         this.lectures = [...this.lectures.slice(-(FENETRE - 1)), frequence];
