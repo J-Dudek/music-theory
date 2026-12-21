@@ -74,6 +74,16 @@
   </section>
 }
 
+@if (parcours.notesAJouer().length >= notesPourJouer) {
+  <section class="j6n-card revision" aria-labelledby="titre-morceaux">
+    <div>
+      <h2 id="titre-morceaux" class="revision__titre">Tes morceaux</h2>
+      <p class="j6n-muted">Importe une partition et travaille-la quelques mesures à la fois.</p>
+    </div>
+    <a class="j6n-btn j6n-btn--secondary" routerLink="/morceaux">Mes partitions</a>
+  </section>
+}
+
 @switch (vue()) {
   @case ('carte') {
     <h2 class="j6n-sr-only">Parcours</h2>

@@ -1,4 +1,4 @@
-import { Armure, signeAffiche, Signe } from '../../domaine/notes/armure';
+import { Armure, signeAffiche, signesDeLaMesure, Signe } from '../../domaine/notes/armure';
 import { Cle, hauteurAPosition } from '../../domaine/notes/cle';
 import { Hauteur } from '../../domaine/notes/hauteur';
 import {
@@ -80,6 +80,10 @@ async function preparer(
 
 const SIGNE_VEXFLOW: Record<Signe, string> = { diese: '#', bemol: 'b', becarre: 'n' };
 const ARMURE_VEXFLOW: Record<Armure, string> = {
+  [-7]: 'Cb',
+  [-6]: 'Gb',
+  [-5]: 'Db',
+  [-4]: 'Ab',
   [-3]: 'Eb',
   [-2]: 'Bb',
   [-1]: 'F',
@@ -87,11 +91,20 @@ const ARMURE_VEXFLOW: Record<Armure, string> = {
   1: 'G',
   2: 'D',
   3: 'A',
+  4: 'E',
+  5: 'B',
+  6: 'F#',
+  7: 'C#',
 };
 
-function noteDe(vf: ModuleVexflow, h: Hauteur, cle: Cle, duree: string, armure: Armure = 0) {
+function noteDe(
+  vf: ModuleVexflow,
+  h: Hauteur,
+  cle: Cle,
+  duree: string,
+  signe: Signe | null = signeAffiche(h, 0),
+) {
   const note = new vf.StaveNote({ keys: [cleVexflow(h)], duration: duree, clef: CLE_VEXFLOW[cle] });
-  const signe = signeAffiche(h, armure);
   if (signe) note.addModifier(new vf.Accidental(SIGNE_VEXFLOW[signe]), 0);
   return note;
 }
@@ -143,7 +156,7 @@ export async function dessinerNotes(
     portee.setContext(contexte).draw();
     const notes = hauteurs
       .slice(ligne * parLigne, (ligne + 1) * parLigne)
-      .map((h) => noteDe(vf, h, cle, 'w', armure));
+      .map((h) => noteDe(vf, h, cle, 'w', signeAffiche(h, armure)));
     if (notes.length === 0) continue;
     vf.Formatter.FormatAndDraw(contexte, portee, notes);
     elements.push(...notes.map((n) => n.getSVGElement() ?? null));
@@ -335,7 +348,12 @@ export async function dessinerRythme(
     if (change) portee.addTimeSignature(`${change.temps}/${change.unite}`);
     if (i === total - 1) portee.setEndBarType(vf.BarlineType.END);
     portee.setContext(contexte).draw();
+    const signes = signesDeLaMesure(
+      mesure.flatMap((e) => (e.type === 'note' ? [e.hauteur] : [])),
+      armure,
+    );
     const notes = mesure.map((e) => {
+      const signe = e.type === 'note' ? signes.shift() : null;
       const code = dureeVexflow(e.duree, e.type === 'silence');
       const index = rang++;
       const articulations = annotations.flatMap(({ symbole, de, a }) => {
@@ -347,7 +365,7 @@ export async function dessinerRythme(
       }
       const note =
         e.type === 'note' && cle
-          ? noteDe(vf, e.hauteur, cle, code, armure)
+          ? noteDe(vf, e.hauteur, cle, code, signe)
           : new vf.StaveNote({
               keys: [e.type === 'note' ? cleVexflow(e.hauteur) : e.duree.den === 1 ? 'd/5' : 'b/4'],
               duration: code,

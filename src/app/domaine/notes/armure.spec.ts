@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alterationDeLArmure, Armure, signeAffiche } from './armure';
+import { alterationDeLArmure, Armure, signeAffiche, signesDeLaMesure, TONALITE } from './armure';
 import { lireNote } from './hauteur';
 
 describe('armure', () => {
@@ -28,5 +28,25 @@ describe('armure', () => {
     expect(alterees(-3)).toEqual(['mi', 'la', 'si']);
     expect(alterationDeLArmure('do', 3)).toBe(1);
     expect(alterationDeLArmure('la', -3)).toBe(-1);
+  });
+
+  it('connaît toutes les armures, jusqu’à sept altérations', () => {
+    expect(alterationDeLArmure('re', -4)).toBe(-1);
+    expect(alterationDeLArmure('re', 4)).toBe(1);
+    expect(alterationDeLArmure('si', 6)).toBe(0);
+    expect(alterationDeLArmure('si', 7)).toBe(1);
+    expect(alterationDeLArmure('fa', -7)).toBe(-1);
+    expect(TONALITE[-4]).toBe('lab');
+    expect(TONALITE[5]).toBe('si');
+  });
+
+  it('écrit le bécarre après une altération accidentelle de la même mesure', () => {
+    const signes = (armure: Armure, ...notes: string[]) =>
+      signesDeLaMesure(notes.map(lireNote), armure);
+    expect(signes(0, 'do♯3', 'do3', 'do3')).toEqual(['diese', 'becarre', null]);
+    // Le bécarre efface le fa♯ de l'armure ; il faut le rappeler ensuite.
+    expect(signes(1, 'fa3', 'fa♯3')).toEqual(['becarre', 'diese']);
+    // À une autre octave, l'altération ne vaut plus.
+    expect(signes(0, 'do♯3', 'do4')).toEqual(['diese', null]);
   });
 });
