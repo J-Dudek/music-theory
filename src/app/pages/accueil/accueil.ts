@@ -53,7 +53,6 @@ export class Accueil {
     }));
     return serie(activites, this.journal.profil().objectif, jourLocal(Date.now())).semaines;
   });
-  protected readonly notesPourJouer = NOTES_POUR_JOUER;
   protected readonly jouerPropose = computed(
     () =>
       this.ambiance.config().micro &&

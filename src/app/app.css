@@ -9,7 +9,8 @@
   justify-content: space-between;
 }
 
-.navigation {
+.navigation,
+.navigation__groupe {
   display: flex;
   gap: var(--j6n-space-2);
 }
@@ -46,10 +47,34 @@
   gap: var(--j6n-space-4);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   /* Sur téléphone, un en-tête collant de deux lignes mangerait un quart de l'écran. */
   .entete {
     position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0;
     padding-inline: var(--j6n-space-4);
+  }
+
+  /* Réglages et compte à côté de la marque, le reste sur la ligne du dessous. */
+  .navigation {
+    display: contents;
+  }
+
+  .navigation__groupe {
+    grid-area: 2 / 1 / auto / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .navigation__groupe--perso {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+  }
+
+  .navigation .j6n-nav__link {
+    padding-inline: var(--j6n-space-2);
   }
 }
