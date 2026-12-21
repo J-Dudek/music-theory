@@ -11,6 +11,7 @@ import {
 import { situerTemps } from '../../../domaine/rythme/mesure';
 import { HorlogeAudio } from '../../../infra/audio/horloge';
 import { Metronome } from '../../../infra/audio/metronome';
+import { Sons } from '../../../infra/audio/sons';
 
 /** Délai avant le premier clic, le temps que le son soit programmé. */
 const AVANCE_S = 0.3;
@@ -49,6 +50,7 @@ export class ZoneFrappe {
 
   private readonly horloge = inject(HorlogeAudio);
   private readonly metronome = inject(Metronome);
+  private readonly sons = inject(Sons);
 
   protected readonly phase = signal<Phase>('pret');
   protected readonly temps = signal<number | null>(null);
@@ -75,6 +77,8 @@ export class ZoneFrappe {
   protected async commencer(): Promise<void> {
     if (this.phase() === 'amorce' || this.phase() === 'frappe') return;
     const contexte = await this.horloge.activer();
+    // Un exemple encore en train de sonner couvrirait les clics.
+    this.sons.arreter();
     const debutS = contexte.currentTime + AVANCE_S;
     this.debutMs = debutS * 1000;
     this.metronome.programmer(

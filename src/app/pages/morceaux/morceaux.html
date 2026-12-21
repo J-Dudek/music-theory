@@ -1,0 +1,72 @@
+<header class="entete">
+  <h1>Tes morceaux</h1>
+  <p class="chapo">
+    Importe une partition : solfa la découpe en passages courts, à lire en rythme à ton tempo.
+  </p>
+</header>
+
+<section class="j6n-card bloc" aria-labelledby="titre-import">
+  <h2 id="titre-import">Ajouter une partition</h2>
+  <p>
+    Il faut un fichier MusicXML (.musicxml ou .mxl). La plupart des logiciels de partition savent
+    l’exporter.
+  </p>
+  <div>
+    <label class="j6n-btn j6n-btn--lg choisir">
+      Choisir un fichier
+      <input class="j6n-sr-only" type="file" (change)="importer($event)" />
+    </label>
+  </div>
+  @if (erreur(); as e) {
+    <p role="alert">{{ e }}</p>
+  }
+  @if (aChoisir(); as c) {
+    <div class="bloc" role="group" aria-labelledby="titre-parties">
+      <h3 id="titre-parties">{{ c.titre }} : quelle est ta partie ?</h3>
+      <div class="actions">
+        @for (p of c.partition.parties; track $index) {
+          <button
+            type="button"
+            class="j6n-btn j6n-btn--secondary"
+            (click)="choisirPartie(c.titre, p)"
+          >
+            {{ p.nom }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <p class="j6n-muted">
+    Ta partition reste sur cet appareil : elle n’est ni envoyée ni synchronisée.
+  </p>
+</section>
+
+@for (m of bibliotheque.morceaux(); track m.id) {
+  <section class="j6n-card morceau" [attr.aria-label]="m.titre">
+    <div class="morceau__nom">
+      <h2>{{ m.titre }}</h2>
+      <p class="j6n-muted">
+        {{ m.partie }} · {{ m.passages.length }}
+        {{ m.passages.length > 1 ? 'passages' : 'passage' }}
+      </p>
+    </div>
+    <div class="actions">
+      @if (aSupprimer() === m.id) {
+        <button type="button" class="j6n-btn" (click)="supprimer(m.id)">Oui, supprimer</button>
+        <button type="button" class="j6n-btn j6n-btn--ghost" (click)="aSupprimer.set(null)">
+          Garder
+        </button>
+      } @else {
+        <a class="j6n-btn" [routerLink]="['/morceaux', m.id]">Travailler</a>
+        <button
+          type="button"
+          class="j6n-btn j6n-btn--ghost"
+          [attr.aria-label]="'Supprimer ' + m.titre"
+          (click)="aSupprimer.set(m.id)"
+        >
+          Supprimer
+        </button>
+      }
+    </div>
+  </section>
+}

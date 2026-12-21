@@ -1,0 +1,108 @@
+@if (morceau(); as m) {
+  <header class="entete">
+    <p class="j6n-muted"><a class="j6n-link" routerLink="/morceaux">Tes morceaux</a></p>
+    <h1>{{ m.titre }}</h1>
+    <p class="j6n-muted">{{ m.partie }}</p>
+  </header>
+  @if (erreur(); as e) {
+    <p role="alert">{{ e }}</p>
+  }
+
+  @if (passage(); as p) {
+    <section #travail tabindex="-1" class="bloc" [attr.aria-label]="titre(p)">
+      <h2>{{ titre(p) }}</h2>
+      <div class="reglages">
+        <div class="j6n-field">
+          <label class="j6n-label" for="tempo">Tempo ({{ battue() }})</label>
+          <select
+            id="tempo"
+            class="j6n-select"
+            [ngModel]="bpm()"
+            (ngModelChange)="choisirTempo($event)"
+          >
+            @for (t of tempos; track t) {
+              <option [ngValue]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+        <button type="button" class="j6n-btn j6n-btn--secondary" (click)="ecouter()">
+          Écouter le passage
+        </button>
+      </div>
+      <div class="j6n-card">
+        @for (q of [question()]; track q) {
+          @if (q) {
+            <app-question [question]="q" [niveau]="niveau()" (corrigee)="corriger($event)" />
+          }
+        }
+      </div>
+      @if (correction(); as c) {
+        <div #retour tabindex="-1" class="retour" [class.est-juste]="c.juste" role="status">
+          <p class="retour__verdict">
+            <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span>
+            {{ c.juste ? 'Passage réussi !' : 'Ça vient. Reprends-le, plus lentement si tu veux.' }}
+          </p>
+          <p>{{ c.explication }}</p>
+          <div class="actions">
+            <button
+              type="button"
+              class="j6n-btn"
+              [class.j6n-btn--secondary]="c.juste"
+              (click)="reprendre()"
+            >
+              Refaire
+            </button>
+            @if ((rang() ?? 0) + 1 < m.passages.length) {
+              <button
+                type="button"
+                class="j6n-btn"
+                [class.j6n-btn--secondary]="!c.juste"
+                (click)="choisir((rang() ?? 0) + 1)"
+              >
+                Passage suivant
+              </button>
+            }
+          </div>
+        </div>
+      }
+      <div>
+        <button type="button" class="j6n-btn j6n-btn--ghost" (click)="choisir(null)">
+          Tous les passages
+        </button>
+      </div>
+    </section>
+  } @else {
+    <section class="j6n-card bloc" aria-labelledby="titre-passages">
+      <h2 id="titre-passages">Choisis un passage</h2>
+      <div class="passages">
+        @for (p of m.passages; track $index) {
+          <button type="button" class="j6n-btn j6n-btn--secondary" (click)="choisir($index)">
+            {{ titre(p) }}
+            @if (reussis().has($index)) {
+              <span aria-hidden="true">✓</span><span class="j6n-sr-only">, réussi</span>
+            }
+          </button>
+        }
+      </div>
+      @if (m.ecartees.length > 0) {
+        <p class="j6n-muted">
+          {{ m.ecartees.length > 1 ? 'Mesures laissées' : 'Mesure laissée' }} de côté :
+          {{ m.ecartees.join(', ') }}. Le compte des temps est faux, ou l’app ne connaît pas encore
+          cette écriture. Tu peux corriger dans un logiciel de partition, puis réimporter le
+          fichier.
+        </p>
+      }
+      <p class="j6n-muted">
+        Les reprises ne sont pas dépliées et, dans un accord, seule la note du haut est gardée.
+      </p>
+    </section>
+  }
+} @else if (charge() || erreur()) {
+  <section class="j6n-card bloc">
+    <h1>Morceau introuvable</h1>
+    <p>
+      {{ erreur() ?? 'Il n’est pas sur cet appareil : les partitions ne se synchronisent pas.' }}
+    </p>
+    <div><a class="j6n-btn" routerLink="/morceaux">Tes morceaux</a></div>
+  </section>
+}

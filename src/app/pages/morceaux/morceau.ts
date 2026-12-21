@@ -1,0 +1,173 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { VERSION_CONTENU } from '../../../content/parcours';
+import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
+import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
+import { Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
+import { pulsationDe } from '../../domaine/rythme/mesure';
+import { resumerSeance } from '../../domaine/seance/resume';
+import { Ecoute } from '../../infra/audio/ecoute';
+import { Journal } from '../../infra/stockage/journal';
+import { BibliothequeMorceaux } from '../../infra/stockage/morceaux';
+import { nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { Parcours } from '../../ui/contenu/parcours';
+import { Correction, QuestionExercice } from '../../ui/exercices/question';
+
+/** Battements par minute proposés ⚙️ On commence lentement. */
+const TEMPOS = [40, 50, 60, 72, 84, 96, 108, 120, 132];
+const TEMPO_DE_DEPART = 60;
+const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
+  '1/8': 'à la croche',
+  '1/4': 'à la noire',
+  '3/8': 'à la noire pointée',
+  '1/2': 'à la blanche',
+};
+
+@Component({
+  selector: 'app-morceau',
+  imports: [FormsModule, RouterLink, QuestionExercice],
+  templateUrl: './morceau.html',
+  styleUrl: './morceaux.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Morceau {
+  /** Identifiant du morceau, lu dans l'URL. */
+  readonly id = input.required<string>();
+
+  private readonly bibliotheque = inject(BibliothequeMorceaux);
+  private readonly journal = inject(Journal);
+  private readonly parcours = inject(Parcours);
+  private readonly ecoute = inject(Ecoute);
+
+  protected readonly tempos = TEMPOS;
+  protected readonly bpm = signal(TEMPO_DE_DEPART);
+  protected readonly rang = signal<number | null>(null);
+  /** Change à chaque reprise : la même question repart de zéro. */
+  private readonly essai = signal(0);
+  protected readonly correction = signal<Correction | null>(null);
+  protected readonly erreur = signal<string | null>(null);
+
+  protected readonly charge = computed(() => this.bibliotheque.morceaux() !== null);
+  protected readonly morceau = computed(
+    () => this.bibliotheque.morceaux()?.find((m) => m.id === this.id()) ?? null,
+  );
+  protected readonly passage = computed(() => {
+    const rang = this.rang();
+    return rang === null ? null : (this.morceau()?.passages[rang] ?? null);
+  });
+  protected readonly question = computed(() => {
+    const p = this.passage();
+    this.essai();
+    if (!p) return null;
+    return lireMelodie.generer({ ...p, tempos: [this.bpm()] }, 0);
+  });
+  /** La noire, ou la noire pointée en 6/8. */
+  protected readonly battue = computed(() => {
+    const p = this.passage();
+    if (!p) return '';
+    const { num, den } = pulsationDe(p.chiffrage).unite;
+    return UNITE_AFFICHEE[`${num}/${den}`] ?? 'par temps';
+  });
+  /** Même exigence que la révision : celle du niveau atteint. */
+  protected readonly niveau = computed(
+    () => this.parcours.prochaine()?.niveau ?? this.parcours.niveaux.length - 1,
+  );
+  protected readonly reussis = computed(() => {
+    const debut = this.cle('');
+    return new Set(
+      this.journal
+        .seances()
+        .filter(
+          (s) =>
+            s.leconId.startsWith(debut) &&
+            resumerSeance(s.resultats).score >= SEUIL_REUSSITE_RYTHME,
+        )
+        .map((s) => Number(s.leconId.slice(debut.length))),
+    );
+  });
+
+  private readonly retour = viewChild<ElementRef<HTMLElement>>('retour');
+  private readonly travail = viewChild<ElementRef<HTMLElement>>('travail');
+  private debutMs = 0;
+
+  constructor() {
+    if (!this.charge()) {
+      this.bibliotheque
+        .charger()
+        .catch(() => this.erreur.set('Ce morceau n’a pas pu être lu sur cet appareil.'));
+    }
+    effect(() => this.retour()?.nativeElement.focus());
+    effect(() => {
+      if (this.rang() !== null) this.travail()?.nativeElement.focus();
+    });
+    inject(DestroyRef).onDestroy(() => this.ecoute.arreter());
+  }
+
+  protected titre(p: Passage): string {
+    return p.de === p.a ? `Mesure ${p.de}` : `Mesures ${p.de} à ${p.a}`;
+  }
+
+  protected choisir(rang: number | null): void {
+    this.rang.set(rang);
+    this.reprendre();
+  }
+
+  protected choisirTempo(bpm: number): void {
+    this.bpm.set(bpm);
+    this.reprendre();
+  }
+
+  protected reprendre(): void {
+    this.ecoute.arreter();
+    this.correction.set(null);
+    this.essai.update((n) => n + 1);
+    this.debutMs = Date.now();
+  }
+
+  protected ecouter(): void {
+    const p = this.passage();
+    if (!p) return;
+    const sons = sonsDuPassage(p, this.bpm()).map(({ hauteur, debutMs, dureeMs }) => ({
+      midi: this.ecoute.midiEntendu(hauteur),
+      debutMs,
+      dureeMs,
+    }));
+    void this.ecoute.jouerTenues(sons, 0);
+  }
+
+  /** Le titre n'entre pas dans le journal, qui peut être synchronisé. */
+  private cle(rang: number | ''): string {
+    return `morceau:${this.id()}:${rang}`;
+  }
+
+  protected async corriger(correction: Correction): Promise<void> {
+    const rang = this.rang();
+    if (rang === null) return;
+    this.correction.set(correction);
+    try {
+      await this.journal.ajouter({
+        id: nouvelIdentifiant(),
+        leconId: this.cle(rang),
+        debutMs: this.debutMs,
+        dureeS: Math.round((Date.now() - this.debutMs) / 1000),
+        versionContenu: VERSION_CONTENU,
+        resultats: [{ type: 'lire-melodie', resultat: correction.resultat }],
+      });
+    } catch (erreur) {
+      console.error(erreur);
+      this.erreur.set('Ce passage n’a pas pu être enregistré sur cet appareil.');
+    }
+  }
+}

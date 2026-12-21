@@ -129,12 +129,14 @@ export class Journal {
     ecrireProfilActif(id);
   }
 
-  /** Efface le profil et toutes ses séances. Le titulaire ne peut pas être supprimé. */
+  /** Efface le profil, toutes ses séances et ses morceaux. Le titulaire ne peut pas être supprimé. */
   async supprimerProfil(id: string): Promise<void> {
     if (id === PROFIL_LOCAL) return;
-    await this.base.transaction('rw', this.base.profils, this.base.seances, async () => {
-      await this.base.seances.where('profilId').equals(id).delete();
-      await this.base.profils.delete(id);
+    const { profils, seances, morceaux } = this.base;
+    await this.base.transaction('rw', profils, seances, morceaux, async () => {
+      await seances.where('profilId').equals(id).delete();
+      await morceaux.where('profilId').equals(id).delete();
+      await profils.delete(id);
     });
     this.toutes.update((l) => l.filter((s) => s.profilId !== id));
     this.tousProfils.update((l) => l.filter((p) => p.id !== id));

@@ -46,6 +46,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/jouer/jouer').then((m) => m.Jouer),
   },
   {
+    path: 'morceaux',
+    title: 'Tes morceaux · solfa',
+    loadComponent: () => import('./pages/morceaux/morceaux').then((m) => m.Morceaux),
+  },
+  {
+    path: 'morceaux/:id',
+    title: 'Morceau · solfa',
+    loadComponent: () => import('./pages/morceaux/morceau').then((m) => m.Morceau),
+  },
+  {
     path: 'connexion',
     title: 'Connexion · solfa',
     loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),
