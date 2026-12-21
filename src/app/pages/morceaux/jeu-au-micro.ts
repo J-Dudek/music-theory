@@ -34,18 +34,17 @@ import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { nomJoue } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction } from '../../ui/exercices/question';
+import { direBilan, marquesDe } from './bilan';
 
 /** Cadence à laquelle on regarde ce que le micro entend. */
 const LECTURE_MS = 40;
-/** Au-delà, la liste des notes à revoir ne se lit plus. */
-const A_REVOIR_MAX = 4;
 
 /** On joue ou on chante la partition ; elle avance à chaque note juste. */
 @Component({
   selector: 'app-jeu-au-micro',
   imports: [FormsModule, RouterLink, RythmeEcrit],
   templateUrl: './jeu-au-micro.html',
-  styleUrl: './jeu-au-micro.css',
+  styleUrl: './jeu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JeuAuMicro {
@@ -76,14 +75,9 @@ export class JeuAuMicro {
     this.phase() === 'jeu' ? (this.attendue()?.place ?? null) : null,
   );
   private readonly ratees = computed(() => this.etat().ratees);
-  protected readonly marques = computed(() => {
-    const [questions, rang, ratees] = [this.questions(), this.rang(), this.ratees()];
-    return new Map(
-      questions
-        .slice(0, rang)
-        .map((q, i) => [q.place, ratees.includes(i) ? ('ratee' as const) : ('jouee' as const)]),
-    );
-  });
+  protected readonly marques = computed(() =>
+    marquesDe(this.questions(), this.rang(), this.ratees()),
+  );
   protected readonly guide = computed(() => {
     const q = this.attendue();
     const f = this.micro.frequenceDirecte();
@@ -183,20 +177,11 @@ export class JeuAuMicro {
   }
 
   private expliquer(): string {
-    const total = this.questions().length;
-    const ratees = this.ratees();
-    const bilan = `${total - ratees.length} sur ${total} du premier coup.`;
-    const notes = [
-      ...new Set(
-        ratees.flatMap((i) => {
-          const q = this.questions()[i];
-          return q ? [this.decrire(q.note)] : [];
-        }),
-      ),
-    ];
-    if (notes.length === 0) return bilan;
-    const suite = notes.length > A_REVOIR_MAX ? '…' : '.';
-    return `${bilan} À revoir : ${notes.slice(0, A_REVOIR_MAX).join(' ; ')}${suite}`;
+    const ratees = this.questions().filter((_, i) => this.ratees().includes(i));
+    return direBilan(
+      this.questions().length,
+      ratees.map((q) => this.decrire(q.note)),
+    );
   }
 
   private decrire(note: Hauteur): string {

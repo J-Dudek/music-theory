@@ -172,6 +172,47 @@ test.describe('tes morceaux', () => {
     await expect(page.getByText('(118 à la noire)')).toBeVisible();
   });
 
+  test('en touchant les noms à sa vitesse : la note attend', async ({ page }, info) => {
+    await page.goto('/morceaux');
+    await regler(page, 'Enfant', 'Clair');
+    await importer(page, longuePartition(4));
+    await page.getByRole('button', { name: 'Lire d’une traite' }).click();
+    const reponse = page.getByLabel('Je réponds');
+    // Pas de micro en Enfant, mais cette façon de lire est pour tous.
+    await expect(reponse.locator('option')).toHaveCount(2);
+    await reponse.selectOption({ label: 'En touchant les noms, à ma vitesse' });
+    await expect(page.getByText('Note 1 sur 11')).toBeVisible();
+    const noms = page.getByRole('group', { name: 'Noms des notes' });
+    const toucher = (nom: string) => noms.getByRole('button', { name: nom }).click();
+
+    await toucher('la');
+    await expect(page.getByText('Pas la, essaie encore.')).toBeVisible();
+    await toucher('sol');
+    await expect(page.getByText('Note 2 sur 11')).toBeVisible();
+    // Un chiffre répond aussi, sauf dans le champ du tempo.
+    await page.keyboard.press('5');
+    await expect(page.getByText('Note 3 sur 11')).toBeVisible();
+    const notes = page.locator('app-rythme-ecrit svg .vf-stavenote');
+    await expect(notes.nth(0)).toHaveClass(/est-ratee/);
+    await expect(notes.nth(1)).toHaveClass(/est-jouee/);
+    await expect(notes.nth(2)).toHaveClass(/est-courante/);
+    await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-libre.png` });
+    for (const nom of ['sol', 'la', 'si', 'la', 'sol', 'si', 'la', 'la', 'sol']) await toucher(nom);
+    await expect(page.locator('.retour')).toContainText('Passage réussi !');
+    await expect(page.locator('.retour')).toContainText(
+      '10 sur 11 du premier coup. À revoir : sol3.',
+    );
+    await expect(noms).toHaveCount(0);
+    await capturer(page, 'morceau-libre-fin', info.project.name);
+
+    await page.getByRole('button', { name: 'Refaire' }).click();
+    await page.getByLabel('Tempo (à la noire)').fill('');
+    await page.getByLabel('Tempo (à la noire)').pressSequentially('55');
+    await expect(page.getByText('Note 1 sur 11')).toBeVisible();
+    await page.getByRole('button', { name: 'Toute la partition' }).click();
+    await expect(page.getByRole('button', { name: /Mesures 1 à 4\s*, réussi/ })).toBeVisible();
+  });
+
   test('au micro, la partition avance à chaque note juste', async ({ page }, info) => {
     await installerInstrument(page);
     await page.goto('/reglages');

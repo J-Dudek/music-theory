@@ -39,3 +39,23 @@ p {
 .j6n-btn {
   min-height: var(--solfa-cible-tactile);
 }
+
+.noms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--j6n-space-2);
+  width: 100%;
+}
+
+.nom {
+  position: relative;
+  touch-action: manipulation;
+}
+
+.nom__touche {
+  position: absolute;
+  top: var(--j6n-space-1);
+  left: var(--j6n-space-2);
+  font-size: var(--j6n-text-xs);
+  color: var(--j6n-text-muted);
+}

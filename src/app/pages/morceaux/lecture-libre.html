@@ -1,0 +1,35 @@
+<p class="consigne">
+  Touche le nom de la note en couleur, à ta vitesse. Elle attend la bonne réponse.
+</p>
+@let p = passage();
+<app-rythme-ecrit
+  [cle]="p.cle"
+  [armure]="p.armure"
+  [chiffrage]="p.chiffrage"
+  [evenements]="p.evenements"
+  [anacrouse]="p.anacrouse"
+  [mesures]="p.a - p.de + 1"
+  [numero]="p.de"
+  [courant]="courant()"
+  [marques]="marques()"
+  libelle="Partition à lire"
+/>
+@if (!finie()) {
+  <div class="commandes">
+    <p class="guide" aria-live="polite">
+      @if (erreur(); as e) {
+        Pas {{ nomAffiche[e] }}, essaie encore.
+      } @else {
+        Note {{ rang() + 1 }} sur {{ notes().length }}
+      }
+    </p>
+    <div class="noms" role="group" aria-label="Noms des notes">
+      @for (nom of noms; track nom; let i = $index) {
+        <button type="button" class="j6n-btn j6n-btn--secondary nom" (click)="repondre(nom)">
+          <span class="nom__touche" aria-hidden="true">{{ i + 1 }}</span>
+          {{ nomAffiche[nom] }}
+        </button>
+      }
+    </div>
+  </div>
+}
