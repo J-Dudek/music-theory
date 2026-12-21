@@ -11,11 +11,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { midiExact } from '../../domaine/accordage/accordage';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
-import { Exigence, situer, TOLERANCES } from '../../domaine/exercices/jouer-note/jouer-note';
+import { situer, TOLERANCES } from '../../domaine/exercices/jouer-note/jouer-note';
 import {
   corrigerPartition,
   DEPART,
@@ -30,11 +29,13 @@ import { Passage } from '../../domaine/partition/musicxml';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Micro } from '../../infra/micro/micro';
 import { Journal } from '../../infra/stockage/journal';
-import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { nomJoue } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction } from '../../ui/exercices/question';
 import { direBilan, marquesDe } from './bilan';
+import { PartitionPassage } from '../../ui/composants/dessins/partition-passage';
+import { ChoixJustesse } from '../../ui/composants/micro/choix-justesse';
+import { EtatMicro } from '../../ui/composants/micro/etat-micro';
 
 /** Cadence à laquelle on regarde ce que le micro entend. */
 const LECTURE_MS = 40;
@@ -42,7 +43,7 @@ const LECTURE_MS = 40;
 /** On joue ou on chante la partition ; elle avance à chaque note juste. */
 @Component({
   selector: 'app-jeu-au-micro',
-  imports: [FormsModule, RouterLink, RythmeEcrit],
+  imports: [ChoixJustesse, EtatMicro, PartitionPassage, RouterLink],
   templateUrl: './jeu-au-micro.html',
   styleUrl: './jeu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,10 +109,6 @@ export class JeuAuMicro {
       if (this.phase() === 'jeu') this.zone()?.nativeElement.focus({ preventScroll: true });
     });
     inject(DestroyRef).onDestroy(() => this.couper());
-  }
-
-  protected choisirJustesse(justesse: Exigence): void {
-    void this.journal.modifierProfil({ justesse });
   }
 
   protected async commencer(): Promise<void> {

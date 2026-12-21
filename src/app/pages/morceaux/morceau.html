@@ -157,16 +157,7 @@
             </button>
           }
         </div>
-        <app-rythme-ecrit
-          [cle]="b.cle"
-          [armure]="b.armure"
-          [chiffrage]="b.chiffrage"
-          [evenements]="b.evenements"
-          [anacrouse]="b.anacrouse"
-          [mesures]="b.a - b.de + 1"
-          [numero]="b.de"
-          [libelle]="'Partition, ' + titre(b).toLowerCase()"
-        />
+        <app-partition-passage [passage]="b" [libelle]="'Partition, ' + titre(b).toLowerCase()" />
       </section>
     }
     <section class="j6n-card bloc" aria-labelledby="titre-passages">

@@ -11,6 +11,7 @@ import { Hauteur, libelleNote } from '../../domaine/notes/hauteur';
 import { Micro } from '../../infra/micro/micro';
 import { Journal } from '../../infra/stockage/journal';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { EtatMicro } from '../../ui/composants/micro/etat-micro';
 
 const ETAT_AFFICHE: Record<EtatAccord, string> = {
   bas: 'Un peu bas',
@@ -24,7 +25,7 @@ function noms(hauteurs: readonly Hauteur[]): string {
 
 @Component({
   selector: 'app-accordeur',
-  imports: [RouterLink],
+  imports: [EtatMicro, RouterLink],
   templateUrl: './accordeur.html',
   styleUrl: './accordeur.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

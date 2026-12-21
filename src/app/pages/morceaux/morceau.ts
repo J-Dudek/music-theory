@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { VERSION_CONTENU } from '../../../content/parcours';
 import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { enchainer, Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
@@ -22,9 +21,9 @@ import { resumerSeance } from '../../domaine/seance/resume';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Journal } from '../../infra/stockage/journal';
 import { BibliothequeMorceaux } from '../../infra/stockage/morceaux';
-import { nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { seanceFinie } from '../../ui/contenu/libelles';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
-import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
+import { PartitionPassage } from '../../ui/composants/dessins/partition-passage';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 import { JeuAuMicro } from './jeu-au-micro';
@@ -51,7 +50,7 @@ const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-morceau',
-  imports: [FormsModule, JeuAuMicro, LectureLibre, RouterLink, QuestionExercice, RythmeEcrit],
+  imports: [FormsModule, JeuAuMicro, LectureLibre, RouterLink, PartitionPassage, QuestionExercice],
   templateUrl: './morceau.html',
   styleUrl: './morceaux.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -251,14 +250,11 @@ export class Morceau {
     const maniere = this.maniere();
     this.correction.set(correction);
     try {
-      await this.journal.ajouter({
-        id: nouvelIdentifiant(),
-        leconId: this.cle(`${PREFIXES[maniere]}${suffixe}`),
-        debutMs: this.debutMs,
-        dureeS: Math.round((Date.now() - this.debutMs) / 1000),
-        versionContenu: VERSION_CONTENU,
-        resultats: [{ type: TYPES[maniere], resultat: correction.resultat }],
-      });
+      await this.journal.ajouter(
+        seanceFinie(this.cle(`${PREFIXES[maniere]}${suffixe}`), this.debutMs, [
+          { type: TYPES[maniere], resultat: correction.resultat },
+        ]),
+      );
     } catch (erreur) {
       console.error(erreur);
       this.erreur.set('Ce passage n’a pas pu être enregistré sur cet appareil.');

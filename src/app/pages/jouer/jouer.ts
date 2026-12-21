@@ -9,13 +9,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { midiExact } from '../../domaine/accordage/accordage';
 import {
   ecouter,
   EtatEcoute,
-  Exigence,
   jouerNote,
   QuestionJouerNote,
   serieAJouer,
@@ -28,12 +26,13 @@ import { libelleNote } from '../../domaine/notes/hauteur';
 import { Ecoute } from '../../infra/audio/ecoute';
 import { Micro } from '../../infra/micro/micro';
 import { Journal } from '../../infra/stockage/journal';
-import { VERSION_CONTENU } from '../../../content/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
-import { graineAuHasard, nomJoue, nouvelIdentifiant } from '../../ui/contenu/libelles';
+import { graineAuHasard, nomJoue, seanceFinie } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
 import { nomComplet } from '../../ui/exercices/question';
+import { ChoixJustesse } from '../../ui/composants/micro/choix-justesse';
+import { EtatMicro } from '../../ui/composants/micro/etat-micro';
 
 /** Identifiant dans le journal : ce n'est pas une étape du parcours. */
 const SEANCE_JOUER = 'jouer';
@@ -51,7 +50,7 @@ interface Correction {
 
 @Component({
   selector: 'app-jouer',
-  imports: [FormsModule, RouterLink, PorteeNotes],
+  imports: [ChoixJustesse, EtatMicro, RouterLink, PorteeNotes],
   templateUrl: './jouer.html',
   styleUrl: './jouer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,10 +127,6 @@ export class Jouer {
       if (!this.permis()) this.quitter();
     });
     inject(DestroyRef).onDestroy(() => this.quitter());
-  }
-
-  protected choisirJustesse(justesse: Exigence): void {
-    void this.journal.modifierProfil({ justesse });
   }
 
   protected async commencer(): Promise<void> {
@@ -229,17 +224,14 @@ export class Jouer {
   }
 
   private async enregistrer(): Promise<void> {
-    const id = nouvelIdentifiant();
+    const seance = seanceFinie(
+      SEANCE_JOUER,
+      this.debutMs,
+      this.resultats().map((resultat) => ({ type: 'jouer-note', resultat })),
+    );
     try {
-      await this.journal.ajouter({
-        id,
-        leconId: SEANCE_JOUER,
-        debutMs: this.debutMs,
-        dureeS: Math.round((Date.now() - this.debutMs) / 1000),
-        versionContenu: VERSION_CONTENU,
-        resultats: this.resultats().map((resultat) => ({ type: 'jouer-note', resultat })),
-      });
-      this.xpGagne.set(this.parcours.bilan().xpParSeance.get(id) ?? null);
+      await this.journal.ajouter(seance);
+      this.xpGagne.set(this.parcours.bilan().xpParSeance.get(seance.id) ?? null);
       this.enregistrement.set('fait');
     } catch (erreur) {
       console.error(erreur);

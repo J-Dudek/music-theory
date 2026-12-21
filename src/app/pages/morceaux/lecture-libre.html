@@ -1,15 +1,8 @@
 <p class="consigne">
   Touche le nom de la note en couleur, à ta vitesse. Elle attend la bonne réponse.
 </p>
-@let p = passage();
-<app-rythme-ecrit
-  [cle]="p.cle"
-  [armure]="p.armure"
-  [chiffrage]="p.chiffrage"
-  [evenements]="p.evenements"
-  [anacrouse]="p.anacrouse"
-  [mesures]="p.a - p.de + 1"
-  [numero]="p.de"
+<app-partition-passage
+  [passage]="passage()"
   [courant]="courant()"
   [marques]="marques()"
   libelle="Partition à lire"

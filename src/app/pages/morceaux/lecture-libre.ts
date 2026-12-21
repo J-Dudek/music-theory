@@ -8,7 +8,7 @@ import {
 } from '../../domaine/exercices/lire-librement/lire-librement';
 import { libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { Passage } from '../../domaine/partition/musicxml';
-import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
+import { PartitionPassage } from '../../ui/composants/dessins/partition-passage';
 import { Correction, NOM_AFFICHE } from '../../ui/exercices/question';
 import { direBilan, marquesDe } from './bilan';
 
@@ -17,7 +17,7 @@ const NOMS: readonly NomNote[] = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
 /** On nomme les notes sans tempo : chacune attend la bonne réponse. */
 @Component({
   selector: 'app-lecture-libre',
-  imports: [RythmeEcrit],
+  imports: [PartitionPassage],
   templateUrl: './lecture-libre.html',
   styleUrl: './jeu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -43,19 +43,7 @@
   @switch (phase()) {
     @case ('pret') {
       <section class="j6n-card bloc">
-        <div class="j6n-field">
-          <label class="j6n-label" for="justesse">Justesse demandée</label>
-          <select
-            id="justesse"
-            class="j6n-select"
-            [ngModel]="journal.profil().justesse"
-            (ngModelChange)="choisirJustesse($event)"
-          >
-            <option ngValue="souple">Souple, la bonne note suffit</option>
-            <option ngValue="moyenne">Moyenne, assez juste</option>
-            <option ngValue="precise">Précise, très juste</option>
-          </select>
-        </div>
+        <app-choix-justesse />
         @if (!instrument()) {
           <p class="j6n-muted">
             Toutes les octaves conviennent. Tu joues dans une fanfare ?
@@ -71,17 +59,7 @@
         >
           Activer le micro
         </button>
-        @switch (micro.etat()) {
-          @case ('refuse') {
-            <p role="alert">
-              Le micro n’est pas autorisé. Tu peux le permettre dans les réglages du navigateur ou
-              du téléphone, puis réessayer.
-            </p>
-          }
-          @case ('indisponible') {
-            <p role="alert">Aucun micro n’est disponible sur cet appareil ou dans ce navigateur.</p>
-          }
-        }
+        <app-etat-micro />
         <p class="j6n-muted">
           Le son est analysé sur ton appareil, ni enregistré ni envoyé.
           <a class="j6n-link" routerLink="/accordeur">M’accorder d’abord</a>
