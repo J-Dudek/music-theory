@@ -14,31 +14,43 @@
           routerLinkActive="is-active"
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
-          >Parcours</a
         >
+          <app-icone class="navigation__icone" nom="parcours" />Parcours
+        </a>
+        <a
+          class="j6n-nav__link"
+          routerLink="/exercices"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          <app-icone class="navigation__icone" nom="exercices" />Exercices
+        </a>
         <a
           class="j6n-nav__link"
           routerLink="/morceaux"
           routerLinkActive="is-active"
           ariaCurrentWhenActive="page"
-          >Morceaux</a
         >
+          <app-icone class="navigation__icone" nom="morceaux" />Morceaux
+        </a>
         @if (microPermis()) {
           <a
             class="j6n-nav__link"
             routerLink="/accordeur"
             routerLinkActive="is-active"
             ariaCurrentWhenActive="page"
-            >Accordeur</a
           >
+            <app-icone class="navigation__icone" nom="accordeur" />Accordeur
+          </a>
         }
         <a
           class="j6n-nav__link"
           routerLink="/progres"
           routerLinkActive="is-active"
           ariaCurrentWhenActive="page"
-          >Progrès</a
         >
+          <app-icone class="navigation__icone" nom="progres" />Progrès
+        </a>
       </div>
       <div class="navigation__groupe navigation__groupe--perso">
         <a

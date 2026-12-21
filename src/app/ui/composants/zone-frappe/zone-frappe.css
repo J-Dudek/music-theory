@@ -9,7 +9,7 @@
 /** Jusqu'à la fin, les boutons restent sous le pouce même si la partition dépasse l'écran. */
 :host(.est-collee) {
   position: sticky;
-  bottom: 0;
+  bottom: var(--solfa-barre-basse, 0px);
   z-index: 1;
   padding-block: var(--j6n-space-3);
   background: var(--j6n-bg);

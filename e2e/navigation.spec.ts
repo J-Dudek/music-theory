@@ -7,6 +7,7 @@ test.describe('navigation principale', () => {
     const nav = page.getByRole('navigation', { name: 'Navigation principale' });
     await expect(nav.getByRole('link')).toHaveText([
       'Parcours',
+      'Exercices',
       'Morceaux',
       'Accordeur',
       'Progrès',

@@ -18,7 +18,7 @@ p {
 /* Sous les yeux même quand la partition dépasse l'écran. */
 .commandes {
   position: sticky;
-  bottom: 0;
+  bottom: var(--solfa-barre-basse, 0px);
   z-index: 1;
   display: grid;
   justify-items: center;

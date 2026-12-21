@@ -1,27 +1,39 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivationEnd,
+  Data,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Journal } from './infra/stockage/journal';
 import { AmbianceService } from './ui/ambiances/ambiance';
+import { Icone } from './ui/composants/icone/icone';
 import { MiseAJour } from './ui/composants/mise-a-jour/mise-a-jour';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MiseAJour],
+  imports: [Icone, RouterOutlet, RouterLink, RouterLinkActive, MiseAJour],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.avec-barre]': '!pleinEcran() && !concentration()' },
 })
 export class App {
-  /** L'écran d'accueil occupe tout : ni barre de navigation ni pied de page. */
-  protected readonly pleinEcran = toSignal(
+  private readonly donnees = toSignal(
     inject(Router).events.pipe(
       filter((e): e is ActivationEnd => e instanceof ActivationEnd && !e.snapshot.firstChild),
-      map((e) => e.snapshot.data['pleinEcran'] === true),
+      map((e) => e.snapshot.data),
     ),
-    { initialValue: false },
+    { initialValue: {} as Data },
   );
+  /** L'écran d'accueil occupe tout : ni barre de navigation ni pied de page. */
+  protected readonly pleinEcran = computed(() => this.donnees()['pleinEcran'] === true);
+  /** Pendant une séance, pas de barre sous le pouce : un appui à côté ferait perdre la séance. */
+  protected readonly concentration = computed(() => this.donnees()['concentration'] === true);
 
   private readonly ambiance = inject(AmbianceService);
   protected readonly microPermis = computed(() => this.ambiance.config().micro);
