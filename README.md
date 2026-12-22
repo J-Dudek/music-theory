@@ -151,9 +151,6 @@ scripts/nas.sh rollback    # version précédente
 scripts/nas.sh status      # aussi logs et compose <arguments>
 ```
 
-Avant de mettre à jour Appwrite, `scripts/sauver-appwrite.sh` copie toute son installation (volumes,
-configuration, clé de chiffrement) et sait la restaurer.
-
 Le conteneur écoute sur `127.0.0.1:8085` (`WEB_PORT` dans `deploiement/.env` pour changer). Le
 proxy inverse placé devant assure le HTTPS.
 
