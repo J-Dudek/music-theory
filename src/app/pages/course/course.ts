@@ -1,0 +1,188 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { Question } from '../../domaine/exercices/registre';
+import {
+  DUREE_COURSE_MS,
+  idCourse,
+  meilleurScore,
+  questionsDeCourse,
+  ReglagesCourse,
+  scoreDe,
+} from '../../domaine/jeux/course';
+import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
+import type { SeanceEnregistree } from '../../domaine/seance/journal';
+import { Vibration } from '../../infra/natif/vibration';
+import { Journal } from '../../infra/stockage/journal';
+import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { Elan } from '../../ui/composants/fete/elan';
+import { Fete } from '../../ui/composants/fete/fete';
+import { Mascotte } from '../../ui/composants/mascotte/mascotte';
+import { graineAuHasard, seanceFinie } from '../../ui/contenu/libelles';
+import { Parcours } from '../../ui/contenu/parcours';
+import { Correction, QuestionExercice } from '../../ui/exercices/question';
+
+/** Juste : à peine le temps de le voir. Faux : le temps de lire la bonne réponse ⚙️ */
+const PAUSE_JUSTE_MS = 250;
+const PAUSE_FAUX_MS = 1_200;
+/** Sans chrono, la partie s'arrête d'elle-même ⚙️ */
+const QUESTIONS_CALMES = 8;
+const RAFRAICHISSEMENT_MS = 100;
+/** Dernières secondes, signalées par la couleur ⚙️ */
+const URGENCE_MS = 10_000;
+
+interface Partie {
+  leconId: string;
+  reglages: ReglagesCourse;
+  graine: number;
+}
+
+/** Répondre au plus grand nombre de questions en une minute. */
+@Component({
+  selector: 'app-course',
+  imports: [Elan, Fete, Mascotte, QuestionExercice, RouterLink],
+  templateUrl: './course.html',
+  styleUrls: ['../page.css', './course.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Course {
+  private readonly journal = inject(Journal);
+  private readonly parcours = inject(Parcours);
+  private readonly vibration = inject(Vibration);
+  private readonly injector = inject(Injector);
+  private readonly config = inject(AmbianceService).config;
+
+  protected readonly chronometree = computed(() => this.config().course === 'minute');
+  protected readonly guide = computed(() => this.config().guide);
+  protected readonly questionsCalmes = QUESTIONS_CALMES;
+
+  protected readonly phase = signal<'pret' | 'jeu' | 'fin'>('pret');
+  protected readonly partie = signal(this.nouvellePartie());
+  /** Meilleur score avant cette partie : c'est lui qu'on essaie de battre. */
+  protected readonly record = signal(this.lireRecord());
+  protected readonly question = signal<Question | null>(null);
+  protected readonly correction = signal<Correction | null>(null);
+  protected readonly corrections = signal<readonly Correction[]>([]);
+  protected readonly restantMs = signal(DUREE_COURSE_MS);
+  protected readonly echec = signal(false);
+
+  protected readonly dureeMs = DUREE_COURSE_MS;
+  protected readonly secondes = computed(() => Math.ceil(this.restantMs() / 1_000));
+  protected readonly urgent = computed(() => this.restantMs() <= URGENCE_MS);
+  protected readonly score = computed(() => scoreDe(this.resultats()));
+  protected readonly serie = computed(() => serieEnCours(this.corrections()));
+  protected readonly plusBelleSerie = computed(() => meilleureSerie(this.corrections()));
+  protected readonly recordBattu = computed(() => this.score() > (this.record() ?? 0));
+
+  private readonly resultats = signal<SeanceEnregistree['resultats']>([]);
+  private questions = questionsDeCourse(this.partie().reglages, this.partie().graine);
+  private debutMs = 0;
+  private finA = 0;
+  private horloge: ReturnType<typeof setInterval> | undefined;
+  private pause: ReturnType<typeof setTimeout> | undefined;
+  private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });
+  private readonly titreFin = viewChild<ElementRef<HTMLElement>>('titreFin');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.arreterLesHorloges());
+  }
+
+  private nouvellePartie(): Partie {
+    const cle = this.parcours.instrument()?.cle ?? 'sol';
+    return {
+      leconId: idCourse(cle),
+      reglages: { epreuve: 'notes', cle },
+      graine: graineAuHasard(),
+    };
+  }
+
+  private lireRecord(): number | null {
+    return meilleurScore(this.journal.seances(), this.partie().leconId);
+  }
+
+  protected commencer(): void {
+    this.arreterLesHorloges();
+    const partie = this.nouvellePartie();
+    this.partie.set(partie);
+    this.record.set(this.lireRecord());
+    this.questions = questionsDeCourse(partie.reglages, partie.graine);
+    this.corrections.set([]);
+    this.resultats.set([]);
+    this.echec.set(false);
+    this.restantMs.set(DUREE_COURSE_MS);
+    this.debutMs = Date.now();
+    this.phase.set('jeu');
+    if (this.chronometree()) {
+      this.finA = performance.now() + DUREE_COURSE_MS;
+      this.horloge = setInterval(() => this.battre(), RAFRAICHISSEMENT_MS);
+    }
+    this.suivante();
+  }
+
+  private battre(): void {
+    this.restantMs.set(Math.max(0, this.finA - performance.now()));
+    if (this.restantMs() === 0) this.finir();
+  }
+
+  private suivante(): void {
+    this.correction.set(null);
+    if (!this.chronometree() && this.corrections().length >= QUESTIONS_CALMES) {
+      this.finir();
+      return;
+    }
+    this.question.set(this.questions.next().value);
+    afterNextRender(() => this.zoneQuestion()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
+  }
+
+  protected corrigee(correction: Correction): void {
+    const type = this.question()?.type;
+    if (this.phase() !== 'jeu' || !type) return;
+    const palier = palierDElan(this.serie());
+    this.correction.set(correction);
+    this.corrections.update((c) => [...c, correction]);
+    this.resultats.update((r) => [...r, { type, resultat: correction.resultat }]);
+    this.vibration.repondre(
+      !correction.juste ? 'faux' : palierDElan(this.serie()) > palier ? 'palier' : 'juste',
+    );
+    this.pause = setTimeout(
+      () => this.suivante(),
+      correction.juste ? PAUSE_JUSTE_MS : PAUSE_FAUX_MS,
+    );
+  }
+
+  private finir(): void {
+    this.arreterLesHorloges();
+    this.phase.set('fin');
+    afterNextRender(() => this.titreFin()?.nativeElement.focus(), { injector: this.injector });
+    // Rien répondu : ce n'est pas une partie, et une séance vide ne se résume pas.
+    if (this.resultats().length > 0) void this.enregistrer();
+  }
+
+  private async enregistrer(): Promise<void> {
+    try {
+      await this.journal.ajouter(
+        seanceFinie(this.partie().leconId, this.debutMs, this.resultats()),
+      );
+    } catch (erreur) {
+      console.error(erreur);
+      this.echec.set(true);
+    }
+  }
+
+  private arreterLesHorloges(): void {
+    clearInterval(this.horloge);
+    clearTimeout(this.pause);
+  }
+}

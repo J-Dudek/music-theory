@@ -19,6 +19,8 @@ export interface AmbianceConfig {
   questionsMax: number | null;
   /** Temps restant : caché (Enfant), barre seule (Adulte), barre et secondes (Ado). */
   chrono: 'masque' | 'discret' | 'visible';
+  /** Course contre la montre, ou même jeu sans chrono et de longueur fixe. */
+  course: 'minute' | 'calme';
   /** Seul écran qui change de forme : carte d'îles, paliers ou liste. */
   vueParcours: 'carte' | 'paliers' | 'liste';
   /** Sur la carte, le niveau n est l'île n + 1 : les textes doivent suivre. */
@@ -43,6 +45,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: false,
     questionsMax: 6,
     chrono: 'masque',
+    course: 'calme',
     vueParcours: 'carte',
     niveauxEnIles: true,
     recompenses: 'collection',
@@ -59,6 +62,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: false,
     questionsMax: null,
     chrono: 'visible',
+    course: 'minute',
     vueParcours: 'paliers',
     niveauxEnIles: false,
     recompenses: 'records',
@@ -75,6 +79,7 @@ export const AMBIANCES: Record<Ambiance, AmbianceConfig> = {
     comptePossible: true,
     questionsMax: null,
     chrono: 'discret',
+    course: 'minute',
     vueParcours: 'liste',
     niveauxEnIles: false,
     recompenses: 'statistiques',
