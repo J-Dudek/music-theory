@@ -36,7 +36,8 @@ function fichierDe(url) {
   } catch {
     // Route de l'application : c'est index.html qui répond.
   }
-  return extname(chemin) === '' ? join(racine, 'index.html') : null;
+  // Même repli que nginx : seul un fichier de build manquant est une vraie erreur.
+  return /-[A-Z0-9]{8}\.(js|css)$/i.test(chemin) ? null : join(racine, 'index.html');
 }
 
 createServer((requete, reponse) => {

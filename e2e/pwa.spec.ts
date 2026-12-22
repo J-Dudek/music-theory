@@ -64,6 +64,12 @@ test.describe('application installable', () => {
     await page.goto('/essai/portee');
     await expect(page.locator('.vf-stavenote')).toHaveCount(8);
     expect(await page.evaluate(() => document.fonts.check('30px Bravura'))).toBe(true);
+
+    // L'adresse d'un entraînement contient des points : ce n'est pas un fichier pour autant.
+    await page.goto('/etape/libre.lecture.facile.5');
+    await expect(page.getByText('Question 1 sur 5')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Question 1 sur 5')).toBeVisible();
   });
 
   test('annonce une nouvelle version sans recharger d’office', async ({ page, request }) => {
