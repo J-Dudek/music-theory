@@ -19,6 +19,13 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E2 · Placer une note',
+    exercice: {
+      type: 'placer-note',
+      params: { cle: 'sol', notes: notes('sol3'), positions: { min: -2, max: 4 } },
+    },
+  },
+  {
     libelle: 'E4 · Croches et liaison',
     exercice: {
       type: 'frapper-rythme',

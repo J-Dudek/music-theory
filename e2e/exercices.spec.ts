@@ -111,7 +111,7 @@ test.describe('clavier de piano (E14)', () => {
     const piano = page.getByRole('group', { name: 'Clavier de piano' });
     await expect(piano.getByRole('button')).toHaveCount(24);
     await capturer(page, 'clavier-portee', info.project.name);
-    await piano.getByRole('button', { name: 'mi 3' }).dispatchEvent('pointerdown');
+    await piano.getByRole('button', { name: 'mi 3' }).click();
     await expect(page.getByRole('status')).toBeVisible();
     await capturer(page, 'clavier-corrige', info.project.name);
 
@@ -142,15 +142,15 @@ test.describe('dictée de notes (E15)', () => {
     await page.getByRole('button', { name: 'E15 · Dictée de notes' }).click();
     await expect(page.getByText('Note 2 sur 3 : touche sa place.')).toBeVisible();
     const bandes = page.getByRole('group', { name: 'Lignes et interlignes de la portée' });
-    await bandes.locator('[data-position="0"]').dispatchEvent('pointerdown');
+    await bandes.locator('[data-position="0"]').click();
     await expect(page.getByText('Note 3 sur 3 : touche sa place.')).toBeVisible();
     await capturer(page, 'dictee-notes', info.project.name);
 
     // Retour arrière : on efface la dernière note placée.
     await page.keyboard.press('Backspace');
     await expect(page.getByText('Note 2 sur 3 : touche sa place.')).toBeVisible();
-    await bandes.locator('[data-position="1"]').dispatchEvent('pointerdown');
-    await bandes.locator('[data-position="2"]').dispatchEvent('pointerdown');
+    await bandes.locator('[data-position="1"]').click();
+    await bandes.locator('[data-position="2"]').click();
     await expect(page.getByText('Toutes les notes sont placées.')).toBeVisible();
     await page.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByRole('status')).toBeVisible();
