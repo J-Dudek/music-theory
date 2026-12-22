@@ -63,3 +63,22 @@ jobs:
           name: solfa-apk
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
+
+  # À part : seul ce travail peut écrire dans le dépôt, et il n'a jamais la clé de signature.
+  publication:
+    name: Publication
+    if: github.ref_type == 'tag'
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - run: gh run download "$GITHUB_RUN_ID" --name solfa-apk --dir apk
+      - run: mv apk/app-release.apk "solfa-$VERSION.apk"
+      - run: gh release create "$VERSION" "solfa-$VERSION.apk" --verify-tag --title "solfa $VERSION" --generate-notes

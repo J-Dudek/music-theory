@@ -43,6 +43,14 @@ npm run android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Application Android
+
+L’APK signé de chaque version est dans les
+[Releases](https://github.com/J-Dudek/music-theory/releases). Pour recevoir les mises à jour,
+ajouter l’adresse du dépôt dans [Obtainium](https://github.com/ImranR98/Obtainium).
+
+Publier une version : `git tag v1.1 && git push origin v1.1`.
+
 ## Déploiement
 
 Chaque fusion dans `main` publie une image Docker sur GHCR : l’application servie par nginx, sans
