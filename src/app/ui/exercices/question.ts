@@ -291,6 +291,7 @@ export class QuestionExercice {
   private minuteur = 0;
   private tempsSuite: number[] = [];
   private touchesMelodie: number[] = [];
+  private tempsEssai: number | null = null;
 
   /** Indice du choix, position touchée… selon le type ; null tant qu'on n'a pas répondu. */
   protected readonly reponse = signal<number | null>(null);
@@ -837,10 +838,15 @@ export class QuestionExercice {
     this.emettre(resultat, `${justes} notes sur ${q.attaquees.length}, justes et à temps.`, true);
   }
 
+  /** Le temps de réponse s'arrête au dernier placement : valider n'est pas lire. */
+  protected noterEssai(): void {
+    this.tempsEssai = this.temps();
+  }
+
   protected repondrePosition(position: number): void {
     if (this.verrouillee()) return;
     this.reponse.set(position);
-    const tempsMs = this.temps();
+    const tempsMs = this.tempsEssai ?? this.temps();
     const p = this.placer();
     if (p) {
       const resultat = placerNote.corriger(p, { position, tempsMs });

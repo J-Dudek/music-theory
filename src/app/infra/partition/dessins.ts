@@ -194,16 +194,18 @@ export async function dessinerPositions(
     avecCle?: boolean;
   },
 ): Promise<PositionDessinee[]> {
-  const haut = Math.max(max, 10);
-  const bas = Math.min(min, -2);
+  // Juste la place de la portée, de sa clé et des positions à toucher : sur un téléphone,
+  // tout doit tenir à l'écran sans défiler.
+  const haut = Math.max(max, 8);
+  const bas = Math.min(min, avecCle ? -2 : 0);
   // y(p) = y0 + 80 - 5p : la 1re ligne (p = 0) est 4 interlignes sous la ligne du haut.
-  const y0 = (INTERLIGNE / 2) * haut - 70;
+  const y0 = (INTERLIGNE / 2) * (haut + 1) - 8 * INTERLIGNE;
   const yDe = (p: number) => y0 + 8 * INTERLIGNE - (INTERLIGNE / 2) * p;
-  const hauteur = yDe(bas) + INTERLIGNE;
+  const hauteur = yDe(bas) + INTERLIGNE / 2;
   const largeur = largeurPx / echelle;
   const { vf, contexte, svg } = await preparer(conteneur, largeurPx, hauteur, echelle);
   // Place à droite pour les marques ✓ et ✗, hors de la portée.
-  const portee = new vf.Stave(MARGE, y0, largeur - 2 * MARGE - MARQUES_PX / echelle);
+  const portee = new vf.Stave(1, y0, largeur - 2 - MARQUES_PX / echelle);
   // Clé réduite : à cette échelle, une clé normale couvrirait la moitié des positions.
   if (avecCle) portee.addClef(CLE_VEXFLOW[cle], 'small');
   portee.setContext(contexte).draw();
@@ -214,19 +216,21 @@ export async function dessinerPositions(
     if (p % 2 !== 0 || (p >= 0 && p <= 8)) continue;
     const repere = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     repere.setAttribute('class', 'repere-ligne');
-    repere.setAttribute('x1', String(milieu - 3 * INTERLIGNE));
-    repere.setAttribute('x2', String(milieu + 3 * INTERLIGNE));
+    repere.setAttribute('x1', String(milieu - 1.3 * INTERLIGNE));
+    repere.setAttribute('x2', String(milieu + 1.3 * INTERLIGNE));
     repere.setAttribute('y1', String(yDe(p)));
     repere.setAttribute('y2', String(yDe(p)));
     svg.appendChild(repere);
   }
   if (note !== undefined) {
-    // Des notes fantômes de part et d'autre centrent la réponse sur la portée.
+    const groupe = contexte.openGroup('note-placee') as SVGGElement;
     vf.Formatter.FormatAndDraw(contexte, portee, [
-      new vf.GhostNote('w'),
       noteDe(vf, hauteurAPosition(note, cle), cle, 'w'),
-      new vf.GhostNote('w'),
     ]);
+    contexte.closeGroup();
+    // Sur une portée étroite, VexFlow déborde : on centre la note entre la clé et la fin.
+    const { x, width } = groupe.getBBox();
+    groupe.setAttribute('transform', `translate(${milieu - x - width / 2} 0)`);
   }
 
   const positions: PositionDessinee[] = [];

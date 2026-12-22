@@ -19,9 +19,7 @@
       [class.est-marquee]="marquee() === t.midi"
       [class.est-correcte]="correcte() === t.midi"
       [class.est-fausse]="choisie() === t.midi && correcte() !== t.midi"
-      (pointerdown)="jouer(t.midi)"
-      (keydown.enter)="jouer(t.midi)"
-      (keydown.space)="$event.preventDefault(); jouer(t.midi)"
+      (click)="jouer(t.midi)"
       (keydown)="deplacer($event, t.midi)"
     >
       @if (t.repere) {

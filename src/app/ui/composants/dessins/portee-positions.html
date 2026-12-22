@@ -6,14 +6,15 @@
         type="button"
         class="bande"
         [attr.data-position]="p.position"
-        [class.est-choisie]="choisie() === p.position"
+        [class.est-choisie]="montree() === p.position"
         [class.est-correcte]="correcte() === p.position"
         [style.top.px]="p.yPx - bande() / 2"
         [style.height.px]="bande()"
         [attr.tabindex]="tabulable() === p.position ? 0 : -1"
-        [attr.aria-pressed]="choisie() === p.position"
+        [attr.aria-pressed]="montree() === p.position"
         [attr.aria-disabled]="verrouillee()"
-        (pointerdown)="toucher($event, p.position)"
+        (pointerdown)="pointeur = $event.pointerType"
+        (click)="toucher(p.position)"
         (keydown)="clavier($event, p.position)"
       >
         <span class="j6n-sr-only">{{ nomPosition(p.position) }}</span>
@@ -26,6 +27,12 @@
     }
   </div>
 </div>
+@if (essai() !== null && !verrouillee()) {
+  <div class="validation">
+    <button type="button" class="j6n-btn j6n-btn--lg" (click)="valider()">Valider</button>
+    <p class="j6n-hint" aria-live="polite">Pour changer, touche ailleurs.</p>
+  </div>
+}
 @if (erreur()) {
   <p role="alert">La portée n’a pas pu s’afficher. Recharge la page pour réessayer.</p>
 }

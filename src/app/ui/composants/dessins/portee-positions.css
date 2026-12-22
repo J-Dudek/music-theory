@@ -48,9 +48,15 @@ app-portee-positions .bande {
   touch-action: manipulation;
 }
 
-app-portee-positions .bande:hover,
 app-portee-positions .bande:focus-visible {
   background: color-mix(in srgb, var(--j6n-accent) 14%, transparent);
+}
+
+/* Au doigt, un survol resterait affiché après le toucher. */
+@media (hover: hover) {
+  app-portee-positions .bande:hover {
+    background: color-mix(in srgb, var(--j6n-accent) 14%, transparent);
+  }
 }
 
 app-portee-positions .bande:focus-visible {
@@ -68,4 +74,23 @@ app-portee-positions .bande.est-correcte {
 
 app-portee-positions .bande[aria-disabled='true'] {
   cursor: default;
+}
+
+/* Toujours à l'écran, même si la portée dépasse. */
+app-portee-positions .validation {
+  position: sticky;
+  bottom: var(--j6n-space-3);
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--j6n-space-1);
+  margin-block-start: var(--j6n-space-3);
+}
+
+app-portee-positions .validation .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
+app-portee-positions .validation p {
+  margin: 0;
 }

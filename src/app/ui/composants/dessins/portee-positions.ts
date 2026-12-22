@@ -17,6 +17,8 @@ import { AmbianceService } from '../../ambiances/ambiance';
 import { suivreLargeur, variableCss } from './largeur';
 
 const LARGEUR_MAX_PX = 480;
+/** Largeur minimale de la portée, en hauteurs de bande. */
+const LARGEUR_EN_BANDES = 11;
 
 /** « 2e ligne », « 3e interligne »… : de quoi répondre sans voir la portée. */
 export function nomPosition(p: number): string {
@@ -37,7 +39,10 @@ export function nomPosition(p: number): string {
       : `${dessous ? 'sous' : 'au-dessus de'} la ${rang((ecart - 1) / 2)} ligne supplémentaire`;
 }
 
-/** Portée dont chaque ligne et interligne se touche : flèches haut/bas puis Entrée au clavier. */
+/**
+ * Portée dont chaque ligne et interligne se touche : flèches haut/bas puis Entrée au clavier.
+ * Au doigt, moins précis qu'une souris, on peut demander une confirmation (`confirmer`).
+ */
 @Component({
   selector: 'app-portee-positions',
   templateUrl: './portee-positions.html',
@@ -57,13 +62,20 @@ export class PorteePositions {
   readonly choisie = input<number | null>(null);
   readonly correcte = input<number | null>(null);
   readonly verrouillee = input(false);
+  /** Au doigt, le toucher place sans répondre : on ajuste, puis on valide. */
+  readonly confirmer = input(false);
   readonly touchee = output<number>();
+  /** Place essayée, avant validation. */
+  readonly essayee = output<number>();
 
   protected readonly positions = signal<PositionDessinee[]>([]);
   protected readonly bande = signal(24);
   protected readonly active = signal<number | null>(null);
   protected readonly erreur = signal(false);
   protected readonly nomPosition = nomPosition;
+  protected readonly essai = signal<number | null>(null);
+  protected readonly montree = computed(() => this.choisie() ?? this.essai());
+  protected pointeur = '';
   protected readonly tabulable = computed(() => this.active() ?? this.positions()[0]?.position);
 
   private readonly zone = viewChild.required<ElementRef<HTMLDivElement>>('zone');
@@ -79,14 +91,17 @@ export class PorteePositions {
         avecCle: this.avecCle(),
         min: this.min(),
         max: this.max(),
-        note: this.note(),
+        // Sans clé, on montre une ligne, pas une note.
+        note: this.note() ?? (this.avecCle() && !this.verrouillee() ? this.essai() : null),
       };
       this.ambiance.ambiance();
       this.ambiance.grandConfort();
       if (largeur === 0) return;
       const zone = this.zone().nativeElement;
       // Une bande de toucher par demi-interligne : l'échelle découle de la cible tactile.
-      const bande = Math.max(24, variableCss(zone, '--solfa-cible-tactile', 48) / 2);
+      // Bornée par la largeur, pour que la clé et la note tiennent côte à côte.
+      const cible = variableCss(zone, '--solfa-cible-tactile', 48) / 2;
+      const bande = Math.max(24, Math.min(cible, largeur / LARGEUR_EN_BANDES));
       dessinerPositions(zone, {
         ...options,
         note: options.note ?? undefined,
@@ -103,9 +118,20 @@ export class PorteePositions {
     });
   }
 
-  protected toucher(evenement: PointerEvent, position: number): void {
-    evenement.preventDefault();
-    this.choisir(position);
+  /** Sur « click » et non « pointerdown » : faire défiler la page n'est pas répondre. */
+  protected toucher(position: number): void {
+    const auDoigt = this.pointeur === 'touch' || this.pointeur === 'pen';
+    this.pointeur = '';
+    if (!this.confirmer() || !auDoigt) return this.choisir(position);
+    if (this.verrouillee()) return;
+    this.active.set(position);
+    this.essai.set(position);
+    this.essayee.emit(position);
+  }
+
+  protected valider(): void {
+    const position = this.essai();
+    if (position !== null) this.choisir(position);
   }
 
   protected clavier(evenement: KeyboardEvent, position: number): void {
