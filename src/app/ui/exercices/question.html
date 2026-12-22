@@ -188,13 +188,17 @@
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterNotes()">
     Écouter
   </button>
-  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
+  />
 } @else if (partage(); as q) {
   <p class="consigne">Écoute : après les clics, le temps se partage en deux ou en trois ?</p>
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMetre()">
     Écouter
   </button>
-  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
+  />
   @if (verrouillee()) {
     <app-rythme-ecrit
       [chiffrage]="q.chiffrage"
@@ -210,7 +214,9 @@
     [cle]="q.cle"
     libelle="Deux notes sur la portée"
   />
-  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
+  />
 } @else if (couleur(); as q) {
   <p class="consigne">
     @if (q.forme === 'gamme') {
@@ -220,7 +226,9 @@
     }
   </p>
   <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMode()">Écouter</button>
-  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses' }" />
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
+  />
   @if (verrouillee()) {
     <app-portee-notes [hauteurs]="q.notes" libelle="Les notes qui étaient jouées" />
   }

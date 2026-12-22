@@ -138,6 +138,10 @@ test.describe('parcours et séance', () => {
       if (i === 2) {
         await expect(page.getByText('3 d’affilée')).toBeVisible();
         await capturer(page, 'seance-elan', info.project.name);
+        // Aucun mot ne déborde de son bouton.
+        expect(
+          await choix.evaluateAll((b) => b.filter((x) => x.scrollWidth > x.clientWidth).length),
+        ).toBe(0);
       }
     }
     await expect(page.getByText('Ta plus belle série : 5 bonnes réponses')).toBeVisible();
