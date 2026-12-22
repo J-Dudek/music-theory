@@ -72,6 +72,14 @@
         }
       }
       @case ('question') {
+        @if (reprise()) {
+          <div class="j6n-notice reprise">
+            <span role="status">On reprend là où la séance s’était arrêtée.</span>
+            <button type="button" class="j6n-btn j6n-btn--ghost" (click)="recommencer()">
+              Recommencer au début
+            </button>
+          </div>
+        }
         @for (q of [courante()]; track q) {
           @if (q) {
             <app-question

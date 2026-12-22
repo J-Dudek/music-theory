@@ -27,6 +27,25 @@ function profilEnregistre(page: Page): Promise<string | null> {
   );
 }
 
+/** Nombre de lignes d'une table de l'appareil. */
+export function compterLignes(page: Page, table: 'seances' | 'enCours'): Promise<number> {
+  return page.evaluate(
+    (nom) =>
+      new Promise<number>((resoudre, rejeter) => {
+        const ouverture = indexedDB.open('solfa');
+        ouverture.onerror = () => rejeter(ouverture.error);
+        ouverture.onsuccess = () => {
+          const compte = ouverture.result.transaction(nom).objectStore(nom).count();
+          compte.onsuccess = () => {
+            ouverture.result.close();
+            resoudre(compte.result);
+          };
+        };
+      }),
+    table,
+  );
+}
+
 /** Règle ambiance et couleurs dans les réglages, puis revient à la page de départ. */
 export async function regler(page: Page, ambiance: NomAmbiance, mode: Mode): Promise<void> {
   const retour = page.url();

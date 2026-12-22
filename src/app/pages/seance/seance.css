@@ -123,3 +123,16 @@
 .invitation {
   margin: 0;
 }
+
+.reprise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--j6n-space-2);
+  margin: 0;
+}
+
+.reprise .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}

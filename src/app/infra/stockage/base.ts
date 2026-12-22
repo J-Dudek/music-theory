@@ -2,6 +2,7 @@ import Dexie, { Table } from 'dexie';
 import type { Exigence } from '../../domaine/exercices/jouer-note/jouer-note';
 import type { IdInstrument } from '../../domaine/instruments/instruments';
 import type { ObjectifHebdo } from '../../domaine/progression/serie';
+import type { SeanceEnCours } from '../../domaine/seance/deroulement';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Passage } from '../../domaine/partition/musicxml';
 import type { Ambiance, ModeCouleur } from '../../ui/ambiances/ambiance';
@@ -37,6 +38,11 @@ export interface SeanceStockee extends SeanceEnregistree {
   profilId: string;
 }
 
+/** Une seule par profil. Propre à l'appareil : ni synchronisée ni sauvegardée. */
+export interface SeanceEnCoursStockee extends SeanceEnCours {
+  profilId: string;
+}
+
 /** Partition importée : elle reste sur l'appareil, jamais synchronisée. */
 export interface MorceauStocke {
   id: string;
@@ -62,11 +68,13 @@ export class BaseSolfa extends Dexie {
   envoyees!: Table<{ id: string }, string>;
   etatSynchro!: Table<EtatSynchroStocke, string>;
   morceaux!: Table<MorceauStocke, string>;
+  enCours!: Table<SeanceEnCoursStockee, string>;
 
   constructor() {
     super('solfa');
     this.version(1).stores({ profils: 'id', seances: 'id, profilId, debutMs' });
     this.version(2).stores({ envoyees: 'id', etatSynchro: 'cle' });
     this.version(3).stores({ morceaux: 'id, profilId' });
+    this.version(4).stores({ enCours: 'profilId' });
   }
 }

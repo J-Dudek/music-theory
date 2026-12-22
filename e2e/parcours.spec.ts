@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { capturer, regler } from './outils';
+import { capturer, compterLignes, regler } from './outils';
 
 test.describe('parcours et séance', () => {
   test('une première leçon faite jusqu’au bout est enregistrée et ouvre la suivante', async ({
@@ -39,6 +39,41 @@ test.describe('parcours et séance', () => {
     // Le journal survit au rechargement.
     await page.reload();
     await expect(page.getByRole('link', { name: /Les cinq lignes.*Faite/ })).toBeVisible();
+  });
+
+  test('une séance quittée en route se reprend à la même question, une seule fois', async ({
+    page,
+  }) => {
+    await page.goto('/etape/libre.signes.avance.10');
+    const repondre = async (rang: number) => {
+      await expect(page.getByText(`Question ${rang} sur 10`)).toBeVisible();
+      await page.locator('app-question .choix__bouton').first().click();
+      await expect(page.locator('.retour')).toBeVisible();
+    };
+    for (let i = 1; i <= 3; i++) {
+      await repondre(i);
+      await page.getByRole('button', { name: 'Continuer' }).click();
+    }
+    await expect(page.getByText('Question 4 sur 10')).toBeVisible();
+    const consigne = await page.locator('app-question').innerText();
+
+    // L'application est fermée puis rouverte : tout vient de l'appareil.
+    await page.goto('/');
+    await expect(page.getByText('Séance en cours')).toBeVisible();
+    await expect(page.getByText('Question 4 sur 10')).toBeVisible();
+    await page.getByRole('link', { name: 'Reprendre' }).click();
+    await expect(page.getByRole('status')).toContainText('On reprend');
+    await expect(page.locator('app-question')).toHaveText(consigne, { useInnerText: true });
+
+    for (let i = 4; i <= 10; i++) {
+      await repondre(i);
+      if (i < 10) await page.getByRole('button', { name: 'Continuer' }).click();
+    }
+    // Quittée sans passer par l'écran de fin, elle est quand même comptée.
+    await page.goto('/');
+    await expect(page.getByText('Séance en cours')).toHaveCount(0);
+    expect(await compterLignes(page, 'seances')).toBe(1);
+    expect(await compterLignes(page, 'enCours')).toBe(0);
   });
 
   test('en ambiance Enfant, la séance est plus courte et le ton s’adapte', async ({ page }) => {

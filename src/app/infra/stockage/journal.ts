@@ -1,7 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
+import type { SeanceEnCours } from '../../domaine/seance/deroulement';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { SeanceSynchro } from '../synchro/synchroniser';
-import { BaseSolfa, Profil, SeanceStockee } from './base';
+import { BaseSolfa, Profil, SeanceEnCoursStockee, SeanceStockee } from './base';
 import { FORMAT_SAUVEGARDE, lireSauvegarde, Sauvegarde, VERSION_SAUVEGARDE } from './sauvegarde';
 
 /** Profil du titulaire de l'appareil : le seul que la synchro envoie. */
@@ -49,6 +50,7 @@ export class Journal {
   private readonly tousProfils = signal<readonly Profil[]>([nouveauProfil(PROFIL_PAR_DEFAUT)]);
   private readonly actif = signal(PROFIL_LOCAL);
   private readonly toutes = signal<readonly SeanceStockee[]>([]);
+  private readonly commencees = signal<readonly SeanceEnCoursStockee[]>([]);
   private persistanceDemandee = false;
 
   readonly profils = this.tousProfils.asReadonly();
@@ -71,6 +73,10 @@ export class Journal {
       .filter((s) => s.profilId === PROFIL_LOCAL || choisis.has(s.profilId))
       .map((s) => ({ ...s, profilId: s.profilId === PROFIL_LOCAL ? null : s.profilId }));
   });
+  /** Séance que le profil actif a laissée en route. */
+  readonly enCours = computed<SeanceEnCours | null>(
+    () => this.commencees().find((s) => s.profilId === this.profil().id) ?? null,
+  );
   readonly vide = computed(() => this.seances().length === 0);
 
   nombreSeances(profilId: string): number {
@@ -89,13 +95,34 @@ export class Journal {
     const choisi = lireProfilActif();
     this.actif.set(profils.some((p) => p.id === choisi) ? (choisi ?? PROFIL_LOCAL) : PROFIL_LOCAL);
     this.toutes.set(await this.base.seances.orderBy('debutMs').toArray());
+    this.commencees.set(await this.base.enCours.toArray());
   }
 
   async ajouter(seance: SeanceEnregistree): Promise<void> {
-    const ligne: SeanceStockee = { ...seance, profilId: this.profil().id };
-    await this.base.seances.add(ligne);
+    const profilId = this.profil().id;
+    const ligne: SeanceStockee = { ...seance, profilId };
+    const { seances, enCours } = this.base;
+    // Ensemble ou pas du tout : une séance finie ne doit pas se proposer encore à la reprise.
+    await this.base.transaction('rw', seances, enCours, async () => {
+      await seances.add(ligne);
+      if ((await enCours.get(profilId))?.id === seance.id) await enCours.delete(profilId);
+    });
+    this.commencees.update((l) => l.filter((s) => s.id !== seance.id));
     this.toutes.update((l) => [...l, ligne]);
     await this.demanderPersistance();
+  }
+
+  /** Remplace la séance laissée en route par le profil actif. */
+  async garderEnCours(seance: SeanceEnCours): Promise<void> {
+    const ligne = { ...seance, profilId: this.profil().id };
+    this.commencees.update((l) => [...l.filter((s) => s.profilId !== ligne.profilId), ligne]);
+    await this.base.enCours.put(ligne);
+  }
+
+  async oublierEnCours(): Promise<void> {
+    const profilId = this.profil().id;
+    this.commencees.update((l) => l.filter((s) => s.profilId !== profilId));
+    await this.base.enCours.delete(profilId);
   }
 
   async modifierProfil(modification: Partial<Omit<Profil, 'id' | 'creeLe'>>): Promise<void> {
@@ -132,13 +159,15 @@ export class Journal {
   /** Efface le profil, toutes ses séances et ses morceaux. Le titulaire ne peut pas être supprimé. */
   async supprimerProfil(id: string): Promise<void> {
     if (id === PROFIL_LOCAL) return;
-    const { profils, seances, morceaux } = this.base;
-    await this.base.transaction('rw', profils, seances, morceaux, async () => {
+    const { profils, seances, morceaux, enCours } = this.base;
+    await this.base.transaction('rw', profils, seances, morceaux, enCours, async () => {
+      await enCours.delete(id);
       await seances.where('profilId').equals(id).delete();
       await morceaux.where('profilId').equals(id).delete();
       await profils.delete(id);
     });
     this.toutes.update((l) => l.filter((s) => s.profilId !== id));
+    this.commencees.update((l) => l.filter((s) => s.profilId !== id));
     this.tousProfils.update((l) => l.filter((p) => p.id !== id));
     if (this.actif() === id) this.choisirProfil(PROFIL_LOCAL);
   }

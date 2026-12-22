@@ -14,13 +14,22 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { illustrationDe } from '../../domaine/contenu/convertir';
-import { composerSeance, ExerciceDeLecon, QuestionPrevue } from '../../domaine/seance/composer';
+import { composerSeance, ExerciceDeLecon } from '../../domaine/seance/composer';
+import {
+  demarrer,
+  estFinie,
+  repondre,
+  rouvrir,
+  SeanceEnCours,
+  versJournal,
+} from '../../domaine/seance/deroulement';
 import { Journal } from '../../infra/stockage/journal';
+import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Etape, Parcours } from '../../ui/contenu/parcours';
-import { graineAuHasard, libelleCompetence, seanceFinie } from '../../ui/contenu/libelles';
+import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { AnneauScore } from '../../ui/composants/fete/anneau-score';
 import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
@@ -83,9 +92,12 @@ export class Seance {
 
   protected readonly phase = signal<Phase>('intro');
   protected readonly ecran = signal(0);
-  protected readonly questions = signal<QuestionPrevue[]>([]);
+  private readonly deroulement = signal<SeanceEnCours | null>(null);
+  protected readonly questions = computed(() => this.deroulement()?.questions ?? []);
+  protected readonly corrections = computed(() => this.deroulement()?.reponses ?? []);
   protected readonly rang = signal(0);
-  protected readonly corrections = signal<Correction[]>([]);
+  /** La séance vient d'être retrouvée là où elle s'était arrêtée. */
+  protected readonly reprise = signal(false);
   protected readonly correction = signal<Correction | null>(null);
   protected readonly enregistrement = signal<'en-cours' | 'fait' | 'erreur'>('en-cours');
   protected readonly xpGagne = signal<number | null>(null);
@@ -152,13 +164,14 @@ export class Seance {
   private readonly boutonContinuer = viewChild<ElementRef<HTMLButtonElement>>('boutonSuite');
   private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });
   private readonly injector = inject(Injector);
-  private debutMs = 0;
 
   constructor() {
     effect(() => {
       const etape = this.etape();
       if (!etape) return;
-      untracked(() => this.recommencer());
+      untracked(() => {
+        if (!this.reprendre()) this.recommencer();
+      });
     });
     // Après une correction, Entrée ou Espace passent à la suite.
     effect(() => this.boutonContinuer()?.nativeElement.focus());
@@ -171,15 +184,38 @@ export class Seance {
     if (exercices.length === 0) return;
     const max = this.ambiance.config().questionsMax;
     const prevues = composerSeance(exercices, graineAuHasard());
-    this.questions.set(max === null ? prevues : prevues.slice(0, max));
+    this.deroulement.set(
+      demarrer(
+        {
+          id: nouvelIdentifiant(),
+          leconId: etape.id,
+          versionContenu: VERSION_CONTENU,
+          questions: max === null ? prevues : prevues.slice(0, max),
+        },
+        Date.now(),
+      ),
+    );
     this.rang.set(0);
-    this.corrections.set([]);
+    this.reprise.set(false);
     this.correction.set(null);
     this.ecran.set(0);
     this.xpGagne.set(null);
     this.enregistrement.set('en-cours');
     this.phase.set(etape.intro.length > 0 ? 'intro' : 'question');
-    this.debutMs = Date.now();
+  }
+
+  /** Reprend la séance laissée en route sur cette étape, s'il y en a une. */
+  private reprendre(): boolean {
+    const laissee = this.parcours.aReprendre()?.seance;
+    if (laissee?.leconId !== this.id()) return false;
+    this.deroulement.set(rouvrir(laissee, Date.now()));
+    this.rang.set(laissee.reponses.length);
+    this.reprise.set(true);
+    this.correction.set(null);
+    this.xpGagne.set(null);
+    this.enregistrement.set('en-cours');
+    this.phase.set('question');
+    return true;
   }
 
   private exercicesDe(etape: Etape): readonly ExerciceDeLecon[] {
@@ -201,8 +237,24 @@ export class Seance {
   }
 
   protected corrigee(correction: Correction): void {
+    const avant = this.deroulement();
+    if (!avant) return;
+    const seance = repondre(avant, correction, Date.now());
+    this.deroulement.set(seance);
     this.correction.set(correction);
-    this.corrections.update((c) => [...c, correction]);
+    this.reprise.set(false);
+    // Une séance quittée après la dernière réponse compte : on n'attend pas l'écran de fin.
+    if (estFinie(seance)) void this.enregistrer(seance);
+    else void this.garder(seance);
+  }
+
+  private async garder(seance: SeanceEnCours): Promise<void> {
+    try {
+      await this.journal.garderEnCours(seance);
+    } catch (erreur) {
+      // Sans place pour la garder, la séance continue : seule la reprise est perdue.
+      console.warn('Séance en cours non gardée', erreur);
+    }
   }
 
   protected continuer(): void {
@@ -216,21 +268,11 @@ export class Seance {
       return;
     }
     this.phase.set('fin');
-    void this.enregistrer();
   }
 
-  private async enregistrer(): Promise<void> {
-    const questions = this.questions();
-    const seance = seanceFinie(
-      this.id(),
-      this.debutMs,
-      this.corrections().map((c, i) => ({
-        type: (questions[i] as QuestionPrevue).question.type,
-        resultat: c.resultat,
-      })),
-    );
+  private async enregistrer(seance: SeanceEnCours): Promise<void> {
     try {
-      await this.journal.ajouter(seance);
+      await this.journal.ajouter(versJournal(seance));
       this.xpGagne.set(this.parcours.bilan().xpParSeance.get(seance.id) ?? null);
       this.enregistrement.set('fait');
     } catch (erreur) {

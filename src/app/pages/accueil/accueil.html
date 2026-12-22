@@ -9,7 +9,14 @@
   @if (guide()) {
     <app-mascotte class="reprise__guide" [taille]="72" [salue]="true" />
   }
-  @if (prochaine(); as p) {
+  @if (parcours.aReprendre(); as r) {
+    <p class="j6n-eyebrow">Séance en cours</p>
+    <h1 class="reprise__titre">{{ r.etape.titre }}</h1>
+    <p class="j6n-muted">
+      Question {{ r.seance.reponses.length + 1 }} sur {{ r.seance.questions.length }}
+    </p>
+    <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', r.etape.id]">Reprendre</a>
+  } @else if (prochaine(); as p) {
     <p class="j6n-eyebrow">{{ debut() ? 'Pour commencer' : 'Pour continuer' }}</p>
     <h1 class="reprise__titre">{{ p.titre }}</h1>
     <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
