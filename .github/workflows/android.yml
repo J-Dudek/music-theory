@@ -79,6 +79,6 @@ jobs:
       GH_REPO: ${{ github.repository }}
       VERSION: ${{ github.ref_name }}
     steps:
-      - run: gh run download "$GITHUB_RUN_ID" --name solfa-apk
-      - run: mv app-release.apk "solfa-$VERSION.apk"
+      - run: gh run download "$GITHUB_RUN_ID" --name solfa-apk --dir apk
+      - run: mv apk/app-release.apk "solfa-$VERSION.apk"
       - run: gh release create "$VERSION" "solfa-$VERSION.apk" --verify-tag --title "solfa $VERSION" --generate-notes
