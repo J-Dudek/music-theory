@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Vibration } from '../../infra/natif/vibration';
 import { Rappel } from '../../infra/natif/rappel';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
 import { instrumentDe, INSTRUMENTS } from '../../domaine/instruments/instruments';
@@ -23,6 +24,7 @@ export class Reglages {
   protected readonly ambiance = inject(AmbianceService);
   protected readonly journal = inject(Journal);
   private readonly compensations = inject(CompensationsAppareil);
+  protected readonly vibration = inject(Vibration);
   protected readonly rappel = inject(Rappel);
   protected readonly heures = Array.from({ length: 15 }, (_, i) => i + 7);
   protected readonly messageRappel = signal<string | null>(null);
@@ -74,6 +76,11 @@ export class Reglages {
 
   protected choisirEnchainer(enchainer: boolean): void {
     void this.journal.modifierProfil({ enchainer });
+  }
+
+  protected async choisirVibrations(vibrations: boolean): Promise<void> {
+    await this.journal.modifierProfil({ vibrations });
+    if (vibrations) this.vibration.repondre('juste');
   }
 
   protected choisirObjectif(modification: {

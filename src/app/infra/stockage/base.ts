@@ -29,6 +29,7 @@ export interface Profil {
   justesse: Exigence;
   /** Après une bonne réponse, la question suivante arrive seule. */
   enchainer: boolean;
+  vibrations: boolean;
   creeLe: number;
   /** Dernière modification (ms) : entre deux appareils, la plus récente l'emporte. */
   modifieLe: number;

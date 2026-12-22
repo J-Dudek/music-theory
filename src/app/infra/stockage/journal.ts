@@ -21,6 +21,7 @@ export const PROFIL_PAR_DEFAUT: Omit<Profil, 'creeLe' | 'modifieLe'> = {
   entendre: 'piano',
   justesse: 'souple',
   enchainer: true,
+  vibrations: true,
   synchronise: false,
 };
 

@@ -54,6 +54,18 @@
     <span class="j6n-toggle__track" aria-hidden="true"></span>
     Après une bonne réponse, passer seul à la question suivante
   </label>
+  @if (vibration.possible) {
+    <label class="j6n-toggle bascule">
+      <input
+        type="checkbox"
+        role="switch"
+        [ngModel]="journal.profil().vibrations"
+        (ngModelChange)="choisirVibrations($event)"
+      />
+      <span class="j6n-toggle__track" aria-hidden="true"></span>
+      Vibrer un peu à chaque réponse
+    </label>
+  }
 </section>
 
 <section class="j6n-card bloc" aria-labelledby="titre-objectif">

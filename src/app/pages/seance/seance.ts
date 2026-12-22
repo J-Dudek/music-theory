@@ -27,6 +27,7 @@ import {
 } from '../../domaine/seance/deroulement';
 import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
 import { apresEssai, aRevoir, QuestionARevoir } from '../../domaine/seance/rattrapage';
+import { Vibration } from '../../infra/natif/vibration';
 import { Journal } from '../../infra/stockage/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
@@ -103,6 +104,7 @@ export class Seance {
   private readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
   private readonly ambiance = inject(AmbianceService);
+  private readonly vibration = inject(Vibration);
   protected readonly invitation = inject(InvitationCompte);
 
   // Une révision est figée à l'ouverture : le journal qui change en fin de séance ne la relance pas.
@@ -284,11 +286,16 @@ export class Seance {
     if (!avant) return;
     this.preparerLaSuite(correction);
     if (this.rattrapage()) {
+      this.vibration.repondre(correction.juste ? 'juste' : 'faux');
       this.correction.set(correction);
       return;
     }
     const seance = repondre(avant, correction, Date.now());
+    const palier = palierDElan(this.serie());
     this.deroulement.set(seance);
+    this.vibration.repondre(
+      !correction.juste ? 'faux' : palierDElan(this.serie()) > palier ? 'palier' : 'juste',
+    );
     this.correction.set(correction);
     this.reprise.set(false);
     // Une séance quittée après la dernière réponse compte : on n'attend pas l'écran de fin.
