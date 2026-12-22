@@ -226,6 +226,16 @@ try {
   );
 
   if (AVEC_FONCTION) {
+    const usurpation = await appel('/functions/supprimer-compte/executions', {
+      methode: 'POST',
+      session: a.session,
+      corps: { async: false, method: 'POST', headers: { 'x-appwrite-user-id': b.id } },
+    });
+    verifier(
+      'A ne peut pas supprimer un compte en se faisant passer pour B',
+      usurpation.statut === 400,
+      `${usurpation.statut}`,
+    );
     const execution = await appel('/functions/supprimer-compte/executions', {
       methode: 'POST',
       session: a.session,
@@ -239,6 +249,10 @@ try {
     verifier(
       'Le compte de A n’existe plus',
       (await appel(`/users/${a.id}`, { cle: CLE })).statut === 404,
+    );
+    verifier(
+      'Le compte de B existe toujours',
+      (await appel(`/users/${b.id}`, { cle: CLE })).statut === 200,
     );
     verifier(
       'La séance de A n’existe plus',

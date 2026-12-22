@@ -14,9 +14,11 @@
     "check:content": "vitest run --config vitest.contenu.config.mts",
     "e2e": "playwright test",
     "test:acces": "node scripts/test-acces.mjs",
+    "capacitor:copy:after": "node scripts/csp-android.mjs",
     "android": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "private": true,
+  "license": "MIT",
   "packageManager": "npm@11.19.0",
   "dependencies": {
     "@angular/common": "22.3.3",
@@ -55,6 +57,9 @@
     "typescript-eslint": "8.76.0",
     "vitest": "5.1.2",
     "zod": "4.6.7"
+  },
+  "overrides": {
+    "plist": "5.2.2"
   },
   "engines": {
     "node": "^24.15.0 || >=26.0.0"
