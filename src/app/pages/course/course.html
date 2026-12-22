@@ -1,0 +1,115 @@
+@switch (phase()) {
+  @case ('pret') {
+    <section class="j6n-card accueil">
+      @if (guide()) {
+        <app-mascotte [taille]="80" [salue]="true" />
+      }
+      <h1>{{ titre() }}</h1>
+      <p class="chapo">
+        @if (chronometree()) {
+          Une minute pour {{ epreuve().consigne }}. De plus en plus difficile.
+        } @else {
+          {{ questionsCalmes }} questions, à ton rythme.
+        }
+        @if (defi()) {
+          Les mêmes questions pour tout le monde, jusqu’à ce soir.
+        }
+      </p>
+      @if (record(); as r) {
+        <p class="record">
+          {{ defi() ? 'Ton meilleur aujourd’hui' : 'Ton record' }} : <strong>{{ r }}</strong>
+        </p>
+      }
+      <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencer()">C’est parti</button>
+      <a class="j6n-link" [routerLink]="retour().lien">{{ retour().nom }}</a>
+    </section>
+  }
+  @case ('jeu') {
+    <h1 class="j6n-sr-only">{{ titre() }}</h1>
+    <!-- Un seul bloc : l'apparition des blocs d'une page ralentirait chaque question. -->
+    <div class="jeu">
+      <div class="tableau">
+        <p class="score">
+          <strong>{{ score() }}</strong>
+          <span class="j6n-muted">{{ score() > 1 ? 'justes' : 'juste' }}</span>
+        </p>
+        <app-elan [serie]="serie()" />
+        <p class="reste" [class.est-urgent]="chronometree() && urgent()">
+          @if (chronometree()) {
+            <span aria-hidden="true">{{ secondes() }} s</span>
+          } @else {
+            {{ corrections().length }} / {{ questionsCalmes }}
+          }
+        </p>
+        @if (chronometree()) {
+          <progress
+            class="temps"
+            [class.est-urgent]="urgent()"
+            [max]="dureeMs"
+            [value]="restantMs()"
+            aria-label="Temps restant"
+          ></progress>
+        }
+      </div>
+      @for (q of [question()]; track q) {
+        @if (q) {
+          <app-question
+            #zoneQuestion
+            tabindex="-1"
+            [question]="q"
+            [niveau]="0"
+            [sansAide]="true"
+            (corrigee)="corrigee($event)"
+          />
+        }
+      }
+      <p class="verdict" role="status">
+        @if (correction(); as c) {
+          {{ c.juste ? '✓' : c.explication }}
+        }
+      </p>
+    </div>
+  }
+  @case ('fin') {
+    <section class="j6n-card accueil">
+      @if (recordBattu()) {
+        <app-fete />
+      }
+      @if (guide()) {
+        <app-mascotte [taille]="80" [salue]="true" />
+      }
+      <h1 #titreFin tabindex="-1" class="total">
+        <span class="total__nombre">{{ score() }}</span>
+        {{ score() > 1 ? 'bonnes réponses' : 'bonne réponse' }}
+      </h1>
+      <p class="chapo">
+        @if (recordBattu() && record() !== null) {
+          Nouveau record ! L’ancien était de {{ record() }}.
+        } @else if (recordBattu()) {
+          {{ defi() ? 'Défi relevé !' : 'Voilà ton premier record.' }}
+        } @else if (record() === score() && score() > 0) {
+          Pile ton record.
+        } @else if (record(); as r) {
+          Ton record est de {{ r }}.
+        } @else {
+          C’est un échauffement : relance-toi.
+        }
+      </p>
+      @if (plusBelleSerie() >= 3) {
+        <p class="j6n-muted">Ta plus belle série : {{ plusBelleSerie() }} d’affilée.</p>
+      }
+      @if (defi() && releves() > 1) {
+        <p class="j6n-muted">{{ releves() }} défis relevés en tout.</p>
+      }
+      @if (echec()) {
+        <p role="alert">
+          La partie n’a pas pu être enregistrée sur cet appareil. Vérifie qu’il reste de la place.
+        </p>
+      }
+      <div class="actions">
+        <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencer()">Rejouer</button>
+        <a class="j6n-btn j6n-btn--ghost" [routerLink]="retour().lien">{{ retour().nom }}</a>
+      </div>
+    </section>
+  }
+}

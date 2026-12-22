@@ -45,6 +45,30 @@
   </p>
 </div>
 
+<div class="jeux">
+  <a class="theme theme--jeu" routerLink="/defi-du-jour">
+    <span class="theme__icone"><app-icone nom="defi" /></span>
+    <span class="theme__texte">
+      <span class="theme__titre">Défi du jour</span>
+      <span class="theme__detail">Les mêmes questions pour tout le monde, jusqu’à ce soir.</span>
+    </span>
+  </a>
+  @if (courseProposee()) {
+    <a class="theme theme--jeu" routerLink="/course">
+      <span class="theme__icone"><app-icone nom="course" /></span>
+      <span class="theme__texte">
+        <span class="theme__titre">Course aux notes</span>
+        <span class="theme__detail">
+          Une minute, de plus en plus difficile.
+          @if (record(); as r) {
+            Ton record : {{ r }}.
+          }
+        </span>
+      </span>
+    </a>
+  }
+</div>
+
 <ul class="themes">
   @for (t of themes(); track t.id; let i = $index) {
     <li [style.--rang]="i">

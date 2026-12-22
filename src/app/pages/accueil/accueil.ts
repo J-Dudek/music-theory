@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { defiDuJour, meilleurScore } from '../../domaine/jeux/course';
 import { serie } from '../../domaine/progression/serie';
 import { Journal } from '../../infra/stockage/journal';
-import { ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
+import { EPREUVE_AFFICHEE, ETAT_AFFICHE, jourLocal } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { PorteeAnimee } from '../../ui/composants/dessins/portee-animee';
@@ -64,6 +65,15 @@ export class Accueil {
       minutes: s.dureeS / 60,
     }));
     return serie(activites, this.journal.profil().objectif, jourLocal(Date.now())).semaines;
+  });
+  /** Attend une première séance : débuter par un défi découragerait. */
+  protected readonly defiDuJour = computed(() => {
+    if (this.journal.vide()) return null;
+    const { leconId, reglages } = defiDuJour(jourLocal(Date.now()));
+    return {
+      epreuve: EPREUVE_AFFICHEE[reglages.epreuve].nom,
+      score: meilleurScore(this.journal.seances(), leconId),
+    };
   });
   protected readonly jouerPropose = computed(
     () =>

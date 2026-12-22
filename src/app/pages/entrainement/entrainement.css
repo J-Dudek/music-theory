@@ -106,6 +106,18 @@ a.theme:focus-visible {
   outline-offset: 2px;
 }
 
+.jeux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--j6n-space-3);
+}
+
+.theme--jeu {
+  --rang: 0;
+  border-color: color-mix(in oklab, var(--j6n-accent) 35%, var(--j6n-border));
+  background: linear-gradient(120deg, var(--j6n-accent-soft), var(--j6n-surface) 70%);
+}
+
 .theme__icone {
   display: grid;
   flex: none;

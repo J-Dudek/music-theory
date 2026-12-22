@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -14,14 +15,28 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { illustrationDe } from '../../domaine/contenu/convertir';
-import { composerSeance, ExerciceDeLecon, QuestionPrevue } from '../../domaine/seance/composer';
+import type { TypeExercice } from '../../domaine/exercices/registre';
+import { composerSeance, ExerciceDeLecon } from '../../domaine/seance/composer';
+import {
+  demarrer,
+  estFinie,
+  repondre,
+  rouvrir,
+  SeanceEnCours,
+  versJournal,
+} from '../../domaine/seance/deroulement';
+import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
+import { apresEssai, aRevoir, QuestionARevoir } from '../../domaine/seance/rattrapage';
+import { Vibration } from '../../infra/natif/vibration';
 import { Journal } from '../../infra/stockage/journal';
+import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
-import { Etape, Parcours } from '../../ui/contenu/parcours';
-import { graineAuHasard, libelleCompetence, seanceFinie } from '../../ui/contenu/libelles';
+import { Etape, GenreEtape, Parcours } from '../../ui/contenu/parcours';
+import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { AnneauScore } from '../../ui/composants/fete/anneau-score';
+import { Elan } from '../../ui/composants/fete/elan';
 import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
@@ -31,6 +46,22 @@ import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
 /** Part de bonnes réponses qui mérite une fête ⚙️ */
 const SEUIL_FETE = 0.8;
+
+/** Un bilan ou un défi mesure : on n'y revient pas sur ses erreurs. */
+const GENRES_A_REVOIR: ReadonlySet<GenreEtape> = new Set(['lecon', 'revision', 'libre']);
+
+/** Le temps de lire le verdict avant la question suivante ⚙️ */
+const PAUSE_ENCHAINEMENT_MS = 1_100;
+/** Leur retour se lit ou se réécoute : on n'en chasse personne. */
+const A_RELIRE: ReadonlySet<TypeExercice> = new Set([
+  'pulsation',
+  'frapper-rythme',
+  'lire-suite',
+  'lire-melodie',
+  'dechiffrer',
+  'dictee-rythmique',
+  'dictee-notes',
+]);
 
 type Phase = 'intro' | 'question' | 'fin';
 
@@ -52,6 +83,7 @@ const ORIGINES = {
   selector: 'app-seance',
   imports: [
     AnneauScore,
+    Elan,
     Fete,
     Mascotte,
     RouterLink,
@@ -63,6 +95,7 @@ const ORIGINES = {
   templateUrl: './seance.html',
   styleUrl: './seance.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'devancer($event)' },
 })
 export class Seance {
   /** Identifiant de l'étape, lu dans l'URL. */
@@ -71,6 +104,7 @@ export class Seance {
   private readonly parcours = inject(Parcours);
   private readonly journal = inject(Journal);
   private readonly ambiance = inject(AmbianceService);
+  private readonly vibration = inject(Vibration);
   protected readonly invitation = inject(InvitationCompte);
 
   // Une révision est figée à l'ouverture : le journal qui change en fin de séance ne la relance pas.
@@ -83,21 +117,45 @@ export class Seance {
 
   protected readonly phase = signal<Phase>('intro');
   protected readonly ecran = signal(0);
-  protected readonly questions = signal<QuestionPrevue[]>([]);
+  private readonly deroulement = signal<SeanceEnCours | null>(null);
+  protected readonly questions = computed(() => this.deroulement()?.questions ?? []);
+  protected readonly corrections = computed(() => this.deroulement()?.reponses ?? []);
   protected readonly rang = signal(0);
-  protected readonly corrections = signal<Correction[]>([]);
+  /** La séance vient d'être retrouvée là où elle s'était arrêtée. */
+  protected readonly reprise = signal(false);
   protected readonly correction = signal<Correction | null>(null);
+  /** La question suivante arrive seule : pas de bouton, qu'on toucherait juste trop tard. */
+  protected readonly enchaine = signal(false);
+  private minuteur: ReturnType<typeof setTimeout> | undefined;
+  private corrigeeA = 0;
   protected readonly enregistrement = signal<'en-cours' | 'fait' | 'erreur'>('en-cours');
   protected readonly xpGagne = signal<number | null>(null);
 
-  protected readonly courante = computed(() => this.questions()[this.rang()] ?? null);
+  /** Une fois la séance comptée, ce qui a été raté revient ; null avant cela. */
+  protected readonly rattrapage = signal<readonly QuestionARevoir[] | null>(null);
+  protected readonly rattrapees = signal(0);
+
+  protected readonly courante = computed(() => {
+    const revue = this.rattrapage()?.[0];
+    if (!revue) return this.questions()[this.rang()] ?? null;
+    const question = this.questions()[revue.rang];
+    // Une copie : la même question revenue deux fois de suite doit repartir de zéro.
+    return question ? { ...question } : null;
+  });
   protected readonly progression = computed(() => {
+    if (this.rattrapage()) return 100;
     const total = this.questions().length;
     return total === 0
       ? 0
       : Math.round(((this.rang() + (this.correction() ? 1 : 0)) / total) * 100);
   });
   protected readonly justes = computed(() => this.corrections().filter((c) => c.juste).length);
+  protected readonly serie = computed(() => serieEnCours(this.corrections()));
+  /** Plus longue série de la séance, si elle mérite d'être dite. */
+  protected readonly plusBelleSerie = computed(() => {
+    const serie = meilleureSerie(this.corrections());
+    return palierDElan(serie) > 0 ? serie : null;
+  });
   protected readonly fete = computed(
     () => this.questions().length > 0 && this.justes() / this.questions().length >= SEUIL_FETE,
   );
@@ -124,16 +182,11 @@ export class Seance {
   protected readonly verdict = computed(() => {
     const c = this.correction();
     if (!c) return '';
-    let serie = 0;
-    for (const prec of [...this.corrections()].reverse()) {
-      if (!prec.juste) break;
-      serie++;
-    }
     const notes = new Set(
       c.resultat.competences.filter(({ id }) => id.startsWith('note:')).map(({ id }) => id),
     );
     const note = notes.size === 1 ? libelleCompetence([...notes][0] ?? '') : null;
-    return verdict(this.ambiance.ambiance(), { juste: c.juste, note, serie });
+    return verdict(this.ambiance.ambiance(), { juste: c.juste, note });
   });
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
@@ -152,14 +205,16 @@ export class Seance {
   private readonly boutonContinuer = viewChild<ElementRef<HTMLButtonElement>>('boutonSuite');
   private readonly zoneQuestion = viewChild('zoneQuestion', { read: ElementRef });
   private readonly injector = inject(Injector);
-  private debutMs = 0;
 
   constructor() {
     effect(() => {
       const etape = this.etape();
       if (!etape) return;
-      untracked(() => this.recommencer());
+      untracked(() => {
+        if (!this.reprendre()) this.recommencer();
+      });
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuteur));
     // Après une correction, Entrée ou Espace passent à la suite.
     effect(() => this.boutonContinuer()?.nativeElement.focus());
   }
@@ -171,15 +226,41 @@ export class Seance {
     if (exercices.length === 0) return;
     const max = this.ambiance.config().questionsMax;
     const prevues = composerSeance(exercices, graineAuHasard());
-    this.questions.set(max === null ? prevues : prevues.slice(0, max));
+    this.deroulement.set(
+      demarrer(
+        {
+          id: nouvelIdentifiant(),
+          leconId: etape.id,
+          versionContenu: VERSION_CONTENU,
+          questions: max === null ? prevues : prevues.slice(0, max),
+        },
+        Date.now(),
+      ),
+    );
+    clearTimeout(this.minuteur);
     this.rang.set(0);
-    this.corrections.set([]);
+    this.rattrapage.set(null);
+    this.rattrapees.set(0);
+    this.reprise.set(false);
     this.correction.set(null);
     this.ecran.set(0);
     this.xpGagne.set(null);
     this.enregistrement.set('en-cours');
     this.phase.set(etape.intro.length > 0 ? 'intro' : 'question');
-    this.debutMs = Date.now();
+  }
+
+  /** Reprend la séance laissée en route sur cette étape, s'il y en a une. */
+  private reprendre(): boolean {
+    const laissee = this.parcours.aReprendre()?.seance;
+    if (laissee?.leconId !== this.id()) return false;
+    this.deroulement.set(rouvrir(laissee, Date.now()));
+    this.rang.set(laissee.reponses.length);
+    this.reprise.set(true);
+    this.correction.set(null);
+    this.xpGagne.set(null);
+    this.enregistrement.set('en-cours');
+    this.phase.set('question');
+    return true;
   }
 
   private exercicesDe(etape: Etape): readonly ExerciceDeLecon[] {
@@ -201,36 +282,95 @@ export class Seance {
   }
 
   protected corrigee(correction: Correction): void {
+    const avant = this.deroulement();
+    if (!avant) return;
+    this.preparerLaSuite(correction);
+    if (this.rattrapage()) {
+      this.vibration.repondre(correction.juste ? 'juste' : 'faux');
+      this.correction.set(correction);
+      return;
+    }
+    const seance = repondre(avant, correction, Date.now());
+    const palier = palierDElan(this.serie());
+    this.deroulement.set(seance);
+    this.vibration.repondre(
+      !correction.juste ? 'faux' : palierDElan(this.serie()) > palier ? 'palier' : 'juste',
+    );
     this.correction.set(correction);
-    this.corrections.update((c) => [...c, correction]);
+    this.reprise.set(false);
+    // Une séance quittée après la dernière réponse compte : on n'attend pas l'écran de fin.
+    if (estFinie(seance)) void this.enregistrer(seance);
+    else void this.garder(seance);
+  }
+
+  private async garder(seance: SeanceEnCours): Promise<void> {
+    try {
+      await this.journal.garderEnCours(seance);
+    } catch (erreur) {
+      // Sans place pour la garder, la séance continue : seule la reprise est perdue.
+      console.warn('Séance en cours non gardée', erreur);
+    }
+  }
+
+  private preparerLaSuite({ resultat, explication }: Correction): void {
+    const type = this.courante()?.question.type;
+    const seule =
+      this.journal.profil().enchainer &&
+      resultat.score === 1 &&
+      explication === null &&
+      type !== undefined &&
+      !A_RELIRE.has(type);
+    this.enchaine.set(seule);
+    this.corrigeeA = performance.now();
+    clearTimeout(this.minuteur);
+    if (seule) this.minuteur = setTimeout(() => this.continuer(), PAUSE_ENCHAINEMENT_MS);
+  }
+
+  /** Entrée ou Espace n'attendent pas l'enchaînement ; la touche qui vient de répondre ne compte pas. */
+  protected devancer(evenement: KeyboardEvent): void {
+    if (!this.correction() || !this.enchaine() || evenement.repeat) return;
+    if (evenement.key !== 'Enter' && evenement.key !== ' ') return;
+    if (evenement.timeStamp <= this.corrigeeA) return;
+    evenement.preventDefault();
+    this.continuer();
   }
 
   protected continuer(): void {
+    clearTimeout(this.minuteur);
+    const juste = this.correction()?.juste ?? false;
     this.correction.set(null);
-    if (this.rang() < this.questions().length - 1) {
-      this.rang.update((r) => r + 1);
-      // Le bouton Continuer disparaît : le focus passe à la question suivante, pas en haut de page.
-      afterNextRender(() => this.zoneQuestion()?.nativeElement.focus(), {
-        injector: this.injector,
-      });
+    if (!this.passerALaSuivante(juste)) {
+      this.phase.set('fin');
       return;
     }
-    this.phase.set('fin');
-    void this.enregistrer();
+    // Le bouton Continuer disparaît : le focus passe à la question suivante, pas en haut de page.
+    afterNextRender(() => this.zoneQuestion()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  private async enregistrer(): Promise<void> {
-    const questions = this.questions();
-    const seance = seanceFinie(
-      this.id(),
-      this.debutMs,
-      this.corrections().map((c, i) => ({
-        type: (questions[i] as QuestionPrevue).question.type,
-        resultat: c.resultat,
-      })),
-    );
+  /** Faux quand il n'y a plus rien à demander. */
+  private passerALaSuivante(juste: boolean): boolean {
+    const file = this.rattrapage();
+    if (!file && this.rang() < this.questions().length - 1) {
+      this.rang.update((r) => r + 1);
+      return true;
+    }
+    if (file && juste) this.rattrapees.update((n) => n + 1);
+    const genre = this.etape()?.genre;
+    const revenir = genre !== undefined && GENRES_A_REVOIR.has(genre);
+    const suite = file ? apresEssai(file, juste) : revenir ? aRevoir(this.corrections()) : [];
+    if (suite.length > 0) this.rattrapage.set(suite);
+    return suite.length > 0;
+  }
+
+  protected voirLeBilan(): void {
+    clearTimeout(this.minuteur);
+    this.correction.set(null);
+    this.phase.set('fin');
+  }
+
+  private async enregistrer(seance: SeanceEnCours): Promise<void> {
     try {
-      await this.journal.ajouter(seance);
+      await this.journal.ajouter(versJournal(seance));
       this.xpGagne.set(this.parcours.bilan().xpParSeance.get(seance.id) ?? null);
       this.enregistrement.set('fait');
     } catch (erreur) {

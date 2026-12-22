@@ -20,6 +20,12 @@
 }
 
 .compteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--j6n-space-3);
+  /* La pastille d'élan apparaît sans décaler la question. */
+  min-block-size: 2rem;
   margin: 0;
   font-size: var(--j6n-text-sm);
 }
@@ -120,6 +126,27 @@
   font-size: var(--j6n-text-sm);
 }
 
+.quitter .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
 .invitation {
   margin: 0;
+}
+
+.reprise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--j6n-space-2);
+  padding: var(--j6n-space-2) var(--j6n-space-4);
+  border: var(--j6n-border-width) solid var(--j6n-accent);
+  border-radius: var(--j6n-radius-lg);
+  background: var(--j6n-surface);
+  color: var(--j6n-text);
+}
+
+.reprise .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
 }

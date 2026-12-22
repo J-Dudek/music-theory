@@ -42,6 +42,32 @@
   </label>
 </section>
 
+<section class="j6n-card bloc" aria-labelledby="titre-seances">
+  <h2 id="titre-seances">Pendant les exercices</h2>
+  <label class="j6n-toggle bascule">
+    <input
+      type="checkbox"
+      role="switch"
+      [ngModel]="journal.profil().enchainer"
+      (ngModelChange)="choisirEnchainer($event)"
+    />
+    <span class="j6n-toggle__track" aria-hidden="true"></span>
+    Après une bonne réponse, passer seul à la question suivante
+  </label>
+  @if (vibration.possible) {
+    <label class="j6n-toggle bascule">
+      <input
+        type="checkbox"
+        role="switch"
+        [ngModel]="journal.profil().vibrations"
+        (ngModelChange)="choisirVibrations($event)"
+      />
+      <span class="j6n-toggle__track" aria-hidden="true"></span>
+      Vibrer un peu à chaque réponse
+    </label>
+  }
+</section>
+
 <section class="j6n-card bloc" aria-labelledby="titre-objectif">
   <h2 id="titre-objectif">Objectif</h2>
   <p class="j6n-muted">La série compte les semaines où l’objectif est atteint.</p>

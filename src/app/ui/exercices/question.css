@@ -17,6 +17,11 @@
   gap: var(--j6n-space-2);
 }
 
+/* Des mots, plus longs que des noms de notes : deux colonnes sur téléphone. */
+.choix--mots {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
 .choix--rythmes {
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }

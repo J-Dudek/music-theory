@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { capturer, regler } from './outils';
+import { allerAuBilan, capturer, regler } from './outils';
 
 test.describe('compte facultatif', () => {
   test('sans compte, l’application ne contacte jamais le serveur', async ({ page }) => {
@@ -274,6 +274,7 @@ test.describe('compte mis en avant', () => {
       await expect(page.getByRole('status')).toBeVisible();
       await page.keyboard.press('Enter');
     }
+    await allerAuBilan(page);
     await expect(page.getByRole('link', { name: 'crée ton compte' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Parcours', exact: true }).first().click();

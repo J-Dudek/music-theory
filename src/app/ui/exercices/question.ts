@@ -274,6 +274,8 @@ function nombreMesures(
 export class QuestionExercice {
   readonly question = input.required<Question>();
   readonly niveau = input.required<number>();
+  /** Dans une course, rien à déplier sous la question. */
+  readonly sansAide = input(false);
   readonly corrigee = output<Correction>();
 
   private readonly horloge = inject(HorlogeAudio);
@@ -282,7 +284,7 @@ export class QuestionExercice {
   private readonly ambiance = inject(AmbianceService);
   protected readonly chrono = computed(() => this.ambiance.config().chrono);
   protected readonly pourquoi = computed(() => {
-    if (!this.ambiance.config().pourquoi) return null;
+    if (this.sansAide() || !this.ambiance.config().pourquoi) return null;
     const q = this.question();
     return POURQUOI[q.type === 'lire-melodie' && q.aVue ? 'dechiffrer' : q.type];
   });

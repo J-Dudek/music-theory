@@ -5,6 +5,7 @@ import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
 import { direDoigte, instrumentDe } from '../../domaine/instruments/instruments';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
+import { estReprenable } from '../../domaine/seance/deroulement';
 import { bilanJournal, seancesFaites } from '../../domaine/seance/journal';
 import { catalogueRevision, composerRevision } from '../../domaine/seance/revision';
 import {
@@ -17,7 +18,7 @@ import {
   Theme,
 } from '../../domaine/seance/entrainement';
 import { Journal } from '../../infra/stockage/journal';
-import { MODULE_CLE_DE_FA, NIVEAUX } from '../../../content/parcours';
+import { MODULE_CLE_DE_FA, NIVEAUX, VERSION_CONTENU } from '../../../content/parcours';
 import { AmbianceService } from '../ambiances/ambiance';
 import { DIFFICULTE_AFFICHEE, jourLocal, THEME_AFFICHE } from './libelles';
 
@@ -137,6 +138,15 @@ export class Parcours {
   /** Première étape ouverte ou ratée : celle à proposer en premier. */
   readonly prochaine = computed(() => this.aFaire(this.etapes));
   readonly prochaineDuModule = computed(() => this.aFaire(this.etapesModule));
+
+  /** Séance laissée en route, tant qu'elle peut encore se reprendre. */
+  readonly aReprendre = computed(() => {
+    const seance = this.journal.enCours();
+    const contexte = { versionContenu: VERSION_CONTENU, maintenant: Date.now() };
+    if (!seance || !estReprenable(seance, contexte)) return null;
+    const etape = this.etape(seance.leconId);
+    return etape && this.etat(etape.id) !== 'verrouillee' ? { seance, etape } : null;
+  });
 
   private aFaire(etapes: readonly Etape[]): Etape | null {
     return etapes.find((e) => ['ouverte', 'ratee'].includes(this.etat(e.id))) ?? null;

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { idCourse, meilleurScore } from '../../domaine/jeux/course';
 import {
   ChoixEntrainement,
   Difficulte,
@@ -69,6 +70,11 @@ export class Entrainement {
       };
     });
   });
+
+  protected readonly courseProposee = computed(() => this.ambiance.config().course === 'minute');
+  protected readonly record = computed(() =>
+    meilleurScore(this.journal.seances(), idCourse(this.parcours.instrument()?.cle ?? 'sol')),
+  );
 
   protected readonly jouerPropose = computed(
     () => this.ambiance.config().micro && this.parcours.notesAJouer().length >= NOTES_POUR_JOUER,

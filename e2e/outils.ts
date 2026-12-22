@@ -27,6 +27,25 @@ function profilEnregistre(page: Page): Promise<string | null> {
   );
 }
 
+/** Nombre de lignes d'une table de l'appareil. */
+export function compterLignes(page: Page, table: 'seances' | 'enCours'): Promise<number> {
+  return page.evaluate(
+    (nom) =>
+      new Promise<number>((resoudre, rejeter) => {
+        const ouverture = indexedDB.open('solfa');
+        ouverture.onerror = () => rejeter(ouverture.error);
+        ouverture.onsuccess = () => {
+          const compte = ouverture.result.transaction(nom).objectStore(nom).count();
+          compte.onsuccess = () => {
+            ouverture.result.close();
+            resoudre(compte.result);
+          };
+        };
+      }),
+    table,
+  );
+}
+
 /** Règle ambiance et couleurs dans les réglages, puis revient à la page de départ. */
 export async function regler(page: Page, ambiance: NomAmbiance, mode: Mode): Promise<void> {
   const retour = page.url();
@@ -78,8 +97,8 @@ type Fenetre = Window & {
   solfaLangue?: () => void;
 };
 
-/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
-export async function installerInstrument(page: Page, graine = 1): Promise<void> {
+/** Fixe le tirage des questions : la même graine donne la même séance. */
+export async function fixerTirage(page: Page, graine: number): Promise<void> {
   await page.addInitScript((tirage) => {
     const tirer = crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues = <T extends ArrayBufferView | null>(t: T): T => {
@@ -89,6 +108,29 @@ export async function installerInstrument(page: Page, graine = 1): Promise<void>
       }
       return tirer(t as never) as T;
     };
+  }, graine);
+}
+
+/** Passe à la suite, que la question suivante arrive seule ou attende « Continuer ». */
+export async function continuer(page: Page): Promise<void> {
+  const bouton = page.getByRole('button', { name: 'Continuer' });
+  if (await bouton.isVisible()) await bouton.click();
+  else await page.keyboard.press('Enter');
+}
+
+/** Après la dernière question : passe les erreurs à revoir s'il y en a. */
+export async function allerAuBilan(page: Page): Promise<void> {
+  const bilan = page.getByRole('button', { name: 'Voir le bilan' });
+  const fin = page.locator('.fin h2');
+  await expect(bilan.or(fin)).toBeVisible();
+  if (await bilan.isVisible()) await bilan.click();
+  await expect(fin).toBeVisible();
+}
+
+/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
+export async function installerInstrument(page: Page, graine = 1): Promise<void> {
+  await fixerTirage(page, graine);
+  await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       const contexte = new AudioContext();
       await contexte.resume();
@@ -110,7 +152,7 @@ export async function installerInstrument(page: Page, graine = 1): Promise<void>
       };
       return sortie.stream;
     };
-  }, graine);
+  });
 }
 
 export const souffler = (page: Page, midi: number | null) =>

@@ -8,8 +8,6 @@ export interface RetourQuestion {
   juste: boolean;
   /** Nom de la note trouvée (« le sol »), quand la question portait sur une seule note. */
   note: string | null;
-  /** Réponses justes d'affilée, celle-ci comprise. */
-  serie: number;
 }
 
 export interface BilanAffiche {
@@ -19,14 +17,13 @@ export interface BilanAffiche {
 
 const liste = (elements: readonly string[]) => elements.join(' et ');
 
-export function verdict(ton: Ambiance, { juste, note, serie }: RetourQuestion): string {
+export function verdict(ton: Ambiance, { juste, note }: RetourQuestion): string {
   switch (ton) {
     case 'enfant':
       if (!juste) return 'Presque ! Regarde bien, et on continue.';
       return note ? `Bravo, tu as trouvé ${note} !` : 'Bravo !';
     case 'ado':
-      if (!juste) return 'Raté. Au suivant.';
-      return serie >= 3 ? `Nickel. ${serie} d’affilée.` : 'Nickel.';
+      return juste ? 'Nickel.' : 'Raté. Au suivant.';
     case 'adulte':
       return juste ? 'Juste.' : 'Pas cette fois.';
   }
