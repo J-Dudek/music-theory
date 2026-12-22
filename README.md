@@ -1,60 +1,146 @@
+<div align="center">
+
+<img src="public/icones/solfa.svg" width="88" alt="">
+
 # solfa
 
-Apprendre le solfège par séances de cinq minutes, sur ordinateur et sur téléphone.
-Application web installable (PWA), puis Android, gratuite, sans publicité ni traqueur.
+**Apprendre le solfège, cinq minutes à la fois.**
 
-État actuel : niveaux 0 et 1 (portée, pulsation, cinq notes, quatre figures), progression
-enregistrée sur l’appareil, sauvegarde exportable, fonctionnement hors ligne.
+Gratuit, sans publicité ni traqueur. Sur téléphone, tablette et ordinateur, même hors ligne.
 
-## Installation
+[![Version](https://img.shields.io/github/v/release/J-Dudek/music-theory?label=version&color=00802f)](https://github.com/J-Dudek/music-theory/releases/latest) [![Android 8 et plus](https://img.shields.io/badge/Android-8%20et%20plus-00802f?logo=android&logoColor=white)](#installer-sur-android) [![Application web](https://img.shields.io/badge/web-solfa.byj6n.fr-00802f?logo=pwa&logoColor=white)](https://solfa.byj6n.fr)
 
-Node.js 24.15 ou 26 et plus récents.
+[**Essayer en ligne**](https://solfa.byj6n.fr) · [Installer sur Android](#installer-sur-android) · [Développer](#développer)
+
+<img src="docs/solfa.gif" width="860" alt="Visite de solfa : le parcours, la course aux notes, un rythme à frapper, une mélodie à suivre, le clavier de piano, les ambiances Enfant et Ado, puis les progrès.">
+
+</div>
+
+## Ce que tu peux y faire
+
+- **Suivre un parcours** de neuf niveaux et 111 leçons, de la première ligne de la portée à la
+  lecture à vue. Un module à part enseigne la clé de fa.
+- **T’entraîner librement** : lecture, rythme, mélodies, oreille, dictées, piano, signes.
+- **Jouer** : une course aux notes d’une minute, et un défi du jour, le même pour tout le monde.
+- **Travailler tes morceaux** : importe une partition MusicXML, elle reste sur ton appareil.
+- **Prendre ton instrument** : accordeur, et notes jouées ou chantées, vérifiées au micro.
+  Trompette, cornet, bugle, trombone et euphonium ont leurs doigtés ou leurs positions.
+- **Suivre tes progrès**, et les retrouver sur tous tes appareils avec un compte facultatif.
+
+## Trois ambiances, un même solfège
+
+<div align="center">
+<img src="docs/ambiances.png" width="860" alt="Le même parcours en trois ambiances : une carte d’îles pour les enfants, des paliers sur fond sombre pour les ados, un accueil sobre pour les adultes.">
+</div>
+
+Le contenu ne change pas : seuls l’habillage, le ton et le rythme des séances s’adaptent à l’âge.
+Plusieurs profils peuvent partager le même appareil.
+
+## Installer sur Android
+
+|                        | Pour qui                             | Mises à jour                   |
+| ---------------------- | ------------------------------------ | ------------------------------ |
+| **1. Depuis le site**  | Tout le monde : le plus simple       | Automatiques                   |
+| **2. Avec Obtainium**  | Pour avoir l’APK et le garder à jour | Proposées à chaque version     |
+| **3. Avec l’APK seul** | Pour l’essayer, sans rien d’autre    | À la main, version par version |
+
+L’APK ajoute un rappel quotidien. Le site et l’APK gardent chacun leur progression : un compte
+permet de la retrouver de l’un à l’autre.
+
+### 1. Depuis le site
+
+1. Ouvre [solfa.byj6n.fr](https://solfa.byj6n.fr) dans Chrome.
+2. Menu **⋮**, puis **Ajouter à l’écran d’accueil** et **Installer**.
+
+### 2. Avec Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installe des applications depuis leur page de
+versions et prévient quand il y en a une nouvelle.
+
+1. Installe Obtainium depuis [ses versions](https://github.com/ImranR98/Obtainium/releases/latest).
+2. **Ajouter une application**, puis colle `https://github.com/J-Dudek/music-theory`.
+3. Installe solfa, et autorise l’installation si Android le demande.
+
+### 3. Avec l’APK seul
+
+1. Télécharge le fichier `.apk` de la
+   [dernière version](https://github.com/J-Dudek/music-theory/releases/latest).
+2. Ouvre-le, et autorise ton navigateur à installer des applications si Android le demande.
+
+La version suivante s’installe par-dessus, sans rien perdre.
+
+<details>
+<summary>Vérifier la signature de l’APK</summary>
 
 ```bash
+apksigner verify --print-certs solfa-v1.1.apk
+```
+
+L’empreinte SHA-256 du certificat doit être :
+
+```text
+980ab1725e84e1d35ed2747ff1f451d71e518cfbc16f0270cc5d25abb001436b
+```
+
+</details>
+
+## Vie privée
+
+- Sans compte, tout reste sur l’appareil.
+- Avec un compte, seuls l’adresse e-mail, les séances et les réglages sont gardés, sur un serveur
+  personnel.
+- Le son du micro est analysé sur l’appareil, jamais enregistré ni envoyé.
+
+## Développer
+
+Angular, TypeScript strict, VexFlow pour la gravure, Dexie pour le stockage, Capacitor pour Android.
+Il faut Node.js 24.15, ou 26 et plus récent.
+
+```bash
+git clone https://github.com/J-Dudek/music-theory.git
+cd music-theory
 npm install
 npx playwright install chromium   # une fois, pour les tests de bout en bout
+npm start                         # http://localhost:4200
 ```
 
-## Commandes
+| Commande                | Rôle                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| `npm test`              | Tests unitaires (Vitest) et couverture du domaine        |
+| `npm run lint`          | ESLint, dont les règles d’imports du domaine             |
+| `npm run check:content` | Validation du contenu pédagogique                        |
+| `npm run e2e`           | Tests de bout en bout (Playwright)                       |
+| `npm run build`         | Build de production dans `dist/solfa`                    |
+| `npm run android`       | APK de débogage (SDK Android et JDK 21 ou plus)          |
+| `npm run test:acces`    | Cloisonnement des comptes sur Appwrite (clé dans `.env`) |
 
-```bash
-npm start              # serveur de développement sur http://localhost:4200
-npm test               # tests unitaires (Vitest) et couverture du domaine
-npm run lint           # ESLint, dont les règles d’imports du domaine
-npm run check:content  # validation du contenu pédagogique
-npm run e2e            # tests de bout en bout (Playwright)
-npm run build          # build de production dans dist/solfa
-npm run android        # APK de débogage (SDK Android et JDK 21+ requis)
-npm run test:acces     # cloisonnement des comptes sur le serveur Appwrite (clé dans .env)
-```
+### Essayer sur un téléphone
 
-Pour essayer sur un téléphone du même réseau :
+Dans le navigateur, sur le même réseau, à l’adresse `http://<adresse-de-l-ordinateur>:4200` :
 
 ```bash
 npm start -- --configuration production --host 0.0.0.0
 ```
 
-puis ouvrir `http://<adresse-de-l-ordinateur>:4200` sur le téléphone.
-
-Pour l’essayer dans l’application Android (téléphone branché en USB, débogage activé) :
+Dans l’application Android, téléphone branché en USB et débogage activé :
 
 ```bash
 npm run android
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Application Android
+### Publier une version Android
 
-L’APK signé de chaque version est dans les
-[Releases](https://github.com/J-Dudek/music-theory/releases). Pour recevoir les mises à jour,
-ajouter l’adresse du dépôt dans [Obtainium](https://github.com/ImranR98/Obtainium).
+Un tag construit l’APK, le signe et le dépose dans les versions :
 
-Publier une version : `git tag v1.1 && git push origin v1.1`.
+```bash
+git tag v1.2 && git push origin v1.2
+```
 
-## Déploiement
+### Héberger le site
 
 Chaque fusion dans `main` publie une image Docker sur GHCR : l’application servie par nginx, sans
-droits root, avec une CSP stricte. Sur le NAS, un script l’installe et la met à jour :
+droits root, avec une CSP stricte. Sur le serveur (ici un NAS), un script l’installe et la met à jour :
 
 ```bash
 git clone https://github.com/J-Dudek/music-theory.git /volume1/docker/solfa
@@ -74,4 +160,5 @@ proxy inverse placé devant assure le HTTPS.
 - Gravure des partitions : [VexFlow](https://github.com/vexflow/vexflow) (MIT).
 - Police musicale Bravura (SIL Open Font License 1.1), servie par l’application.
 - Design : [design-j6n](https://github.com/J-Dudek/design-j6n) (MIT).
+- Détection de la hauteur des notes : [pitchy](https://github.com/ianprime0509/pitchy) (MIT).
 - Application Android : [Capacitor](https://capacitorjs.com) (MIT).
