@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from './test';
-import { Mode, NomAmbiance, regler } from './outils';
+import { capturer, compterLignes, Mode, NomAmbiance, regler } from './outils';
 
 const REGLES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const PAGES = [
@@ -57,7 +57,7 @@ test.describe('accessibilité (axe)', () => {
         });
       }
 
-      test(`${ambiance}, ${mode} : aucun défaut WCAG AA, séance`, async ({ page }) => {
+      test(`${ambiance}, ${mode} : aucun défaut WCAG AA, séance`, async ({ page }, info) => {
         await page.goto('/');
         await regler(page, ambiance, mode);
         const trouves: string[] = [];
@@ -69,6 +69,11 @@ test.describe('accessibilité (axe)', () => {
         await page.locator('.bande').nth(3).click();
         await expect(page.getByRole('status')).toBeVisible();
         trouves.push(...(await defauts(page, 'verdict')));
+        await expect.poll(() => compterLignes(page, 'enCours')).toBe(1);
+        await page.reload();
+        await expect(page.getByText('On reprend')).toBeVisible();
+        await capturer(page, `reprise-${ambiance}-${mode}`, info.project.name);
+        trouves.push(...(await defauts(page, 'reprise')));
         expect(trouves).toEqual([]);
       });
     }
