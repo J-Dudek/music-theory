@@ -25,6 +25,9 @@ describe('lireSauvegarde', () => {
     for (const abimee of [
       { ...seance, id: 3 },
       { ...seance, resultats: [] },
+      { ...seance, debutMs: 1e300 },
+      { ...seance, dureeS: -1 },
+      { ...seance, resultats: [{ ...resultat, resultat: { score: 1, competences: [3] } }] },
     ]) {
       const texte = JSON.stringify({ ...valide, seances: [abimee] });
       expect(() => lireSauvegarde(texte)).toThrow(/abîmée/);

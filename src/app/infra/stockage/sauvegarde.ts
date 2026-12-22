@@ -14,13 +14,22 @@ export interface Sauvegarde {
 const estObjet = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+/** An 2100 : une date absurde rendrait la progression illisible à chaque ouverture. */
+const DATE_MAX_MS = 4_102_444_800_000;
+
+const entre = (v: unknown, min: number, max: number): boolean =>
+  typeof v === 'number' && v >= min && v <= max;
+
+const competenceValide = (v: unknown): boolean =>
+  estObjet(v) && typeof v['id'] === 'string' && typeof v['reussi'] === 'boolean';
+
 function seanceValide(v: unknown): v is SeanceStockee {
   return (
     estObjet(v) &&
     typeof v['id'] === 'string' &&
     typeof v['leconId'] === 'string' &&
-    typeof v['debutMs'] === 'number' &&
-    typeof v['dureeS'] === 'number' &&
+    entre(v['debutMs'], 0, DATE_MAX_MS) &&
+    entre(v['dureeS'], 0, DATE_MAX_MS) &&
     Array.isArray(v['resultats']) &&
     v['resultats'].length > 0 &&
     v['resultats'].every(
@@ -29,7 +38,8 @@ function seanceValide(v: unknown): v is SeanceStockee {
         typeof r['type'] === 'string' &&
         estObjet(r['resultat']) &&
         typeof r['resultat']['score'] === 'number' &&
-        Array.isArray(r['resultat']['competences']),
+        Array.isArray(r['resultat']['competences']) &&
+        r['resultat']['competences'].every(competenceValide),
     )
   );
 }
