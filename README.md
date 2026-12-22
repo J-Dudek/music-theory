@@ -162,3 +162,9 @@ proxy inverse placé devant assure le HTTPS.
 - Design : [design-j6n](https://github.com/J-Dudek/design-j6n) (MIT).
 - Détection de la hauteur des notes : [pitchy](https://github.com/ianprime0509/pitchy) (MIT).
 - Application Android : [Capacitor](https://capacitorjs.com) (MIT).
+
+## Licence
+
+Code sous [licence MIT](LICENSE). Les bibliothèques citées plus haut gardent la leur, de même que les
+polices Bravura, Nunito, Sora, Inter, IBM Plex Mono et JetBrains Mono (SIL Open Font License 1.1),
+dont les textes sont livrés avec l’application.

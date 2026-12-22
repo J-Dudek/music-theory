@@ -22,6 +22,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "OFL-*.txt",
+                "input": "node_modules/design-j6n/fonts",
+                "output": "typo"
               }
             ],
             "styles": [
