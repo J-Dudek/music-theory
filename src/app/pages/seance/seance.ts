@@ -23,12 +23,13 @@ import {
   SeanceEnCours,
   versJournal,
 } from '../../domaine/seance/deroulement';
+import { apresEssai, aRevoir, QuestionARevoir } from '../../domaine/seance/rattrapage';
 import { Journal } from '../../infra/stockage/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { StructureEcrite } from '../../ui/composants/dessins/structure-ecrite';
 import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
-import { Etape, Parcours } from '../../ui/contenu/parcours';
+import { Etape, GenreEtape, Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { AnneauScore } from '../../ui/composants/fete/anneau-score';
 import { Fete } from '../../ui/composants/fete/fete';
@@ -40,6 +41,9 @@ import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
 /** Part de bonnes réponses qui mérite une fête ⚙️ */
 const SEUIL_FETE = 0.8;
+
+/** Un bilan ou un défi mesure : on n'y revient pas sur ses erreurs. */
+const GENRES_A_REVOIR: ReadonlySet<GenreEtape> = new Set(['lecon', 'revision', 'libre']);
 
 type Phase = 'intro' | 'question' | 'fin';
 
@@ -102,8 +106,19 @@ export class Seance {
   protected readonly enregistrement = signal<'en-cours' | 'fait' | 'erreur'>('en-cours');
   protected readonly xpGagne = signal<number | null>(null);
 
-  protected readonly courante = computed(() => this.questions()[this.rang()] ?? null);
+  /** Une fois la séance comptée, ce qui a été raté revient ; null avant cela. */
+  protected readonly rattrapage = signal<readonly QuestionARevoir[] | null>(null);
+  protected readonly rattrapees = signal(0);
+
+  protected readonly courante = computed(() => {
+    const revue = this.rattrapage()?.[0];
+    if (!revue) return this.questions()[this.rang()] ?? null;
+    const question = this.questions()[revue.rang];
+    // Une copie : la même question revenue deux fois de suite doit repartir de zéro.
+    return question ? { ...question } : null;
+  });
   protected readonly progression = computed(() => {
+    if (this.rattrapage()) return 100;
     const total = this.questions().length;
     return total === 0
       ? 0
@@ -196,6 +211,8 @@ export class Seance {
       ),
     );
     this.rang.set(0);
+    this.rattrapage.set(null);
+    this.rattrapees.set(0);
     this.reprise.set(false);
     this.correction.set(null);
     this.ecran.set(0);
@@ -239,6 +256,10 @@ export class Seance {
   protected corrigee(correction: Correction): void {
     const avant = this.deroulement();
     if (!avant) return;
+    if (this.rattrapage()) {
+      this.correction.set(correction);
+      return;
+    }
     const seance = repondre(avant, correction, Date.now());
     this.deroulement.set(seance);
     this.correction.set(correction);
@@ -258,15 +279,33 @@ export class Seance {
   }
 
   protected continuer(): void {
+    const juste = this.correction()?.juste ?? false;
     this.correction.set(null);
-    if (this.rang() < this.questions().length - 1) {
-      this.rang.update((r) => r + 1);
-      // Le bouton Continuer disparaît : le focus passe à la question suivante, pas en haut de page.
-      afterNextRender(() => this.zoneQuestion()?.nativeElement.focus(), {
-        injector: this.injector,
-      });
+    if (!this.passerALaSuivante(juste)) {
+      this.phase.set('fin');
       return;
     }
+    // Le bouton Continuer disparaît : le focus passe à la question suivante, pas en haut de page.
+    afterNextRender(() => this.zoneQuestion()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Faux quand il n'y a plus rien à demander. */
+  private passerALaSuivante(juste: boolean): boolean {
+    const file = this.rattrapage();
+    if (!file && this.rang() < this.questions().length - 1) {
+      this.rang.update((r) => r + 1);
+      return true;
+    }
+    if (file && juste) this.rattrapees.update((n) => n + 1);
+    const genre = this.etape()?.genre;
+    const revenir = genre !== undefined && GENRES_A_REVOIR.has(genre);
+    const suite = file ? apresEssai(file, juste) : revenir ? aRevoir(this.corrections()) : [];
+    if (suite.length > 0) this.rattrapage.set(suite);
+    return suite.length > 0;
+  }
+
+  protected voirLeBilan(): void {
+    this.correction.set(null);
     this.phase.set('fin');
   }
 

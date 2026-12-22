@@ -120,6 +120,10 @@
   font-size: var(--j6n-text-sm);
 }
 
+.quitter .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
 .invitation {
   margin: 0;
 }

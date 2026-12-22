@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { capturer, compterLignes, regler } from './outils';
+import { allerAuBilan, capturer, compterLignes, fixerTirage, regler } from './outils';
 
 test.describe('parcours et séance', () => {
   test('une première leçon faite jusqu’au bout est enregistrée et ouvre la suivante', async ({
@@ -29,6 +29,7 @@ test.describe('parcours et séance', () => {
       await page.keyboard.press('Enter');
     }
 
+    await allerAuBilan(page);
     await expect(page.getByRole('heading', { name: /sur 10\./ })).toBeVisible();
     await expect(page.getByText(/\+\d+ XP/)).toBeVisible();
 
@@ -76,6 +77,38 @@ test.describe('parcours et séance', () => {
     expect(await compterLignes(page, 'enCours')).toBe(0);
   });
 
+  test('ce qui a été raté revient en fin de séance, sans changer le score', async ({
+    page,
+  }, info) => {
+    await fixerTirage(page, 7);
+    await page.goto('/etape/libre.signes.avance.5');
+    const choix = page.locator('app-question .choix__bouton');
+    const bonnes: number[] = [];
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.getByText(`Question ${i} sur 5`)).toBeVisible();
+      await choix.first().click();
+      await expect(page.locator('.retour')).toBeVisible();
+      const bonne = await choix.evaluateAll((b) =>
+        b.findIndex((x) => x.classList.contains('est-correct')),
+      );
+      if (bonne !== 0) bonnes.push(bonne);
+      await page.getByRole('button', { name: 'Continuer' }).click();
+    }
+    expect(bonnes.length).toBeGreaterThan(0);
+    // La séance est déjà comptée : quitter maintenant ne perd rien.
+    expect(await compterLignes(page, 'seances')).toBe(1);
+
+    for (let reste = bonnes.length; reste > 0; reste--) {
+      await expect(page.getByText(`encore ${reste}`)).toBeVisible();
+      await capturer(page, 'seance-a-revoir', info.project.name);
+      await choix.nth(bonnes[bonnes.length - reste] ?? 0).click();
+      await page.getByRole('button', { name: 'Continuer' }).click();
+    }
+    await expect(page.locator('.fin h2')).toHaveText(`${5 - bonnes.length} sur 5.`);
+    await expect(page.getByText(/rattrapées? ensuite/)).toBeVisible();
+    expect(await compterLignes(page, 'seances')).toBe(1);
+  });
+
   test('en ambiance Enfant, la séance est plus courte et le ton s’adapte', async ({ page }) => {
     await page.goto('/reglages');
     await page.getByLabel('Ambiance', { exact: true }).selectOption({ label: 'Enfant' });
@@ -89,6 +122,7 @@ test.describe('parcours et séance', () => {
       await expect(page.getByRole('status')).toContainText(/Bravo|Presque/);
       await page.getByRole('button', { name: /Continuer|Voir le bilan/ }).click();
     }
+    await allerAuBilan(page);
     await expect(page.getByRole('heading', { name: /sur 6 !/ })).toBeVisible();
   });
 
@@ -190,6 +224,7 @@ test.describe('révision', () => {
       await expect(page.getByRole('status')).toBeVisible();
       await page.getByRole('button', { name: /Continuer|Voir le bilan/ }).click();
     }
+    await allerAuBilan(page);
     await expect(page.getByText(/sur 10/)).toBeVisible();
     expect(interlignes).toBe(7);
   });

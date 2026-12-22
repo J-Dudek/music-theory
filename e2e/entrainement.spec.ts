@@ -1,4 +1,4 @@
-import { capturer, regler } from './outils';
+import { allerAuBilan, capturer, regler } from './outils';
 import { expect, test } from './test';
 
 test.describe('exercices libres', () => {
@@ -27,6 +27,7 @@ test.describe('exercices libres', () => {
       if (i === 1) await capturer(page, 'exercices-question', info.project.name);
       await page.getByRole('button', { name: 'Continuer' }).click();
     }
+    await allerAuBilan(page);
     await expect(page.getByText(/^\+\d+ XP$/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Étape suivante' })).toHaveCount(0);
     await capturer(page, 'exercices-fin', info.project.name);
