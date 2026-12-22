@@ -20,6 +20,12 @@
 }
 
 .compteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--j6n-space-3);
+  /* La pastille d'élan apparaît sans décaler la question. */
+  min-block-size: 2rem;
   margin: 0;
   font-size: var(--j6n-text-sm);
 }

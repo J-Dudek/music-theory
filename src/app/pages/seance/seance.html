@@ -26,6 +26,9 @@
           } @else {
             Question {{ rang() + 1 }} sur {{ questions().length }}
           }
+          @if (!rattrapage()) {
+            <app-elan [serie]="serie()" />
+          }
         </p>
       }
     </header>
@@ -136,6 +139,9 @@
           </div>
           <h2>{{ bilan().titre }}</h2>
           <p>{{ bilan().phrase }}</p>
+          @if (plusBelleSerie(); as n) {
+            <p>Ta plus belle série : {{ n }} bonnes réponses d’affilée.</p>
+          }
           @if (rattrapees(); as n) {
             <p>{{ n > 1 ? n + ' questions rattrapées' : '1 question rattrapée' }} ensuite.</p>
           }

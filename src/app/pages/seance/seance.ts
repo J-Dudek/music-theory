@@ -23,6 +23,7 @@ import {
   SeanceEnCours,
   versJournal,
 } from '../../domaine/seance/deroulement';
+import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
 import { apresEssai, aRevoir, QuestionARevoir } from '../../domaine/seance/rattrapage';
 import { Journal } from '../../infra/stockage/journal';
 import { VERSION_CONTENU } from '../../../content/parcours';
@@ -32,6 +33,7 @@ import { RythmeEcrit } from '../../ui/composants/dessins/rythme-ecrit';
 import { Etape, GenreEtape, Parcours } from '../../ui/contenu/parcours';
 import { graineAuHasard, libelleCompetence, nouvelIdentifiant } from '../../ui/contenu/libelles';
 import { AnneauScore } from '../../ui/composants/fete/anneau-score';
+import { Elan } from '../../ui/composants/fete/elan';
 import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
@@ -65,6 +67,7 @@ const ORIGINES = {
   selector: 'app-seance',
   imports: [
     AnneauScore,
+    Elan,
     Fete,
     Mascotte,
     RouterLink,
@@ -125,6 +128,12 @@ export class Seance {
       : Math.round(((this.rang() + (this.correction() ? 1 : 0)) / total) * 100);
   });
   protected readonly justes = computed(() => this.corrections().filter((c) => c.juste).length);
+  protected readonly serie = computed(() => serieEnCours(this.corrections()));
+  /** Plus longue série de la séance, si elle mérite d'être dite. */
+  protected readonly plusBelleSerie = computed(() => {
+    const serie = meilleureSerie(this.corrections());
+    return palierDElan(serie) > 0 ? serie : null;
+  });
   protected readonly fete = computed(
     () => this.questions().length > 0 && this.justes() / this.questions().length >= SEUIL_FETE,
   );
@@ -151,16 +160,11 @@ export class Seance {
   protected readonly verdict = computed(() => {
     const c = this.correction();
     if (!c) return '';
-    let serie = 0;
-    for (const prec of [...this.corrections()].reverse()) {
-      if (!prec.juste) break;
-      serie++;
-    }
     const notes = new Set(
       c.resultat.competences.filter(({ id }) => id.startsWith('note:')).map(({ id }) => id),
     );
     const note = notes.size === 1 ? libelleCompetence([...notes][0] ?? '') : null;
-    return verdict(this.ambiance.ambiance(), { juste: c.juste, note, serie });
+    return verdict(this.ambiance.ambiance(), { juste: c.juste, note });
   });
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
