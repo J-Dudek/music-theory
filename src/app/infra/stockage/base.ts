@@ -27,6 +27,8 @@ export interface Profil {
   entendre: Entendre;
   /** Justesse demandée quand on joue au micro. */
   justesse: Exigence;
+  /** Après une bonne réponse, la question suivante arrive seule. */
+  enchainer: boolean;
   creeLe: number;
   /** Dernière modification (ms) : entre deux appareils, la plus récente l'emporte. */
   modifieLe: number;

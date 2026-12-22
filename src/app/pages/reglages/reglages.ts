@@ -72,6 +72,10 @@ export class Reglages {
     void this.journal.modifierProfil({ grandConfort });
   }
 
+  protected choisirEnchainer(enchainer: boolean): void {
+    void this.journal.modifierProfil({ enchainer });
+  }
+
   protected choisirObjectif(modification: {
     minutesParJour?: number;
     joursParSemaine?: number;

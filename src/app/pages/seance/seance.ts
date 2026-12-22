@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -14,6 +15,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { illustrationDe } from '../../domaine/contenu/convertir';
+import type { TypeExercice } from '../../domaine/exercices/registre';
 import { composerSeance, ExerciceDeLecon } from '../../domaine/seance/composer';
 import {
   demarrer,
@@ -47,6 +49,19 @@ const SEUIL_FETE = 0.8;
 /** Un bilan ou un défi mesure : on n'y revient pas sur ses erreurs. */
 const GENRES_A_REVOIR: ReadonlySet<GenreEtape> = new Set(['lecon', 'revision', 'libre']);
 
+/** Le temps de lire le verdict avant la question suivante ⚙️ */
+const PAUSE_ENCHAINEMENT_MS = 1_100;
+/** Leur retour se lit ou se réécoute : on n'en chasse personne. */
+const A_RELIRE: ReadonlySet<TypeExercice> = new Set([
+  'pulsation',
+  'frapper-rythme',
+  'lire-suite',
+  'lire-melodie',
+  'dechiffrer',
+  'dictee-rythmique',
+  'dictee-notes',
+]);
+
 type Phase = 'intro' | 'question' | 'fin';
 
 const TITRE_GENRE = {
@@ -79,6 +94,7 @@ const ORIGINES = {
   templateUrl: './seance.html',
   styleUrl: './seance.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'devancer($event)' },
 })
 export class Seance {
   /** Identifiant de l'étape, lu dans l'URL. */
@@ -106,6 +122,10 @@ export class Seance {
   /** La séance vient d'être retrouvée là où elle s'était arrêtée. */
   protected readonly reprise = signal(false);
   protected readonly correction = signal<Correction | null>(null);
+  /** La question suivante arrive seule : pas de bouton, qu'on toucherait juste trop tard. */
+  protected readonly enchaine = signal(false);
+  private minuteur: ReturnType<typeof setTimeout> | undefined;
+  private corrigeeA = 0;
   protected readonly enregistrement = signal<'en-cours' | 'fait' | 'erreur'>('en-cours');
   protected readonly xpGagne = signal<number | null>(null);
 
@@ -192,6 +212,7 @@ export class Seance {
         if (!this.reprendre()) this.recommencer();
       });
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.minuteur));
     // Après une correction, Entrée ou Espace passent à la suite.
     effect(() => this.boutonContinuer()?.nativeElement.focus());
   }
@@ -214,6 +235,7 @@ export class Seance {
         Date.now(),
       ),
     );
+    clearTimeout(this.minuteur);
     this.rang.set(0);
     this.rattrapage.set(null);
     this.rattrapees.set(0);
@@ -260,6 +282,7 @@ export class Seance {
   protected corrigee(correction: Correction): void {
     const avant = this.deroulement();
     if (!avant) return;
+    this.preparerLaSuite(correction);
     if (this.rattrapage()) {
       this.correction.set(correction);
       return;
@@ -282,7 +305,31 @@ export class Seance {
     }
   }
 
+  private preparerLaSuite({ resultat, explication }: Correction): void {
+    const type = this.courante()?.question.type;
+    const seule =
+      this.journal.profil().enchainer &&
+      resultat.score === 1 &&
+      explication === null &&
+      type !== undefined &&
+      !A_RELIRE.has(type);
+    this.enchaine.set(seule);
+    this.corrigeeA = performance.now();
+    clearTimeout(this.minuteur);
+    if (seule) this.minuteur = setTimeout(() => this.continuer(), PAUSE_ENCHAINEMENT_MS);
+  }
+
+  /** Entrée ou Espace n'attendent pas l'enchaînement ; la touche qui vient de répondre ne compte pas. */
+  protected devancer(evenement: KeyboardEvent): void {
+    if (!this.correction() || !this.enchaine() || evenement.repeat) return;
+    if (evenement.key !== 'Enter' && evenement.key !== ' ') return;
+    if (evenement.timeStamp <= this.corrigeeA) return;
+    evenement.preventDefault();
+    this.continuer();
+  }
+
   protected continuer(): void {
+    clearTimeout(this.minuteur);
     const juste = this.correction()?.juste ?? false;
     this.correction.set(null);
     if (!this.passerALaSuivante(juste)) {
@@ -309,6 +356,7 @@ export class Seance {
   }
 
   protected voirLeBilan(): void {
+    clearTimeout(this.minuteur);
     this.correction.set(null);
     this.phase.set('fin');
   }

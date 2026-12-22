@@ -1,4 +1,4 @@
-import { allerAuBilan, capturer, regler } from './outils';
+import { allerAuBilan, capturer, continuer, regler } from './outils';
 import { expect, test } from './test';
 
 test.describe('exercices libres', () => {
@@ -25,7 +25,7 @@ test.describe('exercices libres', () => {
       await page.locator('.choix__bouton').first().click();
       await expect(page.getByRole('status')).toBeVisible();
       if (i === 1) await capturer(page, 'exercices-question', info.project.name);
-      await page.getByRole('button', { name: 'Continuer' }).click();
+      await continuer(page);
     }
     await allerAuBilan(page);
     await expect(page.getByText(/^\+\d+ XP$/)).toBeVisible();

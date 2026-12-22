@@ -109,9 +109,11 @@
             @if (c.explication) {
               <p class="retour__explication">{{ c.explication }}</p>
             }
-            <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="continuer()">
-              Continuer
-            </button>
+            @if (!enchaine()) {
+              <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="continuer()">
+                Continuer
+              </button>
+            }
           </div>
         }
         <p class="quitter">

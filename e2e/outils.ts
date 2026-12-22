@@ -111,6 +111,13 @@ export async function fixerTirage(page: Page, graine: number): Promise<void> {
   }, graine);
 }
 
+/** Passe à la suite, que la question suivante arrive seule ou attende « Continuer ». */
+export async function continuer(page: Page): Promise<void> {
+  const bouton = page.getByRole('button', { name: 'Continuer' });
+  if (await bouton.isVisible()) await bouton.click();
+  else await page.keyboard.press('Enter');
+}
+
 /** Après la dernière question : passe les erreurs à revoir s'il y en a. */
 export async function allerAuBilan(page: Page): Promise<void> {
   const bilan = page.getByRole('button', { name: 'Voir le bilan' });
