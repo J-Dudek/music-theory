@@ -1,3 +1,4 @@
+import type { Epreuve } from '../../domaine/jeux/course';
 import { NOM_AFFICHE } from '../exercices/question';
 import { nomsDuMidi } from '../../domaine/accordage/accordage';
 import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
@@ -157,6 +158,15 @@ export function seanceFinie(
     resultats,
   };
 }
+
+export const EPREUVE_AFFICHEE: Record<Epreuve, { nom: string; consigne: string }> = {
+  notes: { nom: 'Lire les notes', consigne: 'nommer le plus de notes possible' },
+  clavier: { nom: 'Notes au piano', consigne: 'trouver le plus de notes possible sur le clavier' },
+  valeurs: {
+    nom: 'Valeurs des figures',
+    consigne: 'dire combien durent rondes, blanches et noires',
+  },
+};
 
 export const THEME_AFFICHE: Record<Theme, { titre: string; detail: string }> = {
   lecture: { titre: 'Lire les notes', detail: 'Nommer et placer les notes sur la portée.' },

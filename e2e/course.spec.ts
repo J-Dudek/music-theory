@@ -1,4 +1,4 @@
-import { capturer, compterLignes, regler } from './outils';
+import { capturer, compterLignes, importerSeances, regler } from './outils';
 import { expect, Page, test } from './test';
 
 /** Lance une partie, l'horloge en main : une bonne réponse ne reste affichée qu'un instant. */
@@ -41,6 +41,8 @@ test.describe('course aux notes', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       new RegExp(`${justes}\\s*bonnes? réponses?`),
     );
+    // Le temps que le score ait fini d'apparaître.
+    await page.waitForTimeout(800);
     await capturer(page, 'course-fin', info.project.name);
     expect(await compterLignes(page, 'seances')).toBe(1);
   });
@@ -52,6 +54,52 @@ test.describe('course aux notes', () => {
     await page.clock.runFor(61_000);
     await expect(page.getByRole('button', { name: 'Rejouer' })).toBeVisible();
     expect(await compterLignes(page, 'seances')).toBe(0);
+  });
+
+  test('le défi du jour est le même pour tous, se rejoue et change le lendemain', async ({
+    page,
+  }, info) => {
+    await importerSeances(page, ['n0-u1-l1']);
+    await page.clock.install({ time: new Date('2026-03-10T10:00:00') });
+    const premiereQuestion = async () => {
+      await page.clock.runFor(100);
+      // Le nom accessible dit aussi quelle figure est dessinée.
+      return page.locator('app-question').ariaSnapshot();
+    };
+    await page.goto('/');
+    await capturer(page, 'defi-accueil', info.project.name);
+    await page.getByRole('link', { name: 'Relever' }).click();
+    const depart = page.getByRole('button', { name: 'C’est parti' });
+    await depart.click();
+    const question = await premiereQuestion();
+    await page.locator('app-question').getByRole('button').first().click();
+    await page.clock.runFor(62_000);
+    await expect(page.getByRole('button', { name: 'Rejouer' })).toBeVisible();
+    await page.getByRole('button', { name: 'Rejouer' }).click();
+    expect(await premiereQuestion()).toBe(question);
+
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'Défi du jour' })).toContainText('Relevé');
+    await page.clock.setSystemTime(new Date('2026-03-11T10:00:00'));
+    await page.goto('/exercices');
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Relever' })).toBeVisible();
+
+    // L'épreuve tourne : un autre jour, c'est le clavier, qui doit tenir sur l'écran.
+    for (let jour = 12; !(await page.getByText('Notes au piano').isVisible()); jour++) {
+      await page.clock.setSystemTime(new Date(`2026-03-${jour}T10:00:00`));
+      await page.goto('/exercices');
+      await page.goto('/');
+      await expect(page.getByRole('region', { name: 'Défi du jour' })).toBeVisible();
+    }
+    await page.getByRole('link', { name: 'Relever' }).click();
+    await depart.click();
+    await expect(page.locator('app-clavier-piano')).toBeVisible();
+    await page.waitForTimeout(800);
+    await capturer(page, 'defi-clavier', info.project.name);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      page.viewportSize()?.width ?? 0,
+    );
   });
 
   test('sans chrono en ambiance Enfant', async ({ page }, info) => {

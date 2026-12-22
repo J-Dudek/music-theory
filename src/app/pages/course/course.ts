@@ -7,17 +7,22 @@ import {
   ElementRef,
   inject,
   Injector,
+  input,
+  linkedSignal,
+  OnInit,
   signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Question } from '../../domaine/exercices/registre';
 import {
+  defiDuJour,
+  defisReleves,
   DUREE_COURSE_MS,
   idCourse,
   meilleurScore,
+  Partie,
   questionsDeCourse,
-  ReglagesCourse,
   scoreDe,
 } from '../../domaine/jeux/course';
 import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
@@ -28,7 +33,12 @@ import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { Elan } from '../../ui/composants/fete/elan';
 import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
-import { graineAuHasard, seanceFinie } from '../../ui/contenu/libelles';
+import {
+  EPREUVE_AFFICHEE,
+  graineAuHasard,
+  jourLocal,
+  seanceFinie,
+} from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
@@ -41,12 +51,6 @@ const RAFRAICHISSEMENT_MS = 100;
 /** Dernières secondes, signalées par la couleur ⚙️ */
 const URGENCE_MS = 10_000;
 
-interface Partie {
-  leconId: string;
-  reglages: ReglagesCourse;
-  graine: number;
-}
-
 /** Répondre au plus grand nombre de questions en une minute. */
 @Component({
   selector: 'app-course',
@@ -55,7 +59,10 @@ interface Partie {
   styleUrls: ['../page.css', './course.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Course {
+export class Course implements OnInit {
+  /** Donné par la route : la course libre, ou le défi du jour. */
+  readonly defi = input(false);
+
   private readonly journal = inject(Journal);
   private readonly parcours = inject(Parcours);
   private readonly vibration = inject(Vibration);
@@ -64,12 +71,18 @@ export class Course {
 
   protected readonly chronometree = computed(() => this.config().course === 'minute');
   protected readonly guide = computed(() => this.config().guide);
+  protected readonly titre = computed(() => (this.defi() ? 'Défi du jour' : 'Course aux notes'));
+  protected readonly epreuve = computed(() => EPREUVE_AFFICHEE[this.partie().reglages.epreuve]);
+  protected readonly releves = computed(() => defisReleves(this.journal.seances()));
+  protected readonly retour = computed(() =>
+    this.defi() ? { lien: '/', nom: 'Parcours' } : { lien: '/exercices', nom: 'Autres exercices' },
+  );
   protected readonly questionsCalmes = QUESTIONS_CALMES;
 
   protected readonly phase = signal<'pret' | 'jeu' | 'fin'>('pret');
-  protected readonly partie = signal(this.nouvellePartie());
+  protected readonly partie = linkedSignal(() => this.nouvellePartie());
   /** Meilleur score avant cette partie : c'est lui qu'on essaie de battre. */
-  protected readonly record = signal(this.lireRecord());
+  protected readonly record = signal<number | null>(null);
   protected readonly question = signal<Question | null>(null);
   protected readonly correction = signal<Correction | null>(null);
   protected readonly corrections = signal<readonly Correction[]>([]);
@@ -85,7 +98,7 @@ export class Course {
   protected readonly recordBattu = computed(() => this.score() > (this.record() ?? 0));
 
   private readonly resultats = signal<SeanceEnregistree['resultats']>([]);
-  private questions = questionsDeCourse(this.partie().reglages, this.partie().graine);
+  private questions: Generator<Question, never> | null = null;
   private debutMs = 0;
   private finA = 0;
   private horloge: ReturnType<typeof setInterval> | undefined;
@@ -97,7 +110,12 @@ export class Course {
     inject(DestroyRef).onDestroy(() => this.arreterLesHorloges());
   }
 
+  ngOnInit(): void {
+    this.record.set(this.lireRecord());
+  }
+
   private nouvellePartie(): Partie {
+    if (this.defi()) return defiDuJour(jourLocal(Date.now()));
     const cle = this.parcours.instrument()?.cle ?? 'sol';
     return {
       leconId: idCourse(cle),
@@ -140,7 +158,7 @@ export class Course {
       this.finir();
       return;
     }
-    this.question.set(this.questions.next().value);
+    this.question.set(this.questions?.next().value ?? null);
     afterNextRender(() => this.zoneQuestion()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });

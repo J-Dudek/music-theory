@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { positionSurPortee } from '../notes/cle';
 import { memeQuestion } from '../seance/composer';
 import type { SeanceEnregistree } from '../seance/journal';
-import { Epreuve, EPREUVES, idCourse, meilleurScore, questionsDeCourse, scoreDe } from './course';
+import {
+  defiDuJour,
+  defisReleves,
+  Epreuve,
+  EPREUVES,
+  idCourse,
+  meilleurScore,
+  questionsDeCourse,
+  scoreDe,
+} from './course';
 
 const tirer = (epreuve: Epreuve, graine: number, n: number, cle: 'sol' | 'fa' = 'sol') => {
   const questions = questionsDeCourse({ epreuve, cle }, graine);
@@ -59,6 +68,20 @@ describe('course aux notes', () => {
         expect(q.dernier - q.premier + 1).toBeLessThanOrEqual(24);
       }
     }
+  });
+
+  it('le défi est le même pour tous un jour donné, et change le lendemain', () => {
+    expect(defiDuJour(20_000)).toEqual(defiDuJour(20_000));
+    const semaine = [0, 1, 2].map((j) => defiDuJour(20_000 + j));
+    expect(new Set(semaine.map((d) => d.leconId)).size).toBe(3);
+    expect(new Set(semaine.map((d) => d.reglages.epreuve))).toEqual(new Set(EPREUVES));
+  });
+
+  it('un défi rejoué dix fois reste un seul défi relevé', () => {
+    const [a, b] = [defiDuJour(1).leconId, defiDuJour(2).leconId];
+    const parties = [partie(a, [1]), partie(a, [1, 1]), partie(b, [0]), partie('course.sol', [1])];
+    expect(defisReleves(parties)).toBe(2);
+    expect(defisReleves([])).toBe(0);
   });
 
   it('le score compte les bonnes réponses, le record est la meilleure partie du même jeu', () => {

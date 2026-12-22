@@ -33,6 +33,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/course/course').then((m) => m.Course),
   },
   {
+    path: 'defi-du-jour',
+    title: 'Défi du jour · solfa',
+    data: { concentration: true, defi: true },
+    loadComponent: () => import('./pages/course/course').then((m) => m.Course),
+  },
+  {
     path: 'progres',
     title: 'Progrès · solfa',
     loadComponent: () => import('./pages/progres/progres').then((m) => m.Progres),

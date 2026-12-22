@@ -48,6 +48,26 @@
   </dl>
 </section>
 
+@if (defiDuJour(); as d) {
+  <section class="j6n-card revision raccourci" aria-labelledby="titre-defi">
+    <span class="raccourci__icone"><app-icone nom="defi" /></span>
+    <div class="raccourci__texte">
+      <h2 id="titre-defi" class="revision__titre">Défi du jour</h2>
+      <p class="j6n-muted">
+        {{ d.epreuve }}.
+        @if (d.score === null) {
+          Les mêmes questions pour tout le monde.
+        } @else {
+          Relevé : {{ d.score }}. Tu peux faire mieux ?
+        }
+      </p>
+    </div>
+    <a class="j6n-btn j6n-btn--secondary" routerLink="/defi-du-jour">
+      {{ d.score === null ? 'Relever' : 'Rejouer' }}
+    </a>
+  </section>
+}
+
 <section class="j6n-card revision raccourci" aria-labelledby="titre-exercices">
   <span class="raccourci__icone"><app-icone nom="exercices" /></span>
   <div class="raccourci__texte">

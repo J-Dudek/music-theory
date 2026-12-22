@@ -4,25 +4,28 @@
       @if (guide()) {
         <app-mascotte [taille]="80" [salue]="true" />
       }
-      <h1>Course aux notes</h1>
+      <h1>{{ titre() }}</h1>
       <p class="chapo">
         @if (chronometree()) {
-          Une minute pour nommer le plus de notes possible. Elles s’éloignent peu à peu.
+          Une minute pour {{ epreuve().consigne }}. De plus en plus difficile.
         } @else {
-          {{ questionsCalmes }} notes à nommer, à ton rythme.
+          {{ questionsCalmes }} questions, à ton rythme.
+        }
+        @if (defi()) {
+          Les mêmes questions pour tout le monde, jusqu’à ce soir.
         }
       </p>
       @if (record(); as r) {
         <p class="record">
-          Ton record : <strong>{{ r }}</strong>
+          {{ defi() ? 'Ton meilleur aujourd’hui' : 'Ton record' }} : <strong>{{ r }}</strong>
         </p>
       }
       <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencer()">C’est parti</button>
-      <a class="j6n-link" routerLink="/exercices">Autres exercices</a>
+      <a class="j6n-link" [routerLink]="retour().lien">{{ retour().nom }}</a>
     </section>
   }
   @case ('jeu') {
-    <h1 class="j6n-sr-only">Course aux notes</h1>
+    <h1 class="j6n-sr-only">{{ titre() }}</h1>
     <!-- Un seul bloc : l'apparition des blocs d'une page ralentirait chaque question. -->
     <div class="jeu">
       <div class="tableau">
@@ -83,17 +86,20 @@
         @if (recordBattu() && record() !== null) {
           Nouveau record ! L’ancien était de {{ record() }}.
         } @else if (recordBattu()) {
-          Voilà ton premier record.
+          {{ defi() ? 'Défi relevé !' : 'Voilà ton premier record.' }}
         } @else if (record() === score() && score() > 0) {
           Pile ton record.
         } @else if (record(); as r) {
           Ton record est de {{ r }}.
         } @else {
-          Prends le temps de regarder la clé, et relance-toi.
+          C’est un échauffement : relance-toi.
         }
       </p>
       @if (plusBelleSerie() >= 3) {
         <p class="j6n-muted">Ta plus belle série : {{ plusBelleSerie() }} d’affilée.</p>
+      }
+      @if (defi() && releves() > 1) {
+        <p class="j6n-muted">{{ releves() }} défis relevés en tout.</p>
       }
       @if (echec()) {
         <p role="alert">
@@ -102,7 +108,7 @@
       }
       <div class="actions">
         <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencer()">Rejouer</button>
-        <a class="j6n-btn j6n-btn--ghost" routerLink="/exercices">Autres exercices</a>
+        <a class="j6n-btn j6n-btn--ghost" [routerLink]="retour().lien">{{ retour().nom }}</a>
       </div>
     </section>
   }

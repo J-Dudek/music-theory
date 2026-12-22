@@ -14,6 +14,15 @@ export interface ReglagesCourse {
   cle: Cle;
 }
 
+export interface Partie {
+  /** Dans le journal : les parties du même jeu partagent leur record. */
+  leconId: string;
+  reglages: ReglagesCourse;
+  graine: number;
+}
+
+const PREFIXE_DEFI = 'defi-jour.';
+
 export const DUREE_COURSE_MS = 60_000;
 
 /** Questions posées avant de passer au palier suivant ⚙️ */
@@ -120,6 +129,20 @@ export function* questionsDeCourse(
 /** Sert de `leconId` dans le journal : chaque clé a son record. */
 export function idCourse(cle: Cle): string {
   return `course.${cle}`;
+}
+
+/** Même jour, mêmes questions pour tout le monde : la clé ne suit donc pas l'instrument. */
+export function defiDuJour(jour: number): Partie {
+  return {
+    leconId: `${PREFIXE_DEFI}${jour}`,
+    reglages: { epreuve: EPREUVES[jour % EPREUVES.length] as Epreuve, cle: 'sol' },
+    graine: jour,
+  };
+}
+
+/** Jours où le défi a été joué, au moins une fois. */
+export function defisReleves(seances: readonly SeanceEnregistree[]): number {
+  return new Set(seances.map((s) => s.leconId).filter((id) => id.startsWith(PREFIXE_DEFI))).size;
 }
 
 export function scoreDe(resultats: SeanceEnregistree['resultats']): number {
