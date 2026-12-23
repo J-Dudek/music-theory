@@ -1,4 +1,4 @@
-import type { Epreuve } from '../../domaine/jeux/course';
+import type { Famille } from '../../domaine/jeux/defi';
 import { NOM_AFFICHE } from '../exercices/textes';
 import { nomsDuMidi } from '../../domaine/accordage/accordage';
 import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
@@ -159,13 +159,16 @@ export function seanceFinie(
   };
 }
 
-export const EPREUVE_AFFICHEE: Record<Epreuve, { nom: string; consigne: string }> = {
-  notes: { nom: 'Lire les notes', consigne: 'nommer le plus de notes possible' },
-  clavier: { nom: 'Notes au piano', consigne: 'trouver le plus de notes possible sur le clavier' },
-  valeurs: {
-    nom: 'Valeurs des figures',
-    consigne: 'dire combien durent rondes, blanches et noires',
-  },
+/** Vedette du défi, après « aujourd'hui, surtout… ». */
+export const VEDETTE_AFFICHEE: Record<Famille, string> = {
+  notes: 'la lecture des notes',
+  valeurs: 'la durée des figures',
+  piano: 'les notes au piano',
+  intervalles: 'les intervalles',
+  'cle-de-fa': 'la clé de fa',
+  symboles: 'les signes et les nuances',
+  sens: 'ce qui monte et ce qui descend',
+  lignes: 'les lignes de la portée',
 };
 
 export const THEME_AFFICHE: Record<Theme, { titre: string; detail: string }> = {

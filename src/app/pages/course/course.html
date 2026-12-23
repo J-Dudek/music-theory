@@ -6,13 +6,14 @@
       }
       <h1>{{ titre() }}</h1>
       <p class="chapo">
-        @if (chronometree()) {
-          Une minute pour {{ epreuve().consigne }}. De plus en plus difficile.
-        } @else {
+        @if (!chronometree()) {
           {{ questionsCalmes }} questions, à ton rythme.
+        } @else if (!defi()) {
+          Une minute pour nommer le plus de notes possible. De plus en plus difficile.
         }
         @if (defi()) {
-          Les mêmes questions pour tout le monde, jusqu’à ce soir.
+          {{ chronometree() ? 'Une minute, un' : 'Un' }} mélange de ce que tu as appris.
+          Aujourd’hui, surtout {{ vedette() }}.
         }
       </p>
       @if (record(); as r) {

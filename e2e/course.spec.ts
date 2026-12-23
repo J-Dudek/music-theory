@@ -56,10 +56,10 @@ test.describe('course aux notes', () => {
     expect(await compterLignes(page, 'seances')).toBe(0);
   });
 
-  test('le défi du jour est le même pour tous, se rejoue et change le lendemain', async ({
+  test('le défi du jour se rejoue à l’identique et change à minuit, sans recharger', async ({
     page,
   }, info) => {
-    await importerSeances(page, ['n0-u1-l1']);
+    await importerSeances(page, ['n0-defi', 'n1-defi']);
     await page.clock.install({ time: new Date('2026-03-10T10:00:00') });
     const premiereQuestion = async () => {
       await page.clock.runFor(100);
@@ -79,27 +79,45 @@ test.describe('course aux notes', () => {
     expect(await premiereQuestion()).toBe(question);
 
     await page.goto('/');
-    await expect(page.getByRole('region', { name: 'Défi du jour' })).toContainText('Relevé');
-    await page.clock.setSystemTime(new Date('2026-03-11T10:00:00'));
-    await page.goto('/exercices');
-    await page.goto('/');
+    const carte = page.getByRole('region', { name: 'Défi du jour' });
+    await expect(carte).toContainText('Relevé');
+    const vedette = async () => (await carte.innerText()).match(/surtout (.+?)\./)?.[1];
+    const hier = await vedette();
+    // L'application reste ouverte toute la nuit.
+    await page.clock.fastForward('24:00:00');
     await expect(page.getByRole('link', { name: 'Relever' })).toBeVisible();
+    expect(await vedette()).not.toBe(hier);
+  });
 
-    // L'épreuve tourne : un autre jour, c'est le clavier, qui doit tenir sur l'écran.
-    for (let jour = 12; !(await page.getByText('Notes au piano').isVisible()); jour++) {
-      await page.clock.setSystemTime(new Date(`2026-03-${jour}T10:00:00`));
-      await page.goto('/exercices');
-      await page.goto('/');
-      await expect(page.getByRole('region', { name: 'Défi du jour' })).toBeVisible();
+  test('le défi du jour mélange ce qui est appris, clavier compris', async ({ page }, info) => {
+    await importerSeances(page, ['n0-defi', 'n1-defi']);
+    await page.clock.install({ time: new Date('2026-03-10T10:00:00') });
+    await page.goto('/');
+    const carte = page.getByRole('region', { name: 'Défi du jour' });
+    for (let i = 0; !(await carte.innerText()).includes('piano') && i < 8; i++) {
+      await page.clock.fastForward('24:00:00');
     }
+    await expect(carte).toContainText('surtout les notes au piano');
     await page.getByRole('link', { name: 'Relever' }).click();
-    await depart.click();
+    await page.waitForTimeout(800);
+    await capturer(page, 'defi-pret', info.project.name);
+    await page.getByRole('button', { name: 'C’est parti' }).click();
+    await page.clock.runFor(800);
     await expect(page.locator('app-clavier-piano')).toBeVisible();
+    await expect(page.locator('app-question .vf-stavenote')).toBeVisible();
+    // Le temps que l'apparition se termine.
     await page.waitForTimeout(800);
     await capturer(page, 'defi-clavier', info.project.name);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       page.viewportSize()?.width ?? 0,
     );
+    for (let i = 0; i < 3; i++) {
+      await page.locator('app-clavier-piano').getByRole('button').first().click();
+      await page.clock.runFor(1_500);
+    }
+    await expect(page.locator('app-question')).toBeVisible();
+    await expect(page.locator('app-clavier-piano')).toHaveCount(0);
+    await capturer(page, 'defi-melange', info.project.name);
   });
 
   test('sans chrono en ambiance Enfant', async ({ page }, info) => {
