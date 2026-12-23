@@ -161,6 +161,8 @@ proxy inverse placé devant assure le HTTPS.
 - Police musicale Bravura (SIL Open Font License 1.1), servie par l’application.
 - Design : [design-j6n](https://github.com/J-Dudek/design-j6n) (MIT).
 - Détection de la hauteur des notes : [pitchy](https://github.com/ianprime0509/pitchy) (MIT).
+- Sons de piano, trompette et trombone : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)
+  (CC0), par Versilian Studios et Sam Gossner ; piano enregistré par Simon Dalzell (Ivy Audio).
 - Application Android : [Capacitor](https://capacitorjs.com) (MIT).
 
 ## Licence

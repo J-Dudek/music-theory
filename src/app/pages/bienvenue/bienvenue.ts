@@ -57,7 +57,7 @@ export class Bienvenue {
     this.joue.set(true);
     try {
       const contexte = await this.horloge.activer();
-      this.sons.jouer(jingleAJouer(contexte.currentTime + 0.05), 'piano');
+      this.sons.synthetiser(jingleAJouer(contexte.currentTime + 0.05), 'piano');
       this.minuteur = window.setTimeout(() => this.continuer(), DUREE_JINGLE_S * 1000);
     } catch {
       // Pas de son sur cet appareil : on entre tout de suite.

@@ -20,6 +20,24 @@ export class Ecoute {
     return entendre === 'instrument' ? instrumentDe(instrument) : null;
   });
 
+  /** Change à chaque écoute et à chaque arrêt : une écoute encore en chargement se sait périmée. */
+  private demande = 0;
+
+  /** Charge les sons avant qu'on les demande : la première écoute part aussitôt. */
+  precharger(): void {
+    void this.sons.charger(this.timbre);
+    void this.sons.charger('trompette');
+  }
+
+  /** Null si une autre écoute, ou un arrêt, est passé pendant le chargement. */
+  private async preparer(timbre: Timbre): Promise<AudioContext | null> {
+    this.arreter();
+    const demande = this.demande;
+    const contexte = await this.horloge.activer();
+    await this.sons.charger(timbre);
+    return demande === this.demande ? contexte : null;
+  }
+
   midiEntendu(h: Hauteur): number {
     return h.midi + (this.instrument()?.transposition ?? 0);
   }
@@ -30,9 +48,9 @@ export class Ecoute {
 
   /** Notes l'une après l'autre, à intervalles réguliers. */
   async jouerSuite(notes: readonly Hauteur[], { dureeS = 0.7, ecartS = 0.9 } = {}): Promise<void> {
-    const contexte = await this.horloge.activer();
+    const contexte = await this.preparer(this.timbre);
+    if (!contexte) return;
     const debut = contexte.currentTime + DELAI_S;
-    this.sons.arreter();
     this.sons.jouer(
       notes.map((h, i) => ({ midi: this.midiEntendu(h), instant: debut + i * ecartS, dureeS })),
       this.timbre,
@@ -41,11 +59,11 @@ export class Ecoute {
 
   /** Un accord : ses notes une à une, puis ensemble. */
   async jouerAccord(notes: readonly Hauteur[]): Promise<void> {
-    const contexte = await this.horloge.activer();
+    const contexte = await this.preparer(this.timbre);
+    if (!contexte) return;
     const debut = contexte.currentTime + DELAI_S;
     const force = 1 / notes.length;
     const midis = notes.map((h) => this.midiEntendu(h));
-    this.sons.arreter();
     this.sons.jouer(
       [
         ...midis.map((midi, i) => ({ midi, instant: debut + i * ARPEGE_S, dureeS: ARPEGE_S })),
@@ -60,14 +78,17 @@ export class Ecoute {
     );
   }
 
-  /** Notes tenues, au timbre soufflé : on entend où chacune s'arrête, donc les silences. */
+  /**
+   * Notes tenues, au timbre soufflé : on entend où chacune s'arrête, donc les silences.
+   * Rend l'instant de départ (s), ou null si l'écoute a été abandonnée entre-temps.
+   */
   async jouerTenues(
     notes: readonly { midi: number; debutMs: number; dureeMs: number; force?: number }[],
     avantS: number,
-  ): Promise<number> {
-    const contexte = await this.horloge.activer();
+  ): Promise<number | null> {
+    const contexte = await this.preparer('trompette');
+    if (!contexte) return null;
     const debut = contexte.currentTime + DELAI_S + avantS;
-    this.sons.arreter();
     this.sons.jouer(
       notes.map((n) => ({
         midi: n.midi,
@@ -87,6 +108,7 @@ export class Ecoute {
   }
 
   arreter(): void {
+    this.demande++;
     this.sons.arreter();
   }
 }

@@ -253,6 +253,19 @@ function nombreMesures(
   return decoupage.ok ? decoupage.mesures.length : 1;
 }
 
+const A_L_OREILLE: ReadonlySet<Question['type']> = new Set([
+  'choisir-rythme',
+  'dictee-rythmique',
+  'dictee-notes',
+  'oreille',
+  'mode',
+  'metre',
+]);
+
+function seRepondALOreille(q: Question): boolean {
+  return A_L_OREILLE.has(q.type) || (q.type === 'symbole' && q.sens === 'entendre');
+}
+
 @Component({
   selector: 'app-question',
   imports: [
@@ -491,6 +504,7 @@ export class QuestionExercice {
     afterNextRender(() => {
       const q = this.question();
       if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
+      if (seRepondALOreille(q)) this.ecoute.precharger();
       // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
       if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
       if (q.type === 'mode' && this.horloge.active()) void this.ecouterMode();
@@ -891,6 +905,7 @@ export class QuestionExercice {
     const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
     const notes = sonsTenus(rythme, { bpm, chiffrage }).map((n) => ({ ...n, midi }));
     const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
+    if (debut === null) return;
     this.metronome.programmer(
       Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
       amorce,
