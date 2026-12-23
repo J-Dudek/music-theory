@@ -4,8 +4,8 @@ const BASE = 'solfa';
 const PAR_PAGE = 100;
 
 /**
- * Efface le compte qui appelle, ses séances et ses profils (le sien et ceux des enfants). La clé vient de l'exécution
- * (éphémère, limitée aux droits déclarés) : aucune clé d'API n'est stockée.
+ * Efface le compte qui appelle, ses séances, ses profils (le sien et ceux des enfants) et sa place au
+ * classement. La clé vient de l'exécution (éphémère, limitée aux droits déclarés) : aucune clé d'API n'est stockée.
  */
 export default async ({ req, res, error }) => {
   const utilisateurId = req.headers['x-appwrite-user-id'];
@@ -45,6 +45,13 @@ export default async ({ req, res, error }) => {
       await tables.deleteRow({ databaseId: BASE, tableId: 'profils', rowId: utilisateurId });
     } catch (e) {
       if (e.code !== 404) throw e;
+    }
+    for (const tableId of ['joueurs', 'parties']) {
+      try {
+        await tables.deleteRow({ databaseId: BASE, tableId, rowId: utilisateurId });
+      } catch (e) {
+        if (e.code !== 404) throw e;
+      }
     }
     await new Users(client).delete({ userId: utilisateurId });
     return res.json({ supprime: true });

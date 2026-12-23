@@ -1,0 +1,9 @@
+{
+  "name": "classement",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "dependencies": {
+    "node-appwrite": "33.0.0"
+  }
+}

@@ -225,6 +225,46 @@ try {
     `${anonyme.statut}`,
   );
 
+  // Le classement ne passe que par son arbitre : aucun accès direct, pas même à sa ligne.
+  for (const table of ['joueurs', 'parties']) {
+    const lecture = await appel(lignes(table), { session: a.session });
+    verifier(
+      `A ne lit pas la table ${table}`,
+      refuse(lecture) || (lecture.statut === 200 && lecture.corps.rows.length === 0),
+      `${lecture.statut}`,
+    );
+  }
+  const triche = await appel(lignes('joueurs'), {
+    methode: 'POST',
+    session: a.session,
+    corps: {
+      rowId: a.id,
+      data: { surnom: 'Tricheur', pointsSemaine: 9999, pointsTotal: 9999 },
+      permissions: perms(a, 'read', 'update'),
+    },
+  });
+  verifier('A ne s’écrit pas un score', refuse(triche), `${triche.statut}`);
+  const arbitre = async (demande) => {
+    const { statut, corps } = await appel('/functions/classement/executions', {
+      methode: 'POST',
+      session: a.session,
+      corps: { async: false, method: 'POST', body: JSON.stringify(demande) },
+    });
+    return { statut, reponse: corps?.responseBody ? JSON.parse(corps.responseBody) : corps };
+  };
+  const lu = await arbitre({ action: 'lire' });
+  verifier(
+    'L’arbitre répond, et A n’est pas inscrit',
+    lu.reponse?.joueur === null && Boolean(lu.reponse?.toujours),
+    `${lu.statut} ${JSON.stringify(lu.reponse)}`,
+  );
+  const inventee = await arbitre({ action: 'terminer', partie: randomUUID(), reponses: [] });
+  verifier(
+    'L’arbitre refuse une partie inventée',
+    inventee.reponse?.erreur === 'partie-inconnue',
+    `${inventee.statut} ${JSON.stringify(inventee.reponse)}`,
+  );
+
   if (AVEC_FONCTION) {
     const usurpation = await appel('/functions/supprimer-compte/executions', {
       methode: 'POST',
