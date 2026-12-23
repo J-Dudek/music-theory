@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import type { DemandeClassement } from '../../domaine/jeux/classement';
 import { Journal } from '../stockage/journal';
 import type { DemandeConnexion, LienConnexion, ServeurAppwrite } from './appwrite';
 import { Local, synchroniser } from './synchroniser';
@@ -45,6 +46,10 @@ export class Synchro {
   private passe: Promise<void> | null = null;
 
   readonly etat = this.courant.asReadonly();
+  readonly connecte = computed(() => {
+    const e = this.courant();
+    return e.etat === 'connecte' && !e.sessionPerdue;
+  });
 
   private readonly attente = signal<CodeAttendu | null>(null);
   /** Adresse à laquelle un code vient de partir. */
@@ -178,6 +183,11 @@ export class Synchro {
       await this.effacerEnLigne(id);
     }
     await this.journal.supprimerProfil(id);
+  }
+
+  async demanderArbitre(demande: DemandeClassement): Promise<unknown> {
+    if (!this.connecte()) throw new Error('Connexion requise.');
+    return (await this.serveur()).demanderArbitre(demande);
   }
 
   async synchroniser(): Promise<void> {

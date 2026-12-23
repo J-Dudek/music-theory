@@ -12,10 +12,16 @@
 }
 
 .record {
+  inline-size: fit-content;
+  margin-inline: auto;
   padding: var(--j6n-space-2) var(--j6n-space-5);
   border-radius: var(--j6n-radius-pill);
   background: var(--j6n-accent-soft);
   color: var(--j6n-accent-strong);
+}
+
+.suite {
+  margin-block-start: var(--j6n-space-3);
 }
 
 .jeu {

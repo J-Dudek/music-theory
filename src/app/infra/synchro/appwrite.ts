@@ -11,6 +11,7 @@ import {
   Role,
   TablesDB,
 } from 'appwrite';
+import type { DemandeClassement } from '../../domaine/jeux/classement';
 import { APPWRITE } from './config';
 import { Distant, ProfilEnfantEnLigne, ProfilEnLigne, SeanceSynchro } from './synchroniser';
 
@@ -129,6 +130,19 @@ export class ServeurAppwrite {
     if (execution.responseStatusCode !== 200) {
       throw new Error(`Suppression refusée (${execution.responseStatusCode}).`);
     }
+  }
+
+  /** Pose une question à l'arbitre du classement, seul à lire et à écrire les scores. */
+  async demanderArbitre(demande: DemandeClassement): Promise<unknown> {
+    const execution = await this.fonctions.createExecution({
+      functionId: APPWRITE.fonctionClassement,
+      method: ExecutionMethod.POST,
+      body: JSON.stringify(demande),
+    });
+    if (execution.responseStatusCode !== 200) {
+      throw new Error(`Classement indisponible (${execution.responseStatusCode}).`);
+    }
+    return JSON.parse(execution.responseBody);
   }
 
   /** Efface en ligne le profil d'un enfant et ses séances (droit de suppression du titulaire). */

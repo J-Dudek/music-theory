@@ -1,0 +1,191 @@
+<header class="entete">
+  <h1>Classement</h1>
+  <p class="chapo">
+    Un point par bonne réponse au défi du jour. Seul ton meilleur essai de la journée compte.
+  </p>
+</header>
+
+@if (!classement.possible()) {
+  <section class="j6n-card bloc">
+    <p>Pas de classement dans ce profil : ici, tu joues pour toi.</p>
+    <a class="j6n-btn" routerLink="/defi-du-jour">Défi du jour</a>
+  </section>
+} @else if (!classement.connecte()) {
+  <section class="j6n-card bloc">
+    <p>Pour voir le classement, il faut un compte solfa : gratuit, et sans mot de passe.</p>
+    <a class="j6n-btn" routerLink="/compte">Me connecter</a>
+  </section>
+} @else {
+  @if (vue(); as v) {
+    <div class="reglages">
+      <fieldset class="groupe">
+        <legend class="j6n-label">Période</legend>
+        <div class="segments">
+          @for (p of periodes; track p.id) {
+            <label class="segment">
+              <input
+                class="j6n-sr-only"
+                type="radio"
+                name="periode"
+                [value]="p.id"
+                [(ngModel)]="periode"
+              />
+              <span>{{ p.nom }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+      @if (v.joueur) {
+        <fieldset class="groupe">
+          <legend class="j6n-label">Joueurs</legend>
+          <div class="segments">
+            @for (p of portees; track p.id) {
+              <label class="segment">
+                <input
+                  class="j6n-sr-only"
+                  type="radio"
+                  name="portee"
+                  [value]="p.id"
+                  [(ngModel)]="portee"
+                />
+                <span>{{ p.id === 'niveau' ? 'Niveau ' + v.joueur.niveau : p.nom }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+    </div>
+
+    @if (tableau(); as t) {
+      <section class="j6n-card bloc" aria-live="polite">
+        @if (t.lignes.length > 0) {
+          <table class="tableau">
+            <caption class="j6n-sr-only">
+              Classement :
+              {{
+                periode() === 'semaine' ? 'cette semaine' : 'depuis toujours'
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Rang</th>
+                <th scope="col">Joueur</th>
+                <th scope="col" class="nombre">Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of t.lignes; track l.surnom) {
+                <tr [class.est-moi]="l.moi">
+                  <td class="rang">{{ l.rang }}</td>
+                  <td>
+                    <span class="surnom">{{ l.surnom }}</span>
+                    <span class="j6n-muted detail"
+                      >{{ l.moi ? 'Toi · ' : '' }}niveau {{ l.niveau }}</span
+                    >
+                  </td>
+                  <td class="nombre points">{{ l.points }}</td>
+                </tr>
+              }
+              @if (t.moi; as l) {
+                <tr class="est-moi est-a-part">
+                  <td class="rang">{{ l.rang }}</td>
+                  <td>
+                    <span class="surnom">{{ l.surnom }}</span>
+                    <span class="j6n-muted detail">Toi · niveau {{ l.niveau }}</span>
+                  </td>
+                  <td class="nombre points">{{ l.points }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="j6n-muted">
+            {{ t.joueurs }} joueur{{ t.joueurs > 1 ? 's' : '' }}.
+            @if (periode() === 'semaine') {
+              Les compteurs repartent de zéro lundi.
+            }
+          </p>
+        } @else if (portee() === 'niveau') {
+          <p>
+            Pas encore assez de joueurs à ton niveau : le classement s’ouvre à partir de
+            {{ minimum }}.
+          </p>
+        } @else {
+          <p>Personne pour l’instant : la première place est à prendre.</p>
+        }
+        @if (v.joueur) {
+          <a class="j6n-btn" routerLink="/defi-du-jour">Jouer le défi du jour</a>
+        }
+      </section>
+    }
+
+    @if (v.joueur; as j) {
+      <section class="j6n-card bloc" aria-labelledby="titre-toi">
+        <h2 id="titre-toi">Tu joues sous le nom « {{ j.surnom }} »</h2>
+        <p class="j6n-muted">
+          Les autres joueurs voient ce surnom, ton niveau et tes points. Rien d’autre.
+        </p>
+        @if (confirmeDepart()) {
+          <p>Tes points seront effacés pour de bon.</p>
+          <div class="actions">
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--secondary"
+              [disabled]="occupe()"
+              (click)="quitter()"
+            >
+              Oui, quitter
+            </button>
+            <button
+              type="button"
+              class="j6n-btn j6n-btn--ghost"
+              (click)="confirmeDepart.set(false)"
+            >
+              Rester
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="j6n-btn j6n-btn--ghost" (click)="confirmeDepart.set(true)">
+            Quitter le classement
+          </button>
+        }
+      </section>
+    } @else {
+      <section class="j6n-card bloc" aria-labelledby="titre-rejoindre">
+        <h2 id="titre-rejoindre">Rejoindre le classement</h2>
+        <p>
+          Ton surnom : <strong aria-live="polite">{{ surnomPropose() }}</strong>
+        </p>
+        <p class="j6n-muted">
+          Les autres joueurs verront ce surnom, ton niveau et tes points. Rien d’autre, et tu peux
+          quitter quand tu veux. Avant 15 ans, demande l’accord d’un parent.
+        </p>
+        <div class="actions">
+          <button type="button" class="j6n-btn" [disabled]="occupe()" (click)="rejoindre()">
+            Rejoindre
+          </button>
+          <button
+            type="button"
+            class="j6n-btn j6n-btn--ghost"
+            [disabled]="occupe()"
+            (click)="autreSurnom()"
+          >
+            Un autre surnom
+          </button>
+        </div>
+      </section>
+    }
+    @if (message(); as m) {
+      <p role="alert">{{ m }}</p>
+    }
+  } @else if (!echec()) {
+    <p role="status" class="j6n-muted">Le classement arrive…</p>
+  }
+  @if (echec()) {
+    <section class="j6n-card bloc" role="alert">
+      <p>Le classement ne répond pas. Tes séances, elles, sont bien gardées sur l’appareil.</p>
+      <button type="button" class="j6n-btn j6n-btn--secondary" (click)="charger()">
+        Réessayer
+      </button>
+    </section>
+  }
+}

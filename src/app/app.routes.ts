@@ -39,6 +39,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/course/course').then((m) => m.Course),
   },
   {
+    path: 'classement',
+    title: 'Classement · solfa',
+    loadComponent: () => import('./pages/classement/classement').then((m) => m.PageClassement),
+  },
+  {
     path: 'progres',
     title: 'Progrès · solfa',
     loadComponent: () => import('./pages/progres/progres').then((m) => m.Progres),

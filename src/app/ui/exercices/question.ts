@@ -30,6 +30,7 @@ import { dicteeNotes } from '../../domaine/exercices/dictee-notes/dictee-notes';
 import { pulsation, TEMPS_AMORCE } from '../../domaine/exercices/pulsation/pulsation';
 import { Question } from '../../domaine/exercices/registre';
 import { positionDe, toucherLigne } from '../../domaine/exercices/toucher-ligne/toucher-ligne';
+import type { ReponseRapide } from '../../domaine/jeux/defi';
 import { Resultat } from '../../domaine/exercices/types';
 import { POURQUOI } from '../contenu/pourquoi';
 import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
@@ -56,7 +57,7 @@ import { RythmeEcrit } from '../composants/dessins/rythme-ecrit';
 import { ClavierPiano } from '../composants/clavier/clavier-piano';
 import { clavier } from '../../domaine/exercices/clavier/clavier';
 import { ZoneFrappe } from '../composants/zone-frappe/zone-frappe';
-import { choixDe, corrigerChoix } from './choix';
+import { choixDe, corrigerChoix, reponseAuChoix } from './choix';
 import { EcouteQuestion } from './ecoute-question';
 import {
   CONSIGNE_OREILLE,
@@ -75,6 +76,8 @@ export interface Correction {
   juste: boolean;
   /** Ce qu'il fallait répondre, ou le détail d'un rythme. */
   explication: string | null;
+  /** Pour les questions qui se répondent d'un geste. */
+  reponse?: ReponseRapide;
 }
 
 /** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
@@ -372,7 +375,12 @@ export class QuestionExercice {
     if (!correction) return;
     this.reponse.set(indice);
     if (q.type === 'choisir-rythme' || q.type === 'metre') this.ecoute.arreter();
-    this.emettre(correction.resultat, correction.explication);
+    this.emettre(
+      correction.resultat,
+      correction.explication,
+      false,
+      reponseAuChoix(q, indice, this.alteration()),
+    );
   }
 
   /** E7 : chaque nom passe à la note suivante ; la suite se corrige à la fin ou au temps. */
@@ -436,7 +444,7 @@ export class QuestionExercice {
     this.reponse.set(0);
     this.toucheChoisie.set(touche);
     const resultat = clavier.corriger(q, { touche, tempsMs: this.temps() });
-    this.emettre(resultat, `Le ${nomComplet(q.note)} était la touche en vert.`);
+    this.emettre(resultat, `Le ${nomComplet(q.note)} était la touche en vert.`, false, { touche });
   }
 
   protected peutEcrire(figure: Figure): boolean {
@@ -534,7 +542,7 @@ export class QuestionExercice {
     const t = this.toucher();
     if (t) {
       const resultat = toucherLigne.corriger(t, { position, tempsMs });
-      this.emettre(resultat, 'La bonne place est marquée d’un ✓.');
+      this.emettre(resultat, 'La bonne place est marquée d’un ✓.', false, { position });
     }
   }
 
@@ -559,8 +567,18 @@ export class QuestionExercice {
     void this.ecoute.jouer(this.question());
   }
 
-  private emettre(resultat: Resultat, explication: string, toujours = false): void {
+  private emettre(
+    resultat: Resultat,
+    explication: string,
+    toujours = false,
+    reponse?: ReponseRapide,
+  ): void {
     const juste = resultat.score >= SEUIL_REUSSITE_RYTHME;
-    this.corrigee.emit({ resultat, juste, explication: juste && !toujours ? null : explication });
+    this.corrigee.emit({
+      resultat,
+      juste,
+      explication: juste && !toujours ? null : explication,
+      ...(reponse && { reponse }),
+    });
   }
 }

@@ -12,6 +12,7 @@ import { Question } from '../../domaine/exercices/registre';
 import { symbole } from '../../domaine/exercices/symbole/symbole';
 import { Resultat } from '../../domaine/exercices/types';
 import { valeurs } from '../../domaine/exercices/valeurs/valeurs';
+import type { ReponseRapide } from '../../domaine/jeux/defi';
 import { Alteration } from '../../domaine/notes/hauteur';
 import {
   ENTENDU_AFFICHE,
@@ -77,6 +78,20 @@ export function choixDe(q: Question, signeChoisi: string): Choix | null {
       return parRang(q.choix, (c) => `${c}`, q.bonne);
     default:
       return null;
+  }
+}
+
+/** Ce que dit le bouton de rang `indice`, tel que l'arbitre du classement le corrigera. */
+export function reponseAuChoix(q: Question, indice: number, alteration: Alteration): ReponseRapide {
+  switch (q.type) {
+    case 'nommer-note':
+      return { nom: q.choix[indice], alteration: q.alterations ? alteration : 0 };
+    case 'clavier':
+      return { nom: NOMS_NATURELS[indice] };
+    case 'monte-descend':
+      return { sens: q.choix[indice] };
+    default:
+      return { choix: indice };
   }
 }
 
