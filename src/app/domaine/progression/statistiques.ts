@@ -1,5 +1,5 @@
 import { mediane } from '../rythme/statistiques';
-import { ResultatQuestion } from '../seance/resume';
+import { competencesMesurees, ResultatQuestion } from '../seance/resume';
 import { lundi, semaine } from './calendrier';
 
 /** Séance du journal ramenée au jour local où elle a eu lieu. */
@@ -28,7 +28,7 @@ export interface Semaine {
 const ESSAIS_MINIMUM = 3;
 
 function competences(seance: SeanceDatee) {
-  return seance.resultats.flatMap(({ resultat }) => resultat.competences);
+  return seance.resultats.flatMap(competencesMesurees);
 }
 
 /**

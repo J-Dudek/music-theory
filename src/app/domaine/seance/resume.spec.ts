@@ -21,6 +21,18 @@ describe('resumerSeance', () => {
     ).toBe(2000);
   });
 
+  it('laisse une dictée hors du temps de lecture', () => {
+    const dictee: ResultatQuestion = {
+      type: 'dictee-notes',
+      resultat: {
+        score: 1,
+        competences: [{ id: 'note:sol:67', reussi: true, tempsMs: 12_000 }],
+      },
+    };
+    expect(resumerSeance([note(true, 1000), dictee]).tempsMedianMs).toBe(1000);
+    expect(resumerSeance([dictee]).tempsMedianMs).toBeNull();
+  });
+
   it('mesure le rythme sur les exercices de frappe seulement', () => {
     const resume = resumerSeance([
       frappe('pulsation', 1),
