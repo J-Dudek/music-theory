@@ -97,6 +97,7 @@ export class Micro {
       const { etat, attaque } = suivreNiveau(
         this.niveau,
         niveauDb(echantillons.subarray(-TAILLE_NIVEAU)),
+        maintenantMs,
       );
       this.niveau = etat;
       if (attaque) this.attaques.update((n) => n + 1);

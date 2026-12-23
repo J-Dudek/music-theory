@@ -1,27 +1,40 @@
+interface LectureNiveau {
+  ms: number;
+  db: number;
+}
+
 export interface EtatNiveau {
-  /** Niveau le plus haut depuis la dernière attaque, puis le plus bas depuis ce sommet (dB). */
+  /** Niveau le plus haut depuis la dernière attaque (dB). */
   sommet: number;
-  creux: number;
+  /** Dernières lectures depuis ce sommet, de la plus ancienne à la plus récente. */
+  recentes: readonly LectureNiveau[];
 }
 
 /** Creux puis remontée qui séparent deux notes ⚙️ Plus qu'un vibrato, moins qu'un silence. */
 const RELIEF_DB = 6;
+/** Un coup de langue remonte d'un coup ⚙️ Un souffle qui enfle prend plus de temps. */
+const MONTEE_MS = 150;
 const SILENCE_DB = -90;
 
-export const NIVEAU_MUET: EtatNiveau = { sommet: 0, creux: SILENCE_DB };
+export const NIVEAU_MUET: EtatNiveau = { sommet: 0, recentes: [{ ms: 0, db: SILENCE_DB }] };
 
 /**
  * Repère le début d'un son à son volume. La même note rejouée d'un coup de langue garde sa
  * hauteur : seul ce creux dit qu'il y en a deux.
  */
 export function suivreNiveau(
-  { sommet, creux }: EtatNiveau,
+  { sommet, recentes }: EtatNiveau,
   niveauDb: number,
+  maintenantMs: number,
 ): { etat: EtatNiveau; attaque: boolean } {
-  const db = Math.max(niveauDb, SILENCE_DB);
-  if (sommet - creux >= RELIEF_DB && db - creux >= RELIEF_DB) {
-    return { etat: { sommet: db, creux: db }, attaque: true };
-  }
-  if (db > sommet) return { etat: { sommet: db, creux: db }, attaque: false };
-  return { etat: { sommet, creux: Math.min(creux, db) }, attaque: false };
+  const lecture = { ms: maintenantMs, db: Math.max(niveauDb, SILENCE_DB) };
+  // La dernière lecture compte toujours : un appareil lent peut en sauter.
+  const gardees = recentes.filter(
+    ({ ms }, i) => i === recentes.length - 1 || maintenantMs - ms <= MONTEE_MS,
+  );
+  const creux = Math.min(...gardees.map(({ db }) => db));
+  const attaque = sommet - creux >= RELIEF_DB && lecture.db - creux >= RELIEF_DB;
+  return attaque || lecture.db > sommet
+    ? { etat: { sommet: lecture.db, recentes: [lecture] }, attaque }
+    : { etat: { sommet, recentes: [...gardees, lecture] }, attaque };
 }
