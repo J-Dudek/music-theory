@@ -169,3 +169,32 @@ export function attaques(
   });
   return instants;
 }
+
+export interface SonTenu {
+  hauteur: Hauteur;
+  debutMs: number;
+  dureeMs: number;
+}
+
+/** Les notes à faire entendre, tenues toute leur durée : un silence s'entend comme un arrêt. */
+export function sonsTenus(
+  evenements: readonly Evenement[],
+  { bpm, chiffrage }: { bpm: number; chiffrage: Chiffrage },
+): SonTenu[] {
+  const tempo = { bpm, unite: pulsationDe(chiffrage).unite };
+  const sons: SonTenu[] = [];
+  // La somme reste en fractions : des millisecondes cumulées dériveraient.
+  let ecoule = duree(0, 1);
+  let prolongee = false;
+  for (const e of evenements) {
+    const debutMs = dureeEnMs(ecoule, tempo);
+    ecoule = additionner(ecoule, e.duree);
+    if (e.type !== 'note') continue;
+    const dureeMs = dureeEnMs(ecoule, tempo) - debutMs;
+    const derniere = sons.at(-1);
+    if (prolongee && derniere) derniere.dureeMs += dureeMs;
+    else sons.push({ hauteur: e.hauteur, debutMs, dureeMs });
+    prolongee = e.lieeASuivante === true;
+  }
+  return sons;
+}

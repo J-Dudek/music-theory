@@ -48,7 +48,8 @@
       >{{ q.numero === 1 ? (q.genre === 'ligne' ? '1re' : '1er') : q.numero + 'e' }}
       {{ q.genre }}</strong
     >
-    <span class="j6n-muted"> (compté depuis le bas)</span>.
+    <span class="j6n-muted"> ({{ q.genre === 'ligne' ? 'comptée' : 'compté' }} depuis le bas)</span
+    >.
   </p>
   <app-portee-positions
     [min]="0"
@@ -185,17 +186,13 @@
   }
 } @else if (entendre(); as q) {
   <p class="consigne">{{ consigneOreille[q.variante] }}</p>
-  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterNotes()">
-    Écouter
-  </button>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   <ng-container
     *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
   />
 } @else if (partage(); as q) {
   <p class="consigne">Écoute : après les clics, le temps se partage en deux ou en trois ?</p>
-  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMetre()">
-    Écouter
-  </button>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   <ng-container
     *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
   />
@@ -225,7 +222,7 @@
       Trois notes, puis les trois ensemble : majeur ou mineur ?
     }
   </p>
-  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterMode()">Écouter</button>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   <ng-container
     *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--mots' }"
   />
@@ -245,9 +242,7 @@
     />
   } @else {
     <p class="consigne">Écoute la phrase : comment est-elle jouée ?</p>
-    <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterSymbole()">
-      Écouter
-    </button>
+    <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   }
   <ng-container
     *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Réponses', variante: 'choix--phrases' }"
@@ -328,9 +323,7 @@
   }
 } @else if (dictee(); as q) {
   <p class="consigne">Écoute la mesure, puis écris-la figure par figure.</p>
-  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterDictee()">
-    Écouter
-  </button>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   @if (vueDictee(); as vue) {
     <app-rythme-ecrit
       [chiffrage]="q.chiffrage"
@@ -382,9 +375,7 @@
     Écoute les {{ q.notes.length }} notes. La première est un
     <strong>{{ nomsDesNotes(q.notes.slice(0, 1)) }}</strong> : place les suivantes une à une.
   </p>
-  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouterDicteeNotes()">
-    Écouter
-  </button>
+  <button type="button" class="j6n-btn j6n-btn--lg ecouter" (click)="ecouter()">Écouter</button>
   @if (verrouillee()) {
     <p class="dictee-etat">Ta réponse</p>
   }

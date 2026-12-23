@@ -25,4 +25,44 @@ describe('bilanJournal', () => {
     expect(bilan.xp).toBe(35);
     expect(bilan.maitrises.get('note:sol:67')).toBeGreaterThanOrEqual(0.8);
   });
+
+  it('ne compte pas l’écoute comme de la lenteur', () => {
+    const ecoutee = (type: 'choisir-rythme' | 'dictee-notes' | 'symbole', id: string) =>
+      bilanJournal(
+        [
+          {
+            ...seance('a', 1, true),
+            resultats: Array.from({ length: 10 }, () => ({
+              type,
+              resultat: { score: 1, competences: [{ id, reussi: true, tempsMs: 9000 }] },
+            })),
+          },
+        ],
+        { vitesse: true },
+      ).maitrises.get(id);
+    expect(ecoutee('choisir-rythme', 'rythme:blanche')).toBe(1);
+    expect(ecoutee('dictee-notes', 'note:sol:67')).toBe(1);
+    expect(ecoutee('symbole', 'oreille:expression')).toBe(1);
+    // Reconnaître un signe écrit reste une lecture : la lenteur compte.
+    expect(ecoutee('symbole', 'signe:forte')).toBeCloseTo(0.7);
+  });
+
+  it('laisse le temps de réfléchir quand la réponse n’est pas un réflexe', () => {
+    const maitriseApres = (type: 'valeurs' | 'completer-mesure' | 'ordre', id: string) =>
+      bilanJournal(
+        [
+          {
+            ...seance('a', 1, true),
+            resultats: Array.from({ length: 10 }, () => ({
+              type,
+              resultat: { score: 1, competences: [{ id, reussi: true, tempsMs: 12_000 }] },
+            })),
+          },
+        ],
+        { vitesse: true },
+      ).maitrises.get(id);
+    expect(maitriseApres('valeurs', 'rythme:soupir')).toBe(1);
+    expect(maitriseApres('completer-mesure', 'rythme:ronde')).toBe(1);
+    expect(maitriseApres('ordre', 'lecture:reprise')).toBe(1);
+  });
 });

@@ -1,17 +1,7 @@
 import { creerHasard } from '../../hasard/hasard';
-import {
-  BLANCHE,
-  comparer,
-  CROCHE,
-  Duree,
-  duree,
-  dureeEnMs,
-  NOIRE,
-  RONDE,
-  somme,
-} from '../../rythme/duree';
+import { BLANCHE, comparer, CROCHE, Duree, duree, NOIRE, RONDE, somme } from '../../rythme/duree';
 import { evenementsDe, Figure, FIGURES, lireFigures } from '../../rythme/figures';
-import { Chiffrage, dureeMesure, estCompose, Evenement, pulsationDe } from '../../rythme/mesure';
+import { Chiffrage, dureeMesure, estCompose, Evenement, sonsTenus } from '../../rythme/mesure';
 import { verifierTempos } from '../frappes';
 import { genererRythme, memeRythme } from '../rythmes';
 import { Generateur } from '../types';
@@ -74,20 +64,16 @@ export function vueDeLaDictee(
   };
 }
 
-/** Les notes à faire entendre, tenues toute leur durée : un silence s'entend comme un arrêt. */
+/** Les notes de la dictée, tenues toute leur durée. */
 export function sonsDeLaDictee(
   rythme: readonly Evenement[],
   bpm: number,
   c: Chiffrage,
 ): { debutMs: number; dureeMs: number }[] {
-  const tempo = { bpm, unite: pulsationDe(c).unite };
-  let instantMs = 0;
-  return rythme.flatMap((e) => {
-    const debutMs = instantMs;
-    const dureeMs = dureeEnMs(e.duree, tempo);
-    instantMs += dureeMs;
-    return e.type === 'note' ? [{ debutMs, dureeMs }] : [];
-  });
+  return sonsTenus(rythme, { bpm, chiffrage: c }).map(({ debutMs, dureeMs }) => ({
+    debutMs,
+    dureeMs,
+  }));
 }
 
 /** E12 : on entend une mesure, on la réécrit figure par figure. */

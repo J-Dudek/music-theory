@@ -10,6 +10,7 @@ import {
   Evenement,
   pulsationDe,
   situerTemps,
+  sonsTenus,
   tempsBattus,
 } from './mesure';
 
@@ -173,5 +174,35 @@ describe('tempsBattus', () => {
     expect(situerTemps([2, 2, 3], 6)).toEqual({ temps: 3, rang: 2 });
     // Au-delà de la dernière mesure, on continue sur la même.
     expect(situerTemps([2, 3], 5)).toEqual({ temps: 3, rang: 0 });
+  });
+});
+
+describe('sonsTenus', () => {
+  const durees = (...arguments_: Parameters<typeof sonsTenus>) =>
+    sonsTenus(...arguments_).map(({ debutMs, dureeMs }) => ({ debutMs, dureeMs }));
+  const tempo = { bpm: 60, chiffrage: chiffrage(4, 4) };
+
+  it('distingue une blanche d’une noire suivie d’un soupir', () => {
+    expect(durees([n(BLANCHE), n(NOIRE)], tempo)).toEqual([
+      { debutMs: 0, dureeMs: 2000 },
+      { debutMs: 2000, dureeMs: 1000 },
+    ]);
+    expect(durees([n(NOIRE), s(NOIRE), n(NOIRE)], tempo)).toEqual([
+      { debutMs: 0, dureeMs: 1000 },
+      { debutMs: 2000, dureeMs: 1000 },
+    ]);
+  });
+
+  it('fond une note liée dans la précédente', () => {
+    expect(durees([n(NOIRE, true), n(BLANCHE), n(NOIRE)], tempo)).toEqual([
+      { debutMs: 0, dureeMs: 3000 },
+      { debutMs: 3000, dureeMs: 1000 },
+    ]);
+  });
+
+  it('compte à la noire pointée en 6/8', () => {
+    expect(durees([n(pointee(NOIRE))], { bpm: 60, chiffrage: chiffrage(6, 8) })).toEqual([
+      { debutMs: 0, dureeMs: 1000 },
+    ]);
   });
 });

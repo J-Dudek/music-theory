@@ -39,6 +39,19 @@ const EXEMPLES: { libelle: string; exercice: ExerciceParametre }[] = [
     },
   },
   {
+    libelle: 'E5 · Choisir le rythme entendu',
+    exercice: {
+      type: 'choisir-rythme',
+      params: {
+        chiffrage: chiffrage(4, 4),
+        mesures: 1,
+        figures: ['blanche', 'noire', 'soupir'],
+        tempos: [72],
+        choix: 3,
+      },
+    },
+  },
+  {
     libelle: 'E6 · Compléter la mesure',
     exercice: {
       type: 'completer-mesure',

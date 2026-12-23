@@ -1,7 +1,7 @@
 import { Essai, estMaitrisee, maitrise } from '../progression/maitrise';
 import { SeanceFaite } from '../progression/parcours';
 import { xpLecon } from '../progression/xp';
-import { ResultatQuestion, resumerSeance } from './resume';
+import { competencesMesurees, ResultatQuestion, resumerSeance } from './resume';
 
 /** Ligne du journal : on n'en modifie ni n'en supprime jamais une. */
 export interface SeanceEnregistree {
@@ -41,8 +41,8 @@ export function bilanJournal(
   for (const s of [...seances].sort((a, b) => a.debutMs - b.debutMs)) {
     const touchees = new Set<string>();
     const avant = new Map<string, boolean>();
-    for (const { resultat } of s.resultats) {
-      for (const { id, reussi, tempsMs } of resultat.competences) {
+    for (const question of s.resultats) {
+      for (const { id, reussi, tempsMs } of competencesMesurees(question)) {
         const liste = essais.get(id) ?? [];
         if (!touchees.has(id)) {
           touchees.add(id);

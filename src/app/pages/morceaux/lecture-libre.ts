@@ -9,7 +9,8 @@ import {
 import { libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { Passage } from '../../domaine/partition/musicxml';
 import { PartitionPassage } from '../../ui/composants/dessins/partition-passage';
-import { Correction, NOM_AFFICHE } from '../../ui/exercices/question';
+import { Correction } from '../../ui/exercices/question';
+import { NOM_AFFICHE } from '../../ui/exercices/textes';
 import { direBilan, marquesDe } from './bilan';
 
 const NOMS: readonly NomNote[] = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];

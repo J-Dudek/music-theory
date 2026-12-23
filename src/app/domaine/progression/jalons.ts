@@ -1,4 +1,5 @@
 import { mediane } from '../rythme/statistiques';
+import { competencesMesurees } from '../seance/resume';
 import { estMaitrisee } from './maitrise';
 import { SeanceDatee } from './statistiques';
 
@@ -32,8 +33,8 @@ export function jalons(
     ),
   );
   const medianes = seances.flatMap((s) => {
-    const temps = s.resultats.flatMap(({ resultat }) =>
-      resultat.competences.flatMap(({ id, tempsMs }) =>
+    const temps = s.resultats.flatMap((r) =>
+      competencesMesurees(r).flatMap(({ id, tempsMs }) =>
         id.startsWith('note:') && tempsMs !== undefined ? [tempsMs] : [],
       ),
     );

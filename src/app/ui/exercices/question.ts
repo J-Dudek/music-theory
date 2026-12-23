@@ -10,33 +10,21 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { choisirRythme } from '../../domaine/exercices/choisir-rythme/choisir-rythme';
-import { completerMesure } from '../../domaine/exercices/completer-mesure/completer-mesure';
 import { doigte } from '../../domaine/exercices/doigte/doigte';
-import { lireIntervalle } from '../../domaine/exercices/lire-intervalle/lire-intervalle';
-import { Metre, metre } from '../../domaine/exercices/metre/metre';
-import { Mode, mode } from '../../domaine/exercices/mode/mode';
-import { ordre } from '../../domaine/exercices/ordre/ordre';
-import { symbole } from '../../domaine/exercices/symbole/symbole';
 import { Annotation, Symbole } from '../../domaine/rythme/annotations';
 import { Duree, NOIRE } from '../../domaine/rythme/duree';
-import { LETTRES_MESURES } from '../../infra/partition/dessins';
 import { StructureEcrite } from '../composants/dessins/structure-ecrite';
 import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
-import { entendu, oreille, ReponseEntendue } from '../../domaine/exercices/oreille/oreille';
-import { Piston, Pistons } from '../../domaine/instruments/trompette';
-import { Figure, HAUTEUR_RYTHME } from '../../domaine/rythme/figures';
+import { Piston } from '../../domaine/instruments/trompette';
+import { Figure } from '../../domaine/rythme/figures';
 import {
   dicteeRythmique,
   peutAjouter,
-  sonsDeLaDictee,
   vueDeLaDictee,
 } from '../../domaine/exercices/dictee-rythmique/dictee-rythmique';
 import { frapperRythme } from '../../domaine/exercices/frapper-rythme/frapper-rythme';
 import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
-import { monteDescend, Sens, sensEntre } from '../../domaine/exercices/monte-descend/monte-descend';
-import { nommerNote } from '../../domaine/exercices/nommer-note/nommer-note';
 import { placerNote } from '../../domaine/exercices/placer-note/placer-note';
 import { dicteeNotes } from '../../domaine/exercices/dictee-notes/dictee-notes';
 import { pulsation, TEMPS_AMORCE } from '../../domaine/exercices/pulsation/pulsation';
@@ -47,7 +35,6 @@ import { POURQUOI } from '../contenu/pourquoi';
 import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, lireNote, NomNote } from '../../domaine/notes/hauteur';
 import {
-  attaques,
   chiffrage,
   Changement,
   Chiffrage,
@@ -57,17 +44,10 @@ import {
   pulsationDe,
   indicesAttaques,
 } from '../../domaine/rythme/mesure';
-import {
-  dessinDe,
-  QuestionValeurs,
-  Valeur,
-  valeurs,
-} from '../../domaine/exercices/valeurs/valeurs';
+import { dessinDe } from '../../domaine/exercices/valeurs/valeurs';
 import { periodeMs } from '../../domaine/rythme/pulsation';
 import { toleranceNiveau } from '../../domaine/rythme/tolerance';
-import { Ecoute } from '../../infra/audio/ecoute';
 import { HorlogeAudio } from '../../infra/audio/horloge';
-import { Metronome } from '../../infra/audio/metronome';
 import { CompensationsAppareil } from '../../infra/stockage/compensations';
 import { AmbianceService } from '../ambiances/ambiance';
 import { nomPosition, PorteePositions } from '../composants/dessins/portee-positions';
@@ -76,6 +56,19 @@ import { RythmeEcrit } from '../composants/dessins/rythme-ecrit';
 import { ClavierPiano } from '../composants/clavier/clavier-piano';
 import { clavier } from '../../domaine/exercices/clavier/clavier';
 import { ZoneFrappe } from '../composants/zone-frappe/zone-frappe';
+import { choixDe, corrigerChoix } from './choix';
+import { EcouteQuestion } from './ecoute-question';
+import {
+  CONSIGNE_OREILLE,
+  consigneValeurs,
+  FIGURE_AFFICHE,
+  libellePistons,
+  NOM_AFFICHE,
+  nomComplet,
+  NOMS_NATURELS,
+  SIGNE,
+  VALEUR_AFFICHE,
+} from './textes';
 
 export interface Correction {
   resultat: Resultat;
@@ -84,66 +77,14 @@ export interface Correction {
   explication: string | null;
 }
 
-export const NOM_AFFICHE: Record<NomNote, string> = {
-  do: 'do',
-  re: 'ré',
-  mi: 'mi',
-  fa: 'fa',
-  sol: 'sol',
-  la: 'la',
-  si: 'si',
-};
+/** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
+const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
 
-const SENS_AFFICHE: Record<Sens, string> = {
-  monte: 'Ça monte',
-  descend: 'Ça descend',
-  pareil: 'C’est pareil',
-};
-
-const ENTENDU_AFFICHE: Record<ReponseEntendue, string> = {
-  'plus-grave': 'Plus grave',
-  pareil: 'Pareil',
-  'plus-aigu': 'Plus aigu',
-  conjoint: 'Note voisine',
-  saut: 'Saut',
-  ton: 'Un ton',
-  'demi-ton': 'Un demi-ton',
-  seconde: 'Seconde',
-  tierce: 'Tierce',
-  quinte: 'Quinte',
-  octave: 'Octave',
-};
-
-const METRE_AFFICHE: Record<Metre, { nom: string; aide: string }> = {
-  binaire: { nom: 'Binaire', aide: 'le temps se partage en deux' },
-  ternaire: { nom: 'Ternaire', aide: 'le temps se partage en trois' },
-};
-
-const MODE_AFFICHE: Record<Mode, { nom: string; aide: string }> = {
-  majeur: { nom: 'Majeur', aide: 'la troisième note est plus haute, la couleur plus claire' },
-  mineur: { nom: 'Mineur', aide: 'la troisième note est plus basse, la couleur plus sombre' },
-};
-
-/** Ce que le signe demande : c'est le choix proposé ; son nom vient à la correction. */
-const SYMBOLE_AFFICHE: Record<Symbole, { nom: string; sens: string }> = {
-  pianissimo: { nom: 'pp, pianissimo', sens: 'Très doux' },
-  piano: { nom: 'p, piano', sens: 'Doux' },
-  'mezzo-piano': { nom: 'mp, mezzo piano', sens: 'Moyennement doux' },
-  'mezzo-forte': { nom: 'mf, mezzo forte', sens: 'Moyennement fort' },
-  forte: { nom: 'f, forte', sens: 'Fort' },
-  fortissimo: { nom: 'ff, fortissimo', sens: 'Très fort' },
-  crescendo: { nom: 'crescendo', sens: 'De plus en plus fort' },
-  decrescendo: { nom: 'decrescendo', sens: 'De plus en plus doux' },
-  staccato: { nom: 'staccato', sens: 'Notes détachées' },
-  accent: { nom: 'accent', sens: 'Note appuyée' },
-  tenu: { nom: 'tenu', sens: 'Note bien tenue' },
-  legato: { nom: 'legato', sens: 'Notes enchaînées' },
-};
+/** Touches : b pour bémol, n pour naturel (bécarre), d ou # pour dièse. */
+const TOUCHES_ALTERATION: Record<string, Alteration> = { b: -1, n: 0, d: 1, '#': 1 };
 
 /** Phrase où le signe s'écrit ou s'entend. */
 const PHRASE_LUE = ['fa3', 'sol3', 'la3', 'sol3'].map(lireNote);
-const PHRASE_JOUEE = ['do3', 'ré3', 'mi3', 'fa3', 'sol3', 'fa3', 'mi3', 'ré3'].map(lireNote);
-const PAS_PHRASE_MS = 380;
 const SUR_TOUTE_LA_PHRASE: readonly Symbole[] = [
   'crescendo',
   'decrescendo',
@@ -152,99 +93,6 @@ const SUR_TOUTE_LA_PHRASE: readonly Symbole[] = [
   'tenu',
 ];
 
-/** Force et longueur de chaque note, selon le signe à faire entendre. */
-function jeuDe(s: Symbole, rang: number): { force: number; dureeMs: number } {
-  const part = rang / (PHRASE_JOUEE.length - 1);
-  switch (s) {
-    case 'crescendo':
-      return { force: 0.12 + 0.88 * part, dureeMs: PAS_PHRASE_MS };
-    case 'decrescendo':
-      return { force: 1 - 0.88 * part, dureeMs: PAS_PHRASE_MS };
-    case 'staccato':
-      return { force: 0.7, dureeMs: PAS_PHRASE_MS * 0.25 };
-    default:
-      return { force: 0.7, dureeMs: PAS_PHRASE_MS * 1.2 };
-  }
-}
-
-const CONSIGNE_OREILLE = {
-  hauteur: 'La deuxième note est-elle plus grave, pareille ou plus aiguë ?',
-  mouvement: 'Passe-t-on à la note voisine, ou saute-t-on ?',
-  ton: 'Entre ces deux notes voisines : un ton ou un demi-ton ?',
-  intervalle: 'Quel intervalle entends-tu entre ces deux notes ?',
-} as const;
-
-export const FIGURE_AFFICHE: Record<Figure, string> = {
-  ronde: 'Ronde',
-  blanche: 'Blanche',
-  'blanche-pointee': 'Blanche pointée',
-  noire: 'Noire',
-  pause: 'Pause',
-  'demi-pause': 'Demi-pause',
-  soupir: 'Soupir',
-  'deux-croches': 'Deux croches',
-  'demi-soupir': 'Demi-soupir et croche',
-  'noire-pointee-croche': 'Noire pointée et croche',
-  syncope: 'Croche, noire, croche',
-  'quatre-doubles': 'Quatre doubles',
-  'croche-deux-doubles': 'Croche et deux doubles',
-  'deux-doubles-croche': 'Deux doubles et croche',
-  triolet: 'Triolet',
-  'trois-croches': 'Trois croches',
-  'noire-pointee': 'Noire pointée',
-  'noire-croche': 'Noire et croche',
-};
-
-/** E13 : la valeur avec son article, et son pluriel pour « combien de … ? ». */
-const VALEUR_AFFICHE: Record<Valeur, { une: string; pluriel: string }> = {
-  ronde: { une: 'une ronde', pluriel: 'rondes' },
-  blanche: { une: 'une blanche', pluriel: 'blanches' },
-  'blanche-pointee': { une: 'une blanche pointée', pluriel: 'blanches pointées' },
-  noire: { une: 'une noire', pluriel: 'noires' },
-  croche: { une: 'une croche', pluriel: 'croches' },
-  pause: { une: 'une pause', pluriel: 'pauses' },
-  'demi-pause': { une: 'une demi-pause', pluriel: 'demi-pauses' },
-  soupir: { une: 'un soupir', pluriel: 'soupirs' },
-};
-
-function majuscule(texte: string): string {
-  return texte.charAt(0).toUpperCase() + texte.slice(1);
-}
-
-function consigneValeurs(q: QuestionValeurs): string {
-  const v = VALEUR_AFFICHE[q.valeur];
-  return q.unite
-    ? `${majuscule(v.une)}, c’est combien de ${VALEUR_AFFICHE[q.unite].pluriel} ?`
-    : `Combien de temps dure ${v.une} ?`;
-}
-
-function solutionValeurs(q: QuestionValeurs): string {
-  const n = q.choix[q.bonne] ?? 0;
-  const v = majuscule(VALEUR_AFFICHE[q.valeur].une);
-  // En équivalence, la réponse vaut toujours au moins 2 : le pluriel suffit.
-  return q.unite ? `${v} = ${n} ${VALEUR_AFFICHE[q.unite].pluriel}.` : `${v} dure ${n} temps.`;
-}
-
-const NOMS_NATURELS: readonly NomNote[] = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
-
-/** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
-const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
-
-export function libellePistons(pistons: Pistons): string {
-  return pistons.length === 0 ? 'à vide' : pistons.join('-');
-}
-
-const SIGNE: Record<Alteration, string> = { [-1]: '♭', 0: '', 1: '♯' };
-
-/** « fa♯ », « si♭ », « ré ». */
-export function nomComplet(h: Hauteur): string {
-  return `${NOM_AFFICHE[h.nom]}${SIGNE[h.alteration]}`;
-}
-
-/** Touches : b pour bémol, n pour naturel (bécarre), d ou # pour dièse. */
-const TOUCHES_ALTERATION: Record<string, Alteration> = { b: -1, n: 0, d: 1, '#': 1 };
-
-const DELAI_ECOUTE_S = 0.3;
 const RAFRAICHISSEMENT_MS = 250;
 
 function nombreMesures(
@@ -279,7 +127,6 @@ export class QuestionExercice {
   readonly corrigee = output<Correction>();
 
   private readonly horloge = inject(HorlogeAudio);
-  private readonly metronome = inject(Metronome);
   private readonly compensations = inject(CompensationsAppareil);
   private readonly ambiance = inject(AmbianceService);
   protected readonly chrono = computed(() => this.ambiance.config().chrono);
@@ -288,7 +135,7 @@ export class QuestionExercice {
     const q = this.question();
     return POURQUOI[q.type === 'lire-melodie' && q.aVue ? 'dechiffrer' : q.type];
   });
-  private readonly ecoute = inject(Ecoute);
+  private readonly ecoute = inject(EcouteQuestion);
   private readonly debut = performance.now();
   private minuteur = 0;
   private tempsSuite: number[] = [];
@@ -299,9 +146,7 @@ export class QuestionExercice {
   protected readonly reponse = signal<number | null>(null);
   protected readonly verrouillee = computed(() => this.reponse() !== null);
   protected readonly nomAffiche = NOM_AFFICHE;
-  protected readonly sensAffiche = SENS_AFFICHE;
   protected readonly nombreMesures = nombreMesures;
-  protected readonly entenduAffiche = ENTENDU_AFFICHE;
   protected readonly consigneOreille = CONSIGNE_OREILLE;
   protected readonly figureAffiche = FIGURE_AFFICHE;
   protected readonly libellePistons = libellePistons;
@@ -343,12 +188,9 @@ export class QuestionExercice {
   protected readonly entendre = computed(() => this.si('oreille'));
   protected readonly melodie = computed(() => this.si('lire-melodie'));
   protected readonly partage = computed(() => this.si('metre'));
-  protected readonly metreAffiche = METRE_AFFICHE;
   protected readonly intervalle = computed(() => this.si('lire-intervalle'));
   protected readonly couleur = computed(() => this.si('mode'));
-  protected readonly modeAffiche = MODE_AFFICHE;
   protected readonly signe = computed(() => this.si('symbole'));
-  protected readonly symboleAffiche = SYMBOLE_AFFICHE;
   protected readonly phraseLue: readonly Evenement[] = PHRASE_LUE.map((h) => ({
     type: 'note',
     hauteur: h,
@@ -362,8 +204,6 @@ export class QuestionExercice {
     return [{ symbole: q.symbole, de: 0, a: etendu ? PHRASE_LUE.length - 1 : 0 }];
   });
   protected readonly parcoursMesures = computed(() => this.si('ordre'));
-  protected readonly lettres = (mesures: readonly number[]) =>
-    mesures.map((i) => LETTRES_MESURES[i]).join(' ');
   protected readonly pulsationDe = pulsationDe;
   protected readonly uniteBattue = (c: Chiffrage) => (estCompose(c) ? 'noire pointée' : 'noire');
   protected readonly doigter = computed(() => this.si('doigte'));
@@ -386,7 +226,6 @@ export class QuestionExercice {
     notes.map((n) => NOM_AFFICHE[n.nom]).join(', ');
   /** E14 : touche jouée. */
   protected readonly toucheChoisie = signal<number | null>(null);
-  protected readonly nomsNaturels = NOMS_NATURELS;
   /** E12 : figures écrites jusqu'ici. */
   protected readonly ecrites = signal<Figure[]>([]);
   protected readonly vueDictee = computed(() => {
@@ -398,10 +237,6 @@ export class QuestionExercice {
   protected readonly valeurAffiche = VALEUR_AFFICHE;
   protected readonly dessinValeur = dessinDe;
 
-  protected readonly entenduAttendu = computed(() => {
-    const q = this.entendre();
-    return q ? entendu(q.variante, q.premiere, q.seconde) : null;
-  });
   /** Indice, dans les événements de la mélodie, de chaque note attaquée. */
   private readonly indicesAttaques = computed(() => {
     const q = this.melodie();
@@ -418,54 +253,12 @@ export class QuestionExercice {
     const t = this.toucher();
     return t ? positionDe(t.genre, t.numero) : null;
   });
-  protected readonly sensAttendu = computed(() => {
-    const q = this.sens();
-    return q ? sensEntre(q.premiere, q.seconde, q.cle) : null;
-  });
   protected readonly amorce = computed(() => {
     const q = this.frapper();
     return q ? pulsationDe(q.chiffrage).temps : TEMPS_AMORCE;
   });
   /** Questions à choix : libellé de chaque bouton et rang de la bonne réponse. */
-  protected readonly choixSimples = computed((): { libelles: string[]; bonne: number } | null => {
-    const q = this.question();
-    const parRang = <T>(choix: readonly T[], libelle: (c: T) => string, bonne: number) => ({
-      libelles: choix.map(libelle),
-      bonne,
-    });
-    const parValeur = <T>(choix: readonly T[], libelle: (c: T) => string, juste: T | null) =>
-      parRang(choix, libelle, juste === null ? -1 : choix.indexOf(juste));
-    switch (q.type) {
-      case 'nommer-note': {
-        const signe = q.alterations ? this.signeChoisi() : '';
-        return parValeur(q.choix, (n) => `${NOM_AFFICHE[n]}${signe}`, q.note.nom);
-      }
-      case 'clavier':
-        return q.variante === 'vers-clavier'
-          ? null
-          : parValeur(NOMS_NATURELS, (n) => NOM_AFFICHE[n], q.note.nom);
-      case 'monte-descend':
-        return parValeur(q.choix, (c) => SENS_AFFICHE[c], this.sensAttendu());
-      case 'oreille':
-        return parValeur(q.choix, (c) => ENTENDU_AFFICHE[c], this.entenduAttendu());
-      case 'metre':
-        return parValeur(q.choix, (c) => METRE_AFFICHE[c].nom, q.reponse);
-      case 'mode':
-        return parValeur(q.choix, (c) => MODE_AFFICHE[c].nom, q.reponse);
-      case 'completer-mesure':
-        return parRang(q.choix, (c) => FIGURE_AFFICHE[c], q.bonne);
-      case 'lire-intervalle':
-        return parRang(q.choix, (c) => ENTENDU_AFFICHE[c], q.bonne);
-      case 'symbole':
-        return parRang(q.choix, (c) => SYMBOLE_AFFICHE[c].sens, q.bonne);
-      case 'ordre':
-        return parRang(q.choix, (c) => this.lettres(c), q.bonne);
-      case 'valeurs':
-        return parRang(q.choix, (c) => `${c}`, q.bonne);
-      default:
-        return null;
-    }
-  });
+  protected readonly choixSimples = computed(() => choixDe(this.question(), this.signeChoisi()));
   protected readonly nombreChoix = computed(() => {
     const q = this.question();
     if (q.type === 'clavier') return q.variante === 'depuis-clavier' ? NOMS_NATURELS.length : 0;
@@ -487,20 +280,18 @@ export class QuestionExercice {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.metronome.arreter();
       this.ecoute.arreter();
       clearInterval(this.minuteur);
     });
     afterNextRender(() => {
       const q = this.question();
       if (q.type === 'lire-suite') this.lancerMinuteur(q.limiteMs);
+      this.ecoute.preparer(q);
       // Le son n'est permis qu'après un geste : on ne joue d'office que si c'est déjà le cas.
-      if (q.type === 'oreille' && this.horloge.active()) void this.ecouterNotes();
-      if (q.type === 'mode' && this.horloge.active()) void this.ecouterMode();
-      if (q.type === 'symbole' && q.sens === 'entendre' && this.horloge.active()) {
-        void this.ecouterSymbole();
-      }
-      if (q.type === 'dictee-notes' && this.horloge.active()) void this.ecouterDicteeNotes();
+      const dOffice =
+        ['oreille', 'mode', 'dictee-notes'].includes(q.type) ||
+        (q.type === 'symbole' && q.sens === 'entendre');
+      if (dOffice && this.horloge.active()) this.ecouter();
     });
   }
 
@@ -573,90 +364,15 @@ export class QuestionExercice {
 
   protected repondreChoix(indice: number): void {
     if (this.verrouillee()) return;
+    const q = this.question();
+    const correction = corrigerChoix(q, indice, {
+      alteration: this.alteration(),
+      tempsMs: this.temps(),
+    });
+    if (!correction) return;
     this.reponse.set(indice);
-    const tempsMs = this.temps();
-    const n = this.nommer();
-    if (n) {
-      const nom = n.choix[indice] as NomNote;
-      const alteration = n.alterations ? this.alteration() : 0;
-      const resultat = nommerNote.corriger(n, { nom, alteration, tempsMs });
-      this.emettre(resultat, `C’était un ${nomComplet(n.note)}.`);
-      return;
-    }
-    const s = this.sens();
-    if (s) {
-      const resultat = monteDescend.corriger(s, { sens: s.choix[indice] as Sens, tempsMs });
-      this.emettre(resultat, `${SENS_AFFICHE[this.sensAttendu() as Sens]}.`);
-      return;
-    }
-    const c = this.choisir();
-    if (c) {
-      this.metronome.arreter();
-      const resultat = choisirRythme.corriger(c, { choix: indice, tempsMs });
-      this.emettre(resultat, `C’était l’écriture ${c.bonne + 1}.`);
-      return;
-    }
-    const m = this.completer();
-    if (m) {
-      const resultat = completerMesure.corriger(m, { choix: indice, tempsMs });
-      const figure = m.choix[m.bonne] as Figure;
-      this.emettre(resultat, `Il manquait : ${FIGURE_AFFICHE[figure].toLowerCase()}.`);
-      return;
-    }
-    const p = this.piano();
-    if (p) {
-      const nom = NOMS_NATURELS[indice] as NomNote;
-      this.emettre(clavier.corriger(p, { nom, tempsMs }), `C’était un ${nomComplet(p.note)}.`);
-      return;
-    }
-    const v = this.valeur();
-    if (v) {
-      this.emettre(valeurs.corriger(v, { choix: indice, tempsMs }), solutionValeurs(v));
-      return;
-    }
-    const b = this.partage();
-    if (b) {
-      this.metronome.arreter();
-      const resultat = metre.corriger(b, { reponse: b.choix[indice] as Metre, tempsMs });
-      const { nom, aide } = METRE_AFFICHE[b.reponse];
-      this.emettre(resultat, `${nom} : ${aide}.`);
-      return;
-    }
-    const k = this.couleur();
-    if (k) {
-      const resultat = mode.corriger(k, { reponse: k.choix[indice] as Mode, tempsMs });
-      const { nom, aide } = MODE_AFFICHE[k.reponse];
-      this.emettre(resultat, `${nom} : ${aide}.`);
-      return;
-    }
-    const x = this.signe();
-    if (x) {
-      const { nom, sens } = SYMBOLE_AFFICHE[x.symbole];
-      const resultat = symbole.corriger(x, { choix: indice, tempsMs });
-      this.emettre(resultat, `${majuscule(nom)} : ${sens.toLowerCase()}.`);
-      return;
-    }
-    const w = this.parcoursMesures();
-    if (w) {
-      const juste = this.lettres(w.choix[w.bonne] ?? []);
-      this.emettre(ordre.corriger(w, { choix: indice, tempsMs }), `On joue : ${juste}.`);
-      return;
-    }
-    const i = this.intervalle();
-    if (i) {
-      const nom = ENTENDU_AFFICHE[i.choix[i.bonne] as ReponseEntendue].toLowerCase();
-      this.emettre(lireIntervalle.corriger(i, { choix: indice, tempsMs }), `Réponse : ${nom}.`);
-      return;
-    }
-    const o = this.entendre();
-    if (o) {
-      const reponse = o.choix[indice] as ReponseEntendue;
-      const resultat = oreille.corriger(o, { reponse, tempsMs });
-      this.emettre(
-        resultat,
-        `Réponse : ${ENTENDU_AFFICHE[this.entenduAttendu() as ReponseEntendue].toLowerCase()}.`,
-      );
-    }
+    if (q.type === 'choisir-rythme' || q.type === 'metre') this.ecoute.arreter();
+    this.emettre(correction.resultat, correction.explication);
   }
 
   /** E7 : chaque nom passe à la note suivante ; la suite se corrige à la fin ou au temps. */
@@ -747,20 +463,6 @@ export class QuestionExercice {
     this.emettre(resultat, 'Voici ce qui était joué.');
   }
 
-  protected async ecouterDictee(): Promise<void> {
-    const q = this.dictee();
-    if (!q) return;
-    const periodeS = periodeMs(q.bpm) / 1000;
-    const amorce = pulsationDe(q.chiffrage).temps;
-    const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
-    const notes = sonsDeLaDictee(q.rythme, q.bpm, q.chiffrage).map((n) => ({ ...n, midi }));
-    const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
-    this.metronome.programmer(
-      Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
-      amorce,
-    );
-  }
-
   protected placerNoteDictee(position: number): void {
     if (this.verrouillee() || this.dicteeNotesPleine()) return;
     this.placees.update((p) => [...p, position]);
@@ -776,36 +478,6 @@ export class QuestionExercice {
     this.reponse.set(0);
     const resultat = dicteeNotes.corriger(q, { positions: this.placees(), tempsMs: this.temps() });
     this.emettre(resultat, `C’était : ${this.nomsDesNotes(q.notes)}.`);
-  }
-
-  protected async ecouterDicteeNotes(): Promise<void> {
-    const q = this.dicteeN();
-    if (q) await this.ecoute.jouerSuite(q.notes);
-  }
-
-  protected async ecouterNotes(): Promise<void> {
-    const q = this.entendre();
-    if (q) await this.ecoute.jouerSuite([q.premiere, q.seconde]);
-  }
-
-  protected async ecouterMode(): Promise<void> {
-    const q = this.couleur();
-    if (!q) return;
-    if (q.forme === 'accord') return this.ecoute.jouerAccord(q.notes);
-    // On monte puis on redescend : la troisième note s'entend deux fois.
-    const retour = q.notes.slice(0, -1).reverse();
-    await this.ecoute.jouerSuite([...q.notes, ...retour], { dureeS: 0.35, ecartS: 0.4 });
-  }
-
-  protected async ecouterSymbole(): Promise<void> {
-    const q = this.signe();
-    if (!q) return;
-    const notes = PHRASE_JOUEE.map((h, i) => ({
-      midi: this.ecoute.midiEntendu(h),
-      debutMs: i * PAS_PHRASE_MS,
-      ...jeuDe(q.symbole, i),
-    }));
-    await this.ecoute.jouerTenues(notes, 0);
   }
 
   protected suivreMelodie(ms: number): void {
@@ -883,31 +555,8 @@ export class QuestionExercice {
     this.emettre(resultat, `${Math.round(resultat.score * 100)} % de frappes justes.`, true);
   }
 
-  protected async ecouter(): Promise<void> {
-    const q = this.choisir();
-    if (q) await this.jouerRythme(q.choix[q.bonne] as Evenement[], q);
-  }
-
-  protected async ecouterMetre(): Promise<void> {
-    const q = this.partage();
-    if (q) await this.jouerRythme(q.rythme, q);
-  }
-
-  /** Une mesure de clics, puis le rythme seul. */
-  private async jouerRythme(
-    rythme: readonly Evenement[],
-    { bpm, chiffrage }: { bpm: number; chiffrage: Chiffrage },
-  ): Promise<void> {
-    const contexte = await this.horloge.activer();
-    const debut = contexte.currentTime + DELAI_ECOUTE_S;
-    const periodeS = periodeMs(bpm) / 1000;
-    const { temps: amorce, unite } = pulsationDe(chiffrage);
-    this.metronome.programmer(
-      Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
-      amorce,
-    );
-    const instants = attaques(rythme, { bpm, unite, debutMs: amorce * periodeS * 1000 });
-    this.metronome.ajouterNotes(instants.map((ms) => debut + ms / 1000));
+  protected ecouter(): void {
+    void this.ecoute.jouer(this.question());
   }
 
   private emettre(resultat: Resultat, explication: string, toujours = false): void {

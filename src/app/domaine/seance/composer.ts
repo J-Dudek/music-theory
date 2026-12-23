@@ -13,18 +13,20 @@ export interface QuestionPrevue {
   question: Question;
 }
 
-/** Nouvelles graines tentées pour éviter de reposer la question précédente ⚙️. */
-const ESSAIS_SANS_REPETITION = 20;
+/** Graines tentées pour trouver une question pas encore posée dans la séance ⚙️. */
+const ESSAIS_SANS_REPETITION = 60;
 const GRAINE_MAX = 2 ** 31 - 1;
 
 /** Les questions sont des données simples : leur forme JSON suffit à les comparer. */
+const cleDe = (question: Question): string => JSON.stringify(question);
+
 export function memeQuestion(a: Question, b: Question): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
+  return cleDe(a) === cleDe(b);
 }
 
 /**
- * Questions d'une séance, exercices mélangés. Jamais deux fois la même question de suite,
- * sauf si l'exercice n'en connaît qu'une.
+ * Questions d'une séance, exercices mélangés. Une question ne revient qu'une fois les autres
+ * posées, et jamais deux fois de suite, sauf si l'exercice n'en connaît qu'une.
  */
 export function composerSeance(
   exercices: readonly ExerciceDeLecon[],
@@ -36,16 +38,23 @@ export function composerSeance(
     exercices.flatMap(({ nombre }, i) => Array<number>(nombre).fill(i)),
   );
   const prevues: QuestionPrevue[] = [];
+  const poses = new Map<string, number>();
+  let precedente: string | undefined;
   for (const rang of ordre) {
     const { exercice } = exercices[rang] as ExerciceDeLecon;
-    const precedente = prevues.at(-1)?.question;
-    let prevue: QuestionPrevue | undefined;
-    for (let essai = 0; essai < ESSAIS_SANS_REPETITION; essai++) {
+    let retenue: { prevue: QuestionPrevue; cle: string; poids: number } | undefined;
+    for (let essai = 0; essai < ESSAIS_SANS_REPETITION && retenue?.poids !== 0; essai++) {
       const g = hasard.entier(0, GRAINE_MAX);
-      prevue = { exercice: rang, graine: g, question: genererQuestion(exercice, g) };
-      if (!precedente || !memeQuestion(precedente, prevue.question)) break;
+      const question = genererQuestion(exercice, g);
+      const cle = cleDe(question);
+      const poids = cle === precedente ? Infinity : (poses.get(cle) ?? 0);
+      if (!retenue || poids < retenue.poids)
+        retenue = { prevue: { exercice: rang, graine: g, question }, cle, poids };
     }
-    prevues.push(prevue as QuestionPrevue);
+    const { prevue, cle } = retenue as NonNullable<typeof retenue>;
+    prevues.push(prevue);
+    poses.set(cle, (poses.get(cle) ?? 0) + 1);
+    precedente = cle;
   }
   return prevues;
 }
