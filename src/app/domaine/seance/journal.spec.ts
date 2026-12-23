@@ -46,4 +46,23 @@ describe('bilanJournal', () => {
     // Reconnaître un signe écrit reste une lecture : la lenteur compte.
     expect(ecoutee('symbole', 'signe:forte')).toBeCloseTo(0.7);
   });
+
+  it('laisse le temps de réfléchir quand la réponse n’est pas un réflexe', () => {
+    const maitriseApres = (type: 'valeurs' | 'completer-mesure' | 'ordre', id: string) =>
+      bilanJournal(
+        [
+          {
+            ...seance('a', 1, true),
+            resultats: Array.from({ length: 10 }, () => ({
+              type,
+              resultat: { score: 1, competences: [{ id, reussi: true, tempsMs: 12_000 }] },
+            })),
+          },
+        ],
+        { vitesse: true },
+      ).maitrises.get(id);
+    expect(maitriseApres('valeurs', 'rythme:soupir')).toBe(1);
+    expect(maitriseApres('completer-mesure', 'rythme:ronde')).toBe(1);
+    expect(maitriseApres('ordre', 'lecture:reprise')).toBe(1);
+  });
 });

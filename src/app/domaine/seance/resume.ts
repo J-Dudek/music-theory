@@ -28,13 +28,17 @@ export const ECOUTES: ReadonlySet<ResultatQuestion['type']> = new Set([
   'metre',
 ]);
 
+/** Le temps y mesure une écoute ou une réflexion, pas un réflexe : seule l'exactitude compte. */
+const sansVitesse = (type: ResultatQuestion['type'], id: string): boolean =>
+  ECOUTES.has(type) || type === 'ordre' || id.startsWith('oreille:') || id.startsWith('rythme:');
+
 /**
- * Compétences d'une question, sans le temps quand il mesure une écoute. Le tri se fait à la
+ * Compétences d'une question, sans le temps quand il ne dit rien de l'aisance. Le tri se fait à la
  * lecture du journal, dont les lignes ne changent jamais : les anciennes séances en profitent.
  */
 export function competencesMesurees({ type, resultat }: ResultatQuestion): ResultatCompetence[] {
   return resultat.competences.map((c) =>
-    ECOUTES.has(type) || c.id.startsWith('oreille:') ? { id: c.id, reussi: c.reussi } : c,
+    sansVitesse(type, c.id) ? { id: c.id, reussi: c.reussi } : c,
   );
 }
 
