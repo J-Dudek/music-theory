@@ -1,4 +1,13 @@
+import { clavier } from '../exercices/clavier/clavier';
+import { lireIntervalle } from '../exercices/lire-intervalle/lire-intervalle';
+import { monteDescend, Sens } from '../exercices/monte-descend/monte-descend';
+import { nommerNote } from '../exercices/nommer-note/nommer-note';
 import { ExerciceParametre, genererQuestion, Question } from '../exercices/registre';
+import { symbole } from '../exercices/symbole/symbole';
+import { toucherLigne } from '../exercices/toucher-ligne/toucher-ligne';
+import { Resultat } from '../exercices/types';
+import { valeurs } from '../exercices/valeurs/valeurs';
+import type { Alteration, NomNote } from '../notes/hauteur';
 import { creerHasard } from '../hasard/hasard';
 import { creerTireur, GRAINE_MAX } from '../seance/composer';
 import type { SeanceEnregistree } from '../seance/journal';
@@ -103,6 +112,43 @@ export function* questionsDuDefi({
       return genererQuestion(tirage.choisir(ouverts), tirage.entier(0, GRAINE_MAX));
     }).question;
   }
+}
+
+/** Ce que l'élève a touché : un seul champ selon le type de question. */
+export interface ReponseRapide {
+  choix?: number;
+  nom?: NomNote;
+  alteration?: Alteration;
+  sens?: Sens;
+  touche?: number;
+  position?: number;
+}
+
+function resultatRapide(q: Question, r: ReponseRapide): Resultat | null {
+  switch (q.type) {
+    case 'nommer-note':
+      return r.nom ? nommerNote.corriger(q, { nom: r.nom, alteration: r.alteration ?? 0 }) : null;
+    case 'clavier':
+      if (r.touche !== undefined) return clavier.corriger(q, { touche: r.touche });
+      return r.nom ? clavier.corriger(q, { nom: r.nom }) : null;
+    case 'monte-descend':
+      return r.sens ? monteDescend.corriger(q, { sens: r.sens }) : null;
+    case 'toucher-ligne':
+      return toucherLigne.corriger(q, { position: r.position ?? -1 });
+    case 'valeurs':
+      return valeurs.corriger(q, { choix: r.choix ?? -1 });
+    case 'lire-intervalle':
+      return lireIntervalle.corriger(q, { choix: r.choix ?? -1 });
+    case 'symbole':
+      return symbole.corriger(q, { choix: r.choix ?? -1 });
+    default:
+      return null;
+  }
+}
+
+/** Corrige une réponse venue d'ailleurs : vide ou d'un autre type, elle est fausse. */
+export function corrigerRapide(question: Question, reponse: ReponseRapide): boolean {
+  return resultatRapide(question, reponse)?.score === 1;
 }
 
 /** Jours où le défi a été joué, au moins une fois. */
