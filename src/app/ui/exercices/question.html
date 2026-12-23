@@ -48,7 +48,8 @@
       >{{ q.numero === 1 ? (q.genre === 'ligne' ? '1re' : '1er') : q.numero + 'e' }}
       {{ q.genre }}</strong
     >
-    <span class="j6n-muted"> (compté depuis le bas)</span>.
+    <span class="j6n-muted"> ({{ q.genre === 'ligne' ? 'comptée' : 'compté' }} depuis le bas)</span
+    >.
   </p>
   <app-portee-positions
     [min]="0"
