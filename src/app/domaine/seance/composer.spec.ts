@@ -54,6 +54,21 @@ describe('composerSeance', () => {
     }
   });
 
+  it('épuise les questions possibles avant d’en reposer une', () => {
+    const occurrences = (nombre: number, graine: number) => {
+      const comptes = new Map<string, number>();
+      for (const { question } of composerSeance([{ exercice: toucher, nombre }], graine)) {
+        const cle = JSON.stringify(question);
+        comptes.set(cle, (comptes.get(cle) ?? 0) + 1);
+      }
+      return [...comptes.values()];
+    };
+    for (let graine = 0; graine < 50; graine++) {
+      expect(occurrences(5, graine)).toEqual([1, 1, 1, 1, 1]);
+      expect(occurrences(10, graine)).toEqual([2, 2, 2, 2, 2]);
+    }
+  });
+
   it('accepte la répétition quand une seule question existe', () => {
     const seance = composerSeance([{ exercice: sol, nombre: 3 }], 1);
     expect(seance).toHaveLength(3);
