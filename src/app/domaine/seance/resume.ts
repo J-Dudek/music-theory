@@ -19,7 +19,7 @@ export interface ResumeSeance {
 const FRAPPES: ReadonlySet<ResultatQuestion['type']> = new Set(['pulsation', 'frapper-rythme']);
 
 /** On y répond après avoir écouté : le temps mesuré compte surtout celui du son. */
-const ECOUTES: ReadonlySet<ResultatQuestion['type']> = new Set([
+export const ECOUTES: ReadonlySet<ResultatQuestion['type']> = new Set([
   'choisir-rythme',
   'dictee-rythmique',
   'dictee-notes',

@@ -30,7 +30,7 @@ import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { PorteeNotes } from '../../ui/composants/dessins/portee-notes';
 import { graineAuHasard, nomJoue, seanceFinie } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
-import { nomComplet } from '../../ui/exercices/question';
+import { nomComplet } from '../../ui/exercices/textes';
 import { ChoixJustesse } from '../../ui/composants/micro/choix-justesse';
 import { EtatMicro } from '../../ui/composants/micro/etat-micro';
 

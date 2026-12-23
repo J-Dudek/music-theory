@@ -1,5 +1,5 @@
 import type { Epreuve } from '../../domaine/jeux/course';
-import { NOM_AFFICHE } from '../exercices/question';
+import { NOM_AFFICHE } from '../exercices/textes';
 import { nomsDuMidi } from '../../domaine/accordage/accordage';
 import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
