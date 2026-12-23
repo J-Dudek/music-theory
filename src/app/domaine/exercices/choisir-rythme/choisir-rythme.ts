@@ -1,8 +1,8 @@
 import { creerHasard } from '../../hasard/hasard';
 import { lireFigures } from '../../rythme/figures';
-import { Chiffrage, estCompose, Evenement } from '../../rythme/mesure';
+import { Chiffrage, estCompose, Evenement, sonsTenus } from '../../rythme/mesure';
 import { verifierTempos } from '../frappes';
-import { genererRythme, memeRythme, ParamsRythme } from '../rythmes';
+import { genererRythme, ParamsRythme } from '../rythmes';
 import { Generateur } from '../types';
 
 export interface ParamsChoisirRythme extends ParamsRythme {
@@ -27,6 +27,26 @@ export interface ReponseChoisirRythme {
 
 const ESSAIS_DISTRACTEURS = 100;
 
+/** Deux écritures différentes peuvent sonner pareil : deux soupirs et une demi-pause. */
+function sonnentPareil(
+  a: readonly Evenement[],
+  b: readonly Evenement[],
+  chiffrage: Chiffrage,
+): boolean {
+  const [sonsA, sonsB] = [a, b].map((r) => sonsTenus(r, { bpm: 60, chiffrage }));
+  return (
+    sonsA?.length === sonsB?.length &&
+    !!sonsA?.every((s, i) => {
+      const autre = sonsB?.[i];
+      return (
+        !!autre &&
+        Math.abs(s.debutMs - autre.debutMs) < 1 &&
+        Math.abs(s.dureeMs - autre.dureeMs) < 1
+      );
+    })
+  );
+}
+
 /** E5 : on entend un rythme et on choisit son écriture. */
 export const choisirRythme: Generateur<
   ParamsChoisirRythme,
@@ -43,7 +63,8 @@ export const choisirRythme: Generateur<
     const rythmes = [genererRythme(hasard, params)];
     for (let essai = 0; essai < ESSAIS_DISTRACTEURS && rythmes.length < params.choix; essai++) {
       const candidat = genererRythme(hasard, params);
-      if (!rythmes.some((r) => memeRythme(r, candidat))) rythmes.push(candidat);
+      if (!rythmes.some((r) => sonnentPareil(r, candidat, params.chiffrage)))
+        rythmes.push(candidat);
     }
     if (rythmes.length < params.choix) {
       throw new RangeError('Ces figures ne donnent pas assez de rythmes différents.');

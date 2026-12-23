@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { figureDe } from '../../rythme/figures';
-import { chiffrage, decouperEnMesures } from '../../rythme/mesure';
+import { chiffrage, decouperEnMesures, sonsTenus } from '../../rythme/mesure';
 import { memeRythme } from '../rythmes';
 import { choisirRythme, ParamsChoisirRythme } from './choisir-rythme';
 
@@ -27,6 +27,19 @@ describe('choisirRythme.generer', () => {
       places.add(q.bonne);
     }
     expect([...places].sort()).toEqual([0, 1, 2]);
+  });
+
+  it('ne propose jamais deux écritures qui sonnent pareil, sur 1 000 graines', () => {
+    // Deux soupirs ou une demi-pause : l'oreille ne peut pas les départager.
+    const silences: ParamsChoisirRythme = {
+      ...params,
+      figures: ['blanche', 'noire', 'soupir', 'demi-pause'],
+    };
+    for (let graine = 0; graine < 1000; graine++) {
+      const q = choisirRythme.generer(silences, graine);
+      const sons = q.choix.map((r) => JSON.stringify(sonsTenus(r, q)));
+      expect(new Set(sons).size).toBe(q.choix.length);
+    }
   });
 
   it('rejoue la même question pour la même graine', () => {

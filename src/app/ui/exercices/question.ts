@@ -30,7 +30,6 @@ import { Figure, HAUTEUR_RYTHME } from '../../domaine/rythme/figures';
 import {
   dicteeRythmique,
   peutAjouter,
-  sonsDeLaDictee,
   vueDeLaDictee,
 } from '../../domaine/exercices/dictee-rythmique/dictee-rythmique';
 import { frapperRythme } from '../../domaine/exercices/frapper-rythme/frapper-rythme';
@@ -47,7 +46,6 @@ import { POURQUOI } from '../contenu/pourquoi';
 import { hauteurAPosition, positionSurPortee } from '../../domaine/notes/cle';
 import { Alteration, Hauteur, lireNote, NomNote } from '../../domaine/notes/hauteur';
 import {
-  attaques,
   chiffrage,
   Changement,
   Chiffrage,
@@ -56,6 +54,7 @@ import {
   Evenement,
   pulsationDe,
   indicesAttaques,
+  sonsTenus,
 } from '../../domaine/rythme/mesure';
 import {
   dessinDe,
@@ -244,7 +243,6 @@ export function nomComplet(h: Hauteur): string {
 /** Touches : b pour bémol, n pour naturel (bécarre), d ou # pour dièse. */
 const TOUCHES_ALTERATION: Record<string, Alteration> = { b: -1, n: 0, d: 1, '#': 1 };
 
-const DELAI_ECOUTE_S = 0.3;
 const RAFRAICHISSEMENT_MS = 250;
 
 function nombreMesures(
@@ -487,8 +485,7 @@ export class QuestionExercice {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.metronome.arreter();
-      this.ecoute.arreter();
+      this.taire();
       clearInterval(this.minuteur);
     });
     afterNextRender(() => {
@@ -591,7 +588,7 @@ export class QuestionExercice {
     }
     const c = this.choisir();
     if (c) {
-      this.metronome.arreter();
+      this.taire();
       const resultat = choisirRythme.corriger(c, { choix: indice, tempsMs });
       this.emettre(resultat, `C’était l’écriture ${c.bonne + 1}.`);
       return;
@@ -616,7 +613,7 @@ export class QuestionExercice {
     }
     const b = this.partage();
     if (b) {
-      this.metronome.arreter();
+      this.taire();
       const resultat = metre.corriger(b, { reponse: b.choix[indice] as Metre, tempsMs });
       const { nom, aide } = METRE_AFFICHE[b.reponse];
       this.emettre(resultat, `${nom} : ${aide}.`);
@@ -749,16 +746,7 @@ export class QuestionExercice {
 
   protected async ecouterDictee(): Promise<void> {
     const q = this.dictee();
-    if (!q) return;
-    const periodeS = periodeMs(q.bpm) / 1000;
-    const amorce = pulsationDe(q.chiffrage).temps;
-    const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
-    const notes = sonsDeLaDictee(q.rythme, q.bpm, q.chiffrage).map((n) => ({ ...n, midi }));
-    const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
-    this.metronome.programmer(
-      Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
-      amorce,
-    );
+    if (q) await this.jouerRythme(q.rythme, q);
   }
 
   protected placerNoteDictee(position: number): void {
@@ -893,21 +881,25 @@ export class QuestionExercice {
     if (q) await this.jouerRythme(q.rythme, q);
   }
 
-  /** Une mesure de clics, puis le rythme seul. */
+  /** Une mesure de clics, puis le rythme en notes tenues : les silences s'entendent. */
   private async jouerRythme(
     rythme: readonly Evenement[],
     { bpm, chiffrage }: { bpm: number; chiffrage: Chiffrage },
   ): Promise<void> {
-    const contexte = await this.horloge.activer();
-    const debut = contexte.currentTime + DELAI_ECOUTE_S;
     const periodeS = periodeMs(bpm) / 1000;
-    const { temps: amorce, unite } = pulsationDe(chiffrage);
+    const amorce = pulsationDe(chiffrage).temps;
+    const midi = this.ecoute.midiEntendu(HAUTEUR_RYTHME);
+    const notes = sonsTenus(rythme, { bpm, chiffrage }).map((n) => ({ ...n, midi }));
+    const debut = await this.ecoute.jouerTenues(notes, amorce * periodeS);
     this.metronome.programmer(
       Array.from({ length: amorce }, (_, i) => debut + i * periodeS),
       amorce,
     );
-    const instants = attaques(rythme, { bpm, unite, debutMs: amorce * periodeS * 1000 });
-    this.metronome.ajouterNotes(instants.map((ms) => debut + ms / 1000));
+  }
+
+  private taire(): void {
+    this.metronome.arreter();
+    this.ecoute.arreter();
   }
 
   private emettre(resultat: Resultat, explication: string, toujours = false): void {

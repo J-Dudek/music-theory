@@ -9,14 +9,13 @@ import {
   DOUBLE_CROCHE,
   Duree,
   duree,
-  dureeEnMs,
   egales,
   NOIRE,
   pointee,
   RONDE,
   somme,
 } from '../rythme/duree';
-import { chiffrage, Chiffrage, dureeMesure, Evenement, pulsationDe } from '../rythme/mesure';
+import { chiffrage, Chiffrage, dureeMesure, Evenement, SonTenu, sonsTenus } from '../rythme/mesure';
 
 /** Élément XML, débarrassé du DOM. */
 export interface Noeud {
@@ -412,20 +411,6 @@ export function enchainer(liste: readonly Passage[], ecartees: readonly number[]
 export function sonsDuPassage(
   passage: Pick<Passage, 'evenements' | 'chiffrage'>,
   bpm: number,
-): { hauteur: Hauteur; debutMs: number; dureeMs: number }[] {
-  const tempo = { bpm, unite: pulsationDe(passage.chiffrage).unite };
-  const sons: { hauteur: Hauteur; debutMs: number; dureeMs: number }[] = [];
-  let instantMs = 0;
-  let prolongee = false;
-  for (const e of passage.evenements) {
-    const dureeMs = dureeEnMs(e.duree, tempo);
-    if (e.type === 'note') {
-      const derniere = sons.at(-1);
-      if (prolongee && derniere) derniere.dureeMs += dureeMs;
-      else sons.push({ hauteur: e.hauteur, debutMs: instantMs, dureeMs });
-      prolongee = e.lieeASuivante === true;
-    }
-    instantMs += dureeMs;
-  }
-  return sons;
+): SonTenu[] {
+  return sonsTenus(passage.evenements, { bpm, chiffrage: passage.chiffrage });
 }
