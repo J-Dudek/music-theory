@@ -34,6 +34,7 @@
               "node_modules/design-j6n/theme.css",
               "src/styles.css"
             ],
+            "externalDependencies": ["mqtt"],
             "allowedCommonJsDependencies": [
               "base64-js",
               "buffer",
