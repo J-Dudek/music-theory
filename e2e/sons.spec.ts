@@ -64,10 +64,9 @@ test('sans les fichiers de sons, la synthèse prend le relais', async ({ page })
 
 test('répondre pendant le chargement des sons annule l’écoute', async ({ page }) => {
   await ecouterLesSons(page);
-  let liberer = () => {};
-  const attente = new Promise<void>((r) => (liberer = r));
+  const attente = Promise.withResolvers<boolean>();
   await page.route('**/sons/*.mp3', async (route) => {
-    await attente;
+    await attente.promise;
     await route.continue();
   });
   await page.goto('/essai/exercices');
@@ -76,7 +75,7 @@ test('répondre pendant le chargement des sons annule l’écoute', async ({ pag
   await page.keyboard.press('2');
   await expect(page.getByRole('status')).toBeVisible();
   const charges = page.waitForResponse('**/sons/trompette-84.mp3');
-  liberer();
+  attente.resolve(true);
   await charges;
   await page.waitForTimeout(500);
   expect(await sonsJoues(page)).toEqual([]);
