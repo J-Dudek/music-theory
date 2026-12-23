@@ -3,6 +3,7 @@ import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
 import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
 import { direDoigte, instrumentDe } from '../../domaine/instruments/instruments';
+import { composerDefi } from '../../domaine/jeux/defi';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
 import { estReprenable } from '../../domaine/seance/deroulement';
@@ -20,6 +21,7 @@ import {
 import { Journal } from '../../infra/stockage/journal';
 import { MODULE_CLE_DE_FA, NIVEAUX, VERSION_CONTENU } from '../../../content/parcours';
 import { AmbianceService } from '../ambiances/ambiance';
+import { Aujourdhui } from './aujourdhui';
 import { DIFFICULTE_AFFICHEE, jourLocal, THEME_AFFICHE } from './libelles';
 
 export type GenreEtape = 'lecon' | 'bilan' | 'defi' | 'revision' | 'libre';
@@ -72,6 +74,7 @@ function etapesDuNiveau(n: NiveauJson, rang: number): Etape[] {
 export class Parcours {
   private readonly journal = inject(Journal);
   private readonly ambiance = inject(AmbianceService);
+  private readonly aujourdhui = inject(Aujourdhui);
 
   readonly niveaux = NIVEAUX;
   /** Toutes les étapes dans l'ordre du parcours. */
@@ -177,9 +180,32 @@ export class Parcours {
     );
   });
 
+  /**
+   * À la mesure de l'élève : ce que lui ont appris les étapes faites avant aujourd'hui, pour que
+   * les questions ne changent pas entre deux essais du même jour. Le premier jour, tout compte.
+   */
+  readonly defiDuJour = computed(() => {
+    const jour = this.aujourdhui.jour();
+    const seances = this.journal.seances();
+    const avant = seances.filter((s) => jourLocal(s.debutMs) < jour);
+    const faites = seancesFaites(avant.length > 0 ? avant : seances);
+    const options = { vitesse: this.vitesse() };
+    const etats = new Map([
+      ...etatParcours(NIVEAUX.map(etapesDe), faites, options),
+      ...etatParcours([etapesDe(MODULE_CLE_DE_FA)], faites, options),
+    ]);
+    const apprises = this.toutes.filter(
+      (e) => !['verrouillee', 'ouverte'].includes(etats.get(e.id) ?? 'verrouillee'),
+    );
+    return composerDefi(
+      jour,
+      apprises.flatMap((e) => e.exercices.map((x) => x.exercice)),
+    );
+  });
+
   private readonly etatsCompetences = computed(() => {
     const { maitrises, derniereVue } = this.bilan();
-    const aujourdhui = jourLocal(Date.now());
+    const aujourdhui = this.aujourdhui.jour();
     return new Map(
       [...maitrises].map(([id, maitrise]) => [
         id,

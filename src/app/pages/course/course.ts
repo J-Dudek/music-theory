@@ -8,7 +8,6 @@ import {
   inject,
   Injector,
   input,
-  linkedSignal,
   OnInit,
   signal,
   viewChild,
@@ -16,15 +15,13 @@ import {
 import { RouterLink } from '@angular/router';
 import type { Question } from '../../domaine/exercices/registre';
 import {
-  defiDuJour,
-  defisReleves,
   DUREE_COURSE_MS,
   idCourse,
   meilleurScore,
-  Partie,
   questionsDeCourse,
   scoreDe,
 } from '../../domaine/jeux/course';
+import { defisReleves, questionsDuDefi } from '../../domaine/jeux/defi';
 import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import { Vibration } from '../../infra/natif/vibration';
@@ -33,12 +30,7 @@ import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { Elan } from '../../ui/composants/fete/elan';
 import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
-import {
-  EPREUVE_AFFICHEE,
-  graineAuHasard,
-  jourLocal,
-  seanceFinie,
-} from '../../ui/contenu/libelles';
+import { graineAuHasard, seanceFinie, VEDETTE_AFFICHEE } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
@@ -50,6 +42,12 @@ const QUESTIONS_CALMES = 8;
 const RAFRAICHISSEMENT_MS = 100;
 /** Dernières secondes, signalées par la couleur ⚙️ */
 const URGENCE_MS = 10_000;
+
+interface Partie {
+  /** Dans le journal : les parties du même jeu partagent leur record. */
+  leconId: string;
+  questions: Generator<Question, never>;
+}
 
 /** Répondre au plus grand nombre de questions en une minute. */
 @Component({
@@ -72,7 +70,7 @@ export class Course implements OnInit {
   protected readonly chronometree = computed(() => this.config().course === 'minute');
   protected readonly guide = computed(() => this.config().guide);
   protected readonly titre = computed(() => (this.defi() ? 'Défi du jour' : 'Course aux notes'));
-  protected readonly epreuve = computed(() => EPREUVE_AFFICHEE[this.partie().reglages.epreuve]);
+  protected readonly vedette = computed(() => VEDETTE_AFFICHEE[this.parcours.defiDuJour().vedette]);
   protected readonly releves = computed(() => defisReleves(this.journal.seances()));
   protected readonly retour = computed(() =>
     this.defi() ? { lien: '/', nom: 'Parcours' } : { lien: '/exercices', nom: 'Autres exercices' },
@@ -80,7 +78,6 @@ export class Course implements OnInit {
   protected readonly questionsCalmes = QUESTIONS_CALMES;
 
   protected readonly phase = signal<'pret' | 'jeu' | 'fin'>('pret');
-  protected readonly partie = linkedSignal(() => this.nouvellePartie());
   /** Meilleur score avant cette partie : c'est lui qu'on essaie de battre. */
   protected readonly record = signal<number | null>(null);
   protected readonly question = signal<Question | null>(null);
@@ -98,7 +95,8 @@ export class Course implements OnInit {
   protected readonly recordBattu = computed(() => this.score() > (this.record() ?? 0));
 
   private readonly resultats = signal<SeanceEnregistree['resultats']>([]);
-  private questions: Generator<Question, never> | null = null;
+  /** Fixée au départ : passer minuit en jouant ne change pas de défi. */
+  private partie: Partie | null = null;
   private debutMs = 0;
   private finA = 0;
   private horloge: ReturnType<typeof setInterval> | undefined;
@@ -111,29 +109,26 @@ export class Course implements OnInit {
   }
 
   ngOnInit(): void {
-    this.record.set(this.lireRecord());
+    this.record.set(this.lireRecord(this.nouvellePartie()));
   }
 
   private nouvellePartie(): Partie {
-    if (this.defi()) return defiDuJour(jourLocal(Date.now()));
+    if (this.defi()) {
+      const defi = this.parcours.defiDuJour();
+      return { leconId: defi.leconId, questions: questionsDuDefi(defi) };
+    }
     const cle = this.parcours.instrument()?.cle ?? 'sol';
-    return {
-      leconId: idCourse(cle),
-      reglages: { epreuve: 'notes', cle },
-      graine: graineAuHasard(),
-    };
+    return { leconId: idCourse(cle), questions: questionsDeCourse(cle, graineAuHasard()) };
   }
 
-  private lireRecord(): number | null {
-    return meilleurScore(this.journal.seances(), this.partie().leconId);
+  private lireRecord({ leconId }: Partie): number | null {
+    return meilleurScore(this.journal.seances(), leconId);
   }
 
   protected commencer(): void {
     this.arreterLesHorloges();
-    const partie = this.nouvellePartie();
-    this.partie.set(partie);
-    this.record.set(this.lireRecord());
-    this.questions = questionsDeCourse(partie.reglages, partie.graine);
+    this.partie = this.nouvellePartie();
+    this.record.set(this.lireRecord(this.partie));
     this.corrections.set([]);
     this.resultats.set([]);
     this.echec.set(false);
@@ -158,7 +153,7 @@ export class Course implements OnInit {
       this.finir();
       return;
     }
-    this.question.set(this.questions?.next().value ?? null);
+    this.question.set(this.partie?.questions.next().value ?? null);
     afterNextRender(() => this.zoneQuestion()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
@@ -189,10 +184,9 @@ export class Course implements OnInit {
   }
 
   private async enregistrer(): Promise<void> {
+    if (!this.partie) return;
     try {
-      await this.journal.ajouter(
-        seanceFinie(this.partie().leconId, this.debutMs, this.resultats()),
-      );
+      await this.journal.ajouter(seanceFinie(this.partie.leconId, this.debutMs, this.resultats()));
     } catch (erreur) {
       console.error(erreur);
       this.echec.set(true);

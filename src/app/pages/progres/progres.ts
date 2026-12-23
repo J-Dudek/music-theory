@@ -6,6 +6,7 @@ import { records } from '../../domaine/progression/records';
 import { joursReussis } from '../../domaine/progression/serie';
 import { SeanceDatee, notesLentes, semainesRecentes } from '../../domaine/progression/statistiques';
 import { Journal } from '../../infra/stockage/journal';
+import { Aujourdhui } from '../../ui/contenu/aujourdhui';
 import { BUT_AFFICHE, jourLocal, libelleCompetence } from '../../ui/contenu/libelles';
 import { Parcours } from '../../ui/contenu/parcours';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
@@ -34,6 +35,7 @@ function secondes(ms: number): string {
 })
 export class Progres {
   private readonly journal = inject(Journal);
+  private readonly aujourdhui = inject(Aujourdhui);
   private readonly parcours = inject(Parcours);
   private readonly ambiance = inject(AmbianceService);
   protected readonly secondes = secondes;
@@ -57,7 +59,7 @@ export class Progres {
   });
 
   protected readonly semaines = computed(() =>
-    semainesRecentes(this.seances(), jourLocal(Date.now()), { semaines: SEMAINES })
+    semainesRecentes(this.seances(), this.aujourdhui.jour(), { semaines: SEMAINES })
       .map((s) => {
         const { jour, mois } = dateCivile(s.lundi);
         return {
@@ -82,7 +84,7 @@ export class Progres {
     const activites = this.journal
       .seances()
       .map((s) => ({ jour: jourLocal(s.debutMs), minutes: s.dureeS / 60 }));
-    const jours = joursReussis(activites, objectif, jourLocal(Date.now()));
+    const jours = joursReussis(activites, objectif, this.aujourdhui.jour());
     return {
       jours,
       ...objectif,
