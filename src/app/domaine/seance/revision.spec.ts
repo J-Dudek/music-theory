@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { competencesDe, ExerciceParametre } from '../exercices/registre';
+import { competencesDe, ExerciceParametre, genererQuestion } from '../exercices/registre';
 import { lireNote } from '../notes/hauteur';
 import { catalogueRevision, composerRevision, EtatCompetence } from './revision';
 
@@ -58,5 +58,54 @@ describe('composerRevision', () => {
 
   it('ne propose rien sans compétence travaillée', () => {
     expect(composerRevision(new Map(), catalogue, { graine: 1 })).toEqual([]);
+  });
+});
+
+describe('catalogueRevision', () => {
+  const notes = ['do3', 'ré3', 'mi3', 'fa3', 'sol3', 'la3', 'si3', 'do4'].map(lireNote);
+  const viser = (exercice: ExerciceParametre, competence: string) =>
+    catalogueRevision([exercice]).get(competence)?.[0] as ExerciceParametre;
+
+  it('resserre aussi le clavier et les doigtés sur la note visée', () => {
+    const clavier: ExerciceParametre = {
+      type: 'clavier',
+      params: { variante: 'vers-clavier', cle: 'sol', notes },
+    };
+    expect(competencesDe(viser(clavier, 'note:fa:65'))).toEqual(['note:fa:65']);
+    const doigte: ExerciceParametre = { type: 'doigte', params: { notes } };
+    for (const id of competencesDe(doigte)) expect(competencesDe(viser(doigte, id))).toEqual([id]);
+  });
+
+  it('entoure la note visée de quelques voisines dans une suite', () => {
+    const suite: ExerciceParametre = {
+      type: 'lire-suite',
+      params: { cle: 'sol', notes, longueur: 8, limiteMs: 20_000 },
+    };
+    const visee = viser(suite, 'note:do:60');
+    expect(competencesDe(visee)).toEqual(['note:do:60', 'note:re:62', 'note:mi:64']);
+  });
+
+  it('garde une dictée jouable, où la note visée peut suivre une voisine', () => {
+    const dictee: ExerciceParametre = {
+      type: 'dictee-notes',
+      params: { cle: 'sol', notes, longueur: 3, sautMax: 1, positions: { min: -2, max: 8 } },
+    };
+    const visee = viser(dictee, 'note:do:72');
+    expect(competencesDe(visee)).toEqual(['note:si:71', 'note:do:72']);
+    for (let graine = 0; graine < 1000; graine++) genererQuestion(visee, graine);
+  });
+
+  it('laisse la dictée entière quand la note visée n’a pas de voisine', () => {
+    const dictee: ExerciceParametre = {
+      type: 'dictee-notes',
+      params: {
+        cle: 'sol',
+        notes: ['do3', 'ré3', 'sol3'].map(lireNote),
+        longueur: 2,
+        sautMax: 1,
+        positions: { min: -2, max: 8 },
+      },
+    };
+    expect(viser(dictee, 'note:sol:67')).toEqual(dictee);
   });
 });

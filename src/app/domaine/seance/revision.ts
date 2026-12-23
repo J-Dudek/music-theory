@@ -1,5 +1,8 @@
 import { competencesDe, ExerciceParametre } from '../exercices/registre';
 import { competenceNote } from '../exercices/competences';
+import { competenceDoigte } from '../instruments/trompette';
+import { Cle, positionSurPortee } from '../notes/cle';
+import { Hauteur } from '../notes/hauteur';
 import { creerHasard, Hasard } from '../hasard/hasard';
 import { estMaitrisee, poidsTirage } from '../progression/maitrise';
 import { ExerciceDeLecon } from './composer';
@@ -16,20 +19,58 @@ export const QUESTIONS_REVISION = 10;
 /** Trop longs pour une révision de cinq minutes. */
 const EXCLUS: ReadonlySet<ExerciceParametre['type']> = new Set(['lire-melodie']);
 
-/** Un exercice de lecture se resserre sur la note (ou la ligne) visée ; les autres restent tels quels. */
+/** Notes gardées autour de celle visée quand l'exercice en demande plusieurs ⚙️ */
+const VOISINES = 2;
+
+/** Un exercice se resserre sur ce qu'il doit entraîner, quand ses paramètres le permettent. */
 function cible(exercice: ExerciceParametre, competence: string): ExerciceParametre {
-  if (exercice.type === 'toucher-ligne') {
-    const genres = exercice.params.genres.filter((g) => `portee:${g}s` === competence);
-    return genres.length === 0 ? exercice : { type: exercice.type, params: { genres } };
+  switch (exercice.type) {
+    case 'toucher-ligne': {
+      const genres = exercice.params.genres.filter((g) => `portee:${g}s` === competence);
+      return genres.length === 0 ? exercice : { type: exercice.type, params: { genres } };
+    }
+    case 'doigte': {
+      const notes = exercice.params.notes.filter((n) => competenceDoigte(n) === competence);
+      return notes.length === 0 ? exercice : { type: exercice.type, params: { notes } };
+    }
+    case 'nommer-note':
+    case 'placer-note':
+    case 'clavier': {
+      const { cle, notes: toutes } = exercice.params;
+      const notes = toutes.filter((n) => competenceNote(n, cle) === competence);
+      // Les trois types partagent `notes` : seul ce champ change.
+      return notes.length === 0
+        ? exercice
+        : ({ ...exercice, params: { ...exercice.params, notes } } as ExerciceParametre);
+    }
+    case 'lire-suite': {
+      const notes = autour(exercice.params, competence, VOISINES);
+      return notes.length < 2
+        ? exercice
+        : { type: exercice.type, params: { ...exercice.params, notes } };
+    }
+    case 'dictee-notes': {
+      // Au-delà du saut permis, une voisine ne pourrait pas mener à la note visée.
+      const notes = autour(exercice.params, competence, exercice.params.sautMax);
+      return notes.length < 2
+        ? exercice
+        : { type: exercice.type, params: { ...exercice.params, notes } };
+    }
+    default:
+      return exercice;
   }
-  if (exercice.type !== 'nommer-note' && exercice.type !== 'placer-note') return exercice;
-  const notes = exercice.params.notes.filter(
-    (n) => competenceNote(n, exercice.params.cle) === competence,
-  );
-  if (notes.length === 0) return exercice;
-  return exercice.type === 'nommer-note'
-    ? { type: exercice.type, params: { ...exercice.params, notes } }
-    : { type: exercice.type, params: { ...exercice.params, notes } };
+}
+
+/** La note visée et celles à `ecart` positions au plus ; rien si elle n'y est pas. */
+function autour(
+  { notes, cle }: { notes: readonly Hauteur[]; cle: Cle },
+  competence: string,
+  ecart: number,
+): Hauteur[] {
+  const visee = notes.find((n) => competenceNote(n, cle) === competence);
+  if (!visee) return [];
+  const centre = positionSurPortee(visee, cle);
+  return notes.filter((n) => Math.abs(positionSurPortee(n, cle) - centre) <= ecart);
 }
 
 /** Pour chaque compétence, les exercices déjà rencontrés qui l'entraînent. */
