@@ -125,6 +125,146 @@
           "orders": ["ASC"]
         }
       ]
+    },
+    {
+      "$id": "joueurs",
+      "$permissions": [],
+      "databaseId": "solfa",
+      "name": "joueurs",
+      "enabled": true,
+      "rowSecurity": false,
+      "columns": [
+        {
+          "key": "surnom",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 64,
+          "default": null
+        },
+        {
+          "key": "niveau",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "etapes",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "cleDeFa",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "jour",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "essais",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "pointsJour",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "semaine",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "pointsSemaine",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "pointsTotal",
+          "type": "integer",
+          "required": true,
+          "array": false,
+          "default": null
+        }
+      ],
+      "indexes": [
+        {
+          "key": "surnom_unique",
+          "type": "unique",
+          "columns": ["surnom"],
+          "orders": ["ASC"]
+        },
+        {
+          "key": "par_total",
+          "type": "key",
+          "columns": ["pointsTotal"],
+          "orders": ["DESC"]
+        },
+        {
+          "key": "par_semaine",
+          "type": "key",
+          "columns": ["semaine", "pointsSemaine"],
+          "orders": ["ASC", "DESC"]
+        },
+        {
+          "key": "par_niveau",
+          "type": "key",
+          "columns": ["niveau", "pointsTotal"],
+          "orders": ["ASC", "DESC"]
+        }
+      ]
+    },
+    {
+      "$id": "parties",
+      "$permissions": [],
+      "databaseId": "solfa",
+      "name": "parties",
+      "enabled": true,
+      "rowSecurity": false,
+      "columns": [
+        {
+          "key": "jeton",
+          "type": "varchar",
+          "required": true,
+          "array": false,
+          "size": 36,
+          "default": null
+        },
+        {
+          "key": "debutMs",
+          "type": "bigint",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "questions",
+          "type": "mediumtext",
+          "required": true,
+          "array": false,
+          "default": null
+        }
+      ],
+      "indexes": []
     }
   ],
   "functions": [
@@ -142,6 +282,21 @@
       "entrypoint": "src/main.js",
       "commands": "npm install --omit=dev",
       "path": "functions/supprimer-compte"
+    },
+    {
+      "$id": "classement",
+      "name": "classement",
+      "runtime": "node-22",
+      "execute": ["users"],
+      "events": [],
+      "scopes": ["rows.read", "rows.write"],
+      "schedule": "",
+      "timeout": 15,
+      "enabled": true,
+      "logging": false,
+      "entrypoint": "dist/main.js",
+      "commands": "npm install --omit=dev",
+      "path": "functions/classement"
     }
   ]
 }

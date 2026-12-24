@@ -15,6 +15,7 @@ import {
 } from '../../domaine/seance/entrainement';
 import { Journal } from '../../infra/stockage/journal';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { Classement } from '../../ui/contenu/classement';
 import { Icone } from '../../ui/composants/icone/icone';
 import { DIFFICULTE_AFFICHEE, THEME_AFFICHE } from '../../ui/contenu/libelles';
 import { NOTES_POUR_JOUER, Parcours } from '../../ui/contenu/parcours';
@@ -26,7 +27,7 @@ const NOMBRE_PAR_DEFAUT: Nombre = 10;
   selector: 'app-entrainement',
   imports: [FormsModule, Icone, RouterLink],
   templateUrl: './entrainement.html',
-  styleUrls: ['../page.css', './entrainement.css'],
+  styleUrls: ['../page.css', '../segments.css', './entrainement.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Entrainement {
@@ -71,6 +72,7 @@ export class Entrainement {
     });
   });
 
+  protected readonly classementPropose = inject(Classement).possible;
   protected readonly courseProposee = computed(() => this.ambiance.config().course === 'minute');
   protected readonly record = computed(() =>
     meilleurScore(this.journal.seances(), idCourse(this.parcours.instrument()?.cle ?? 'sol')),

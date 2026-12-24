@@ -3,6 +3,7 @@ import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
 import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
 import { direDoigte, instrumentDe } from '../../domaine/instruments/instruments';
+import type { Progression } from '../../domaine/jeux/classement';
 import { composerDefi } from '../../domaine/jeux/defi';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
 import { ExerciceDeLecon } from '../../domaine/seance/composer';
@@ -184,7 +185,7 @@ export class Parcours {
    * À la mesure de l'élève : ce que lui ont appris les étapes faites avant aujourd'hui, pour que
    * les questions ne changent pas entre deux essais du même jour. Le premier jour, tout compte.
    */
-  readonly defiDuJour = computed(() => {
+  private readonly apprises = computed(() => {
     const jour = this.aujourdhui.jour();
     const seances = this.journal.seances();
     const avant = seances.filter((s) => jourLocal(s.debutMs) < jour);
@@ -194,13 +195,29 @@ export class Parcours {
       ...etatParcours(NIVEAUX.map(etapesDe), faites, options),
       ...etatParcours([etapesDe(MODULE_CLE_DE_FA)], faites, options),
     ]);
-    const apprises = this.toutes.filter(
-      (e) => !['verrouillee', 'ouverte'].includes(etats.get(e.id) ?? 'verrouillee'),
+    return new Set(
+      this.toutes
+        .filter((e) => !['verrouillee', 'ouverte'].includes(etats.get(e.id) ?? 'verrouillee'))
+        .map((e) => e.id),
     );
-    return composerDefi(
-      jour,
-      apprises.flatMap((e) => e.exercices.map((x) => x.exercice)),
-    );
+  });
+
+  readonly defiDuJour = computed(() =>
+    composerDefi(
+      this.aujourdhui.jour(),
+      this.toutes
+        .filter((e) => this.apprises().has(e.id))
+        .flatMap((e) => e.exercices.map((x) => x.exercice)),
+    ),
+  );
+
+  /** Où l'élève en est, pour que l'arbitre du classement pose des questions à son niveau. */
+  readonly progression = computed<Progression>(() => {
+    const suite = (etapes: readonly Etape[]) => {
+      const rang = etapes.findIndex((e) => !this.apprises().has(e.id));
+      return rang === -1 ? etapes.length : rang;
+    };
+    return { etapes: suite(this.etapes), cleDeFa: suite(this.etapesModule) };
   });
 
   private readonly etatsCompetences = computed(() => {

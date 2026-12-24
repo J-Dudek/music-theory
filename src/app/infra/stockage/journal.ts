@@ -79,6 +79,8 @@ export class Journal {
   readonly enCours = computed<SeanceEnCours | null>(
     () => this.commencees().find((s) => s.profilId === this.profil().id) ?? null,
   );
+  /** Faux sur le profil d'un enfant : le compte n'est pas le sien. */
+  readonly parTitulaire = computed(() => this.profil().id === PROFIL_LOCAL);
   readonly vide = computed(() => this.seances().length === 0);
 
   nombreSeances(profilId: string): number {

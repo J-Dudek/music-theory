@@ -1,0 +1,77 @@
+:host {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reglages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-4) var(--j6n-space-6);
+}
+
+.bloc {
+  display: grid;
+  gap: var(--j6n-space-4);
+  justify-items: start;
+}
+
+.bloc h2 {
+  font-size: var(--j6n-text-lg);
+}
+
+.bloc .j6n-btn {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
+}
+
+.tableau {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.tableau th {
+  padding: var(--j6n-space-2);
+  color: var(--j6n-text-muted);
+  font-size: var(--j6n-text-sm);
+  text-align: start;
+}
+
+.tableau td {
+  padding: var(--j6n-space-2);
+  border-block-start: var(--j6n-border-width) solid var(--j6n-border);
+}
+
+.tableau .nombre {
+  text-align: end;
+}
+
+.rang,
+.points {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.surnom {
+  display: block;
+  font-weight: 600;
+}
+
+.detail {
+  font-size: var(--j6n-text-sm);
+}
+
+.est-moi td {
+  background: var(--j6n-accent-soft);
+}
+
+.est-moi .detail {
+  color: inherit;
+}
+
+.est-a-part td {
+  border-block-start: 2px dashed var(--j6n-border);
+}

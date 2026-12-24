@@ -67,6 +67,15 @@
       </span>
     </a>
   }
+  @if (classementPropose()) {
+    <a class="theme theme--jeu" routerLink="/classement">
+      <span class="theme__icone"><app-icone nom="classement" /></span>
+      <span class="theme__texte">
+        <span class="theme__titre">Classement</span>
+        <span class="theme__detail">Tes défis du jour face aux autres joueurs, si tu veux.</span>
+      </span>
+    </a>
+  }
 </div>
 
 <ul class="themes">

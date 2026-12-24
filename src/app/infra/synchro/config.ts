@@ -12,4 +12,5 @@ export const APPWRITE = {
   tableSeances: 'seances',
   tableProfils: 'profils',
   fonctionSuppression: 'supprimer-compte',
+  fonctionClassement: 'classement',
 } as const;

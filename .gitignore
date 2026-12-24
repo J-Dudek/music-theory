@@ -2,6 +2,7 @@
 
 # Compiled output
 /dist
+/appwrite/functions/classement/dist/
 /tmp
 /out-tsc
 /bazel-out
