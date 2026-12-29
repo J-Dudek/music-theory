@@ -1,3 +1,4 @@
+import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Profil, SeanceStockee } from './base';
 
 export const FORMAT_SAUVEGARDE = 'solfa';
@@ -23,7 +24,8 @@ const entre = (v: unknown, min: number, max: number): boolean =>
 const competenceValide = (v: unknown): boolean =>
   estObjet(v) && typeof v['id'] === 'string' && typeof v['reussi'] === 'boolean';
 
-function seanceValide(v: unknown): v is SeanceStockee {
+/** Le même contrôle pour un fichier importé et pour ce qui vient du serveur. */
+export function seanceValide(v: unknown): v is SeanceEnregistree {
   return (
     estObjet(v) &&
     typeof v['id'] === 'string' &&

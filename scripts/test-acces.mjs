@@ -57,6 +57,7 @@ async function creerCompte(nom) {
 }
 
 const comptes = [];
+const intruses = [];
 try {
   const a = await creerCompte('A');
   const b = await creerCompte('B');
@@ -218,6 +219,33 @@ try {
     donneB.statut >= 400,
     `${donneB.statut}`,
   );
+  // Montrer une ligne à tous reste permis : l'application reconnaît les siennes au droit de lecture
+  // du compte. Essayé sur « profils », que personne ne lit sans en être le propriétaire désigné.
+  const intruseId = randomUUID();
+  intruses.push(intruseId);
+  const intruse = await appel(lignes('profils'), {
+    methode: 'POST',
+    session: b.session,
+    corps: {
+      rowId: intruseId,
+      data: { modifieLe: 1, donnees: '{}', proprietaire: a.id },
+      permissions: ['read("users")'],
+    },
+  });
+  const vueParA = await appel(`${lignes('profils')}/${intruseId}`, { session: a.session });
+  verifier(
+    `Une ligne de B montrée à tous (${intruse.statut}) ne porte pas le droit de lecture de A`,
+    intruse.statut >= 400 ||
+      (Array.isArray(vueParA.corps.$permissions) &&
+        !vueParA.corps.$permissions.includes(`read("user:${a.id}")`)),
+    `${intruse.statut} ${JSON.stringify(vueParA.corps)}`,
+  );
+  const relue = await appel(`${lignes('seances')}/${seanceId}`, { session: a.session });
+  verifier(
+    'La séance de A porte son droit de lecture',
+    relue.corps.$permissions?.includes(`read("user:${a.id}")`),
+    JSON.stringify(relue.corps),
+  );
   const anonyme = await appel(lignes('seances'));
   verifier(
     'Sans session, rien n’est lisible',
@@ -307,6 +335,9 @@ try {
   console.error(e);
   echecs++;
 } finally {
+  for (const id of intruses) {
+    await appel(`${lignes('profils')}/${id}`, { methode: 'DELETE', cle: CLE });
+  }
   for (const { id } of comptes) {
     const rows = await appel(
       `${lignes('seances')}?queries[]=${encodeURIComponent(JSON.stringify({ method: 'equal', attribute: 'proprietaire', values: [id] }))}`,
