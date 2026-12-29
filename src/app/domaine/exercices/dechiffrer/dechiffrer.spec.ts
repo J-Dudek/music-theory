@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { alterationDeLArmure, Armure } from '../../notes/armure';
 import { positionSurPortee } from '../../notes/cle';
 import { Hauteur, lireNote } from '../../notes/hauteur';
-import { chiffrage, decouperEnMesures } from '../../rythme/mesure';
+import { chiffrage, decouperEnMesures, Evenement } from '../../rythme/mesure';
 import { lireMelodie } from '../lire-melodie/lire-melodie';
 import { dechiffrer, gammeEntre, ParamsDechiffrer } from './dechiffrer';
 
@@ -17,8 +17,11 @@ const base: ParamsDechiffrer = {
   sautMax: 3,
   tempos: [60],
 };
-const hauteurs = (p: ParamsDechiffrer, graine: number): Hauteur[] =>
-  dechiffrer.generer(p, graine).evenements.flatMap((e) => (e.type === 'note' ? [e.hauteur] : []));
+const hauteurs = ({ evenements }: { evenements: readonly Evenement[] }): Hauteur[] =>
+  evenements.flatMap((e) => (e.type === 'note' ? [e.hauteur] : []));
+
+/** Des milliers de mélodies vérifiées : long quand la machine est chargée. */
+const DELAI_MS = 30_000;
 
 describe('gammeEntre', () => {
   it('donne toutes les notes de l’ambitus, altérées par l’armure', () => {
@@ -29,41 +32,45 @@ describe('gammeEntre', () => {
 });
 
 describe('dechiffrer', () => {
-  it('compose une mélodie chantable qui finit sur la tonique, sur 1 000 graines', () => {
-    const cas: { armure: Armure; mode: 'majeur' | 'mineur'; tonique: string }[] = [
-      { armure: 0, mode: 'majeur', tonique: 'do' },
-      { armure: 0, mode: 'mineur', tonique: 'la' },
-      { armure: -2, mode: 'majeur', tonique: 'si' },
-      { armure: 1, mode: 'mineur', tonique: 'mi' },
-    ];
-    for (const { armure, mode, tonique } of cas) {
-      const p = { ...base, armure, mode };
-      const differentes = new Set<string>();
-      for (let graine = 0; graine < 1000; graine++) {
-        const q = dechiffrer.generer(p, graine);
-        expect(decouperEnMesures(q.evenements, q.chiffrage)).toMatchObject({ ok: true });
-        const notes = hauteurs(p, graine);
-        const positions = notes.map((n) => positionSurPortee(n, 'sol'));
-        expect(notes.at(-1)?.nom).toBe(tonique);
-        for (const n of notes) {
-          expect(n.alteration).toBe(alterationDeLArmure(n.nom, armure));
-          expect(n.midi).toBeGreaterThanOrEqual(p.ambitus.min.midi);
-          expect(n.midi).toBeLessThanOrEqual(p.ambitus.max.midi);
+  it(
+    'compose une mélodie chantable qui finit sur la tonique, sur 1 000 graines',
+    () => {
+      const cas: { armure: Armure; mode: 'majeur' | 'mineur'; tonique: string }[] = [
+        { armure: 0, mode: 'majeur', tonique: 'do' },
+        { armure: 0, mode: 'mineur', tonique: 'la' },
+        { armure: -2, mode: 'majeur', tonique: 'si' },
+        { armure: 1, mode: 'mineur', tonique: 'mi' },
+      ];
+      for (const { armure, mode, tonique } of cas) {
+        const p = { ...base, armure, mode };
+        const differentes = new Set<string>();
+        for (let graine = 0; graine < 1000; graine++) {
+          const q = dechiffrer.generer(p, graine);
+          expect(decouperEnMesures(q.evenements, q.chiffrage)).toMatchObject({ ok: true });
+          const notes = hauteurs(q);
+          const positions = notes.map((n) => positionSurPortee(n, 'sol'));
+          expect(notes.at(-1)?.nom).toBe(tonique);
+          for (const n of notes) {
+            expect(n.alteration).toBe(alterationDeLArmure(n.nom, armure));
+            expect(n.midi).toBeGreaterThanOrEqual(p.ambitus.min.midi);
+            expect(n.midi).toBeLessThanOrEqual(p.ambitus.max.midi);
+          }
+          const ecarts = positions.slice(1).map((x, i) => Math.abs(x - (positions[i] ?? 0)));
+          for (const e of ecarts) expect(e).toBeLessThanOrEqual(3);
+          // La dernière note s'atteint par une voisine : la phrase se pose.
+          expect(ecarts.at(-1)).toBeLessThanOrEqual(1);
+          // Jamais deux grands sauts de suite, ni trois fois la même note.
+          ecarts.slice(1).forEach((e, i) => {
+            expect(e > 2 && (ecarts[i] ?? 0) > 2).toBe(false);
+            expect(e === 0 && ecarts[i] === 0).toBe(false);
+          });
+          differentes.add(notes.map((n) => n.midi).join());
         }
-        const ecarts = positions.slice(1).map((x, i) => Math.abs(x - (positions[i] ?? 0)));
-        for (const e of ecarts) expect(e).toBeLessThanOrEqual(3);
-        // La dernière note s'atteint par une voisine : la phrase se pose.
-        expect(ecarts.at(-1)).toBeLessThanOrEqual(1);
-        // Jamais deux grands sauts de suite, ni trois fois la même note.
-        ecarts.slice(1).forEach((e, i) => {
-          expect(e > 2 && (ecarts[i] ?? 0) > 2).toBe(false);
-          expect(e === 0 && ecarts[i] === 0).toBe(false);
-        });
-        differentes.add(notes.map((n) => n.midi).join());
+        expect(differentes.size).toBeGreaterThan(900);
       }
-      expect(differentes.size).toBeGreaterThan(900);
-    }
-  });
+    },
+    DELAI_MS,
+  );
 
   it('va à 6/8 aussi, et se rejoue à l’identique avec la même graine', () => {
     const p: ParamsDechiffrer = {

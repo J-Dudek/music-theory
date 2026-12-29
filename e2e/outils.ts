@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 export type Mode = 'Clair' | 'Sombre';
 export type NomAmbiance = 'Enfant' | 'Ado' | 'Adulte';
@@ -161,4 +161,19 @@ export const souffler = (page: Page, midi: number | null) =>
     midi === null ? null : 440 * 2 ** ((midi - 69) / 12),
   );
 
-export const rejouer = (page: Page) => page.evaluate(() => (window as Fenetre).solfaLangue?.());
+/**
+ * Un coup de langue, répété s'il passe entre deux lectures : une machine chargée en saute.
+ * `vu` dit que l'app l'a entendu.
+ */
+export async function rejouer(page: Page, vu: Locator): Promise<void> {
+  await expect(async () => {
+    await page.evaluate(() => (window as Fenetre).solfaLangue?.());
+    await expect(vu).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 10_000 });
+}
+
+/** Le souffle s'arrête, et l'app l'a remarqué : la note suivante sera bien une nouvelle note. */
+export async function seTaire(page: Page): Promise<void> {
+  await souffler(page, null);
+  await expect(page.getByText('Je t’écoute…')).toBeVisible();
+}
