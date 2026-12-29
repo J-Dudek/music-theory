@@ -1,6 +1,6 @@
-import { Armure, signeAffiche, signesDeLaMesure, Signe } from '../../domaine/notes/armure';
-import { Cle, hauteurAPosition } from '../../domaine/notes/cle';
-import { Hauteur } from '../../domaine/notes/hauteur';
+import { Armure, signesDeLaMesure } from '../../domaine/notes/armure';
+import { Cle } from '../../domaine/notes/cle';
+import { Annotation, Symbole } from '../../domaine/rythme/annotations';
 import {
   BLANCHE,
   CROCHE,
@@ -19,14 +19,19 @@ import {
   estCompose,
   Evenement,
 } from '../../domaine/rythme/mesure';
-import { Annotation, Symbole } from '../../domaine/rythme/annotations';
-import { Structure } from '../../domaine/exercices/ordre/ordre';
-import { chargerVexflow, cleVexflow, ModuleVexflow, suivreLeTexte } from './portee-vexflow';
+import { cleVexflow, ModuleVexflow } from './portee-vexflow';
+import {
+  ALTERATION_LARGEUR,
+  ARMURE_VEXFLOW,
+  CHIFFRAGE_LARGEUR,
+  CLE_LARGEUR,
+  CLE_VEXFLOW,
+  MARGE,
+  noteDe,
+  preparer,
+  Surface,
+} from './dessins-surface';
 
-/** Écart entre deux lignes de portée, en unités VexFlow. */
-const INTERLIGNE = 10;
-const MARGE = 4;
-const MARQUES_PX = 36;
 /** Place d'une mesure, en unités VexFlow : un socle, plus un peu par figure. */
 const MESURE_MIN = 30;
 const PAR_EVENEMENT = 24;
@@ -51,192 +56,6 @@ const NUANCE_BRAVURA: Partial<Record<Symbole, string>> = {
   forte: '\uE522',
   fortissimo: '\uE52F',
 };
-
-const CLE_VEXFLOW: Record<Cle, string> = { sol: 'treble', fa: 'bass' };
-
-interface Surface {
-  vf: ModuleVexflow;
-  contexte: ReturnType<InstanceType<ModuleVexflow['Renderer']>['getContext']>;
-  svg: SVGSVGElement;
-}
-
-async function preparer(
-  conteneur: HTMLElement,
-  largeurPx: number,
-  hauteurUnites: number,
-  echelle: number,
-): Promise<Surface> {
-  const vf = await chargerVexflow();
-  conteneur.replaceChildren();
-  const renderer = new vf.Renderer(conteneur as HTMLDivElement, vf.Renderer.Backends.SVG);
-  renderer.resize(largeurPx, Math.ceil(hauteurUnites * echelle));
-  const contexte = renderer.getContext();
-  contexte.scale(echelle, echelle);
-  suivreLeTexte(contexte);
-  const svg = conteneur.querySelector('svg') as SVGSVGElement;
-  svg.setAttribute('aria-hidden', 'true');
-  return { vf, contexte, svg };
-}
-
-const SIGNE_VEXFLOW: Record<Signe, string> = { diese: '#', bemol: 'b', becarre: 'n' };
-const ARMURE_VEXFLOW: Record<Armure, string> = {
-  [-7]: 'Cb',
-  [-6]: 'Gb',
-  [-5]: 'Db',
-  [-4]: 'Ab',
-  [-3]: 'Eb',
-  [-2]: 'Bb',
-  [-1]: 'F',
-  0: 'C',
-  1: 'G',
-  2: 'D',
-  3: 'A',
-  4: 'E',
-  5: 'B',
-  6: 'F#',
-  7: 'C#',
-};
-
-function noteDe(
-  vf: ModuleVexflow,
-  h: Hauteur,
-  cle: Cle,
-  duree: string,
-  signe: Signe | null = signeAffiche(h, 0),
-) {
-  const note = new vf.StaveNote({ keys: [cleVexflow(h)], duration: duree, clef: CLE_VEXFLOW[cle] });
-  if (signe) note.addModifier(new vf.Accidental(SIGNE_VEXFLOW[signe]), 0);
-  return note;
-}
-
-/** Place d'une ronde isolée, en unités VexFlow. */
-const NOTE_MIN = 42;
-const CLE_LARGEUR = 40;
-const CHIFFRAGE_LARGEUR = 25;
-const ALTERATION_LARGEUR = 11;
-
-/**
- * Quelques notes isolées (rondes) sur une portée, sans chiffrage : à lire, pas à toucher.
- * Si elles ne tiennent pas sur une ligne, elles continuent sur la suivante.
- */
-export async function dessinerNotes(
-  conteneur: HTMLElement,
-  hauteurs: readonly Hauteur[],
-  {
-    cle,
-    largeurPx,
-    echelle,
-    armure = 0,
-  }: { cle: Cle; largeurPx: number; echelle: number; armure?: Armure },
-): Promise<(SVGElement | null)[]> {
-  const largeur = largeurPx / echelle;
-  const parLigne = Math.max(
-    1,
-    Math.min(
-      hauteurs.length,
-      Math.floor(
-        (largeur - 2 * MARGE - CLE_LARGEUR - ALTERATION_LARGEUR * Math.abs(armure)) / NOTE_MIN,
-      ),
-    ),
-  );
-  const lignes = Math.max(1, Math.ceil(hauteurs.length / parLigne));
-  const hauteurLigne = 110;
-  const { vf, contexte } = await preparer(
-    conteneur,
-    largeurPx,
-    lignes * hauteurLigne + 20,
-    echelle,
-  );
-  const elements: (SVGElement | null)[] = [];
-  for (let ligne = 0; ligne < lignes; ligne++) {
-    const portee = new vf.Stave(MARGE, 15 + ligne * hauteurLigne, largeur - 2 * MARGE).addClef(
-      CLE_VEXFLOW[cle],
-    );
-    if (armure !== 0) portee.addKeySignature(ARMURE_VEXFLOW[armure]);
-    portee.setContext(contexte).draw();
-    const notes = hauteurs
-      .slice(ligne * parLigne, (ligne + 1) * parLigne)
-      .map((h) => noteDe(vf, h, cle, 'w', signeAffiche(h, armure)));
-    if (notes.length === 0) continue;
-    vf.Formatter.FormatAndDraw(contexte, portee, notes);
-    elements.push(...notes.map((n) => n.getSVGElement() ?? null));
-  }
-  return elements;
-}
-
-export interface PositionDessinee {
-  position: number;
-  /** Centre de la position, en pixels CSS depuis le haut du dessin. */
-  yPx: number;
-}
-
-/**
- * Portée vide dont chaque ligne et interligne se touche. Les positions hors de la portée
- * ont un repère de ligne supplémentaire, en pointillés.
- */
-export async function dessinerPositions(
-  conteneur: HTMLElement,
-  {
-    cle,
-    min,
-    max,
-    largeurPx,
-    echelle,
-    note,
-    avecCle = true,
-  }: {
-    cle: Cle;
-    min: number;
-    max: number;
-    largeurPx: number;
-    echelle: number;
-    note?: number;
-    avecCle?: boolean;
-  },
-): Promise<PositionDessinee[]> {
-  // Juste la place de la portée, de sa clé et des positions à toucher : sur un téléphone,
-  // tout doit tenir à l'écran sans défiler.
-  const haut = Math.max(max, 8);
-  const bas = Math.min(min, avecCle ? -2 : 0);
-  // y(p) = y0 + 80 - 5p : la 1re ligne (p = 0) est 4 interlignes sous la ligne du haut.
-  const y0 = (INTERLIGNE / 2) * (haut + 1) - 8 * INTERLIGNE;
-  const yDe = (p: number) => y0 + 8 * INTERLIGNE - (INTERLIGNE / 2) * p;
-  const hauteur = yDe(bas) + INTERLIGNE / 2;
-  const largeur = largeurPx / echelle;
-  const { vf, contexte, svg } = await preparer(conteneur, largeurPx, hauteur, echelle);
-  // Place à droite pour les marques ✓ et ✗, hors de la portée.
-  const portee = new vf.Stave(1, y0, largeur - 2 - MARQUES_PX / echelle);
-  // Clé réduite : à cette échelle, une clé normale couvrirait la moitié des positions.
-  if (avecCle) portee.addClef(CLE_VEXFLOW[cle], 'small');
-  portee.setContext(contexte).draw();
-
-  const debut = portee.getNoteStartX();
-  const milieu = (debut + portee.getX() + portee.getWidth()) / 2;
-  for (let p = min; p <= max; p++) {
-    if (p % 2 !== 0 || (p >= 0 && p <= 8)) continue;
-    const repere = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    repere.setAttribute('class', 'repere-ligne');
-    repere.setAttribute('x1', String(milieu - 1.3 * INTERLIGNE));
-    repere.setAttribute('x2', String(milieu + 1.3 * INTERLIGNE));
-    repere.setAttribute('y1', String(yDe(p)));
-    repere.setAttribute('y2', String(yDe(p)));
-    svg.appendChild(repere);
-  }
-  if (note !== undefined) {
-    const groupe = contexte.openGroup('note-placee') as SVGGElement;
-    vf.Formatter.FormatAndDraw(contexte, portee, [
-      noteDe(vf, hauteurAPosition(note, cle), cle, 'w'),
-    ]);
-    contexte.closeGroup();
-    // Sur une portée étroite, VexFlow déborde : on centre la note entre la clé et la fin.
-    const { x, width } = groupe.getBBox();
-    groupe.setAttribute('transform', `translate(${milieu - x - width / 2} 0)`);
-  }
-
-  const positions: PositionDessinee[] = [];
-  for (let p = max; p >= min; p--) positions.push({ position: p, yPx: yDe(p) * echelle });
-  return positions;
-}
 
 /** Une note de triolet s'écrit comme la croche dont elle prend la place à trois contre deux. */
 function ecrite(d: Duree): Duree {
@@ -504,46 +323,6 @@ function dessinerLegato(
     const derniere = ici.at(-1);
     if (premiere instanceof vf.StaveNote && derniere instanceof vf.StaveNote && ici.length > 1) {
       new vf.Curve(premiere, derniere, {}).setContext(contexte).draw();
-    }
-  }
-}
-
-export const LETTRES_MESURES = ['A', 'B', 'C', 'D'] as const;
-
-/** Des mesures vides, repérées par une lettre, avec leurs barres de reprise. */
-export async function dessinerStructure(
-  conteneur: HTMLElement,
-  { mesures, reprise, volta, fin }: Structure,
-  { largeurPx, echelle }: { largeurPx: number; echelle: number },
-): Promise<void> {
-  const { vf, contexte } = await preparer(conteneur, largeurPx, 150, echelle);
-  const largeur = (largeurPx / echelle - 2 * MARGE) / mesures;
-  const texte = (contenu: string, x: number, y: number, taille: number, part: number) => {
-    contexte.save();
-    contexte.setFont('sans-serif', taille, 'bold');
-    // La largeur dépend de la police du système : on la mesure avant de placer le texte.
-    contexte.fillText(contenu, x - part * contexte.measureText(contenu).width, y);
-    contexte.restore();
-  };
-  for (let i = 0; i < mesures; i++) {
-    const portee = new vf.Stave(MARGE + i * largeur, 25, largeur);
-    // Depuis le début du morceau, l'usage est de ne pas écrire de barre d'ouverture.
-    if (reprise && i === reprise.de && i > 0) portee.setBegBarType(vf.BarlineType.REPEAT_BEGIN);
-    if (reprise && i === reprise.a) portee.setEndBarType(vf.BarlineType.REPEAT_END);
-    else if (i === mesures - 1) portee.setEndBarType(vf.BarlineType.END);
-    else if (i === fin) portee.setEndBarType(vf.BarlineType.DOUBLE);
-    if (volta && reprise && i === reprise.a) {
-      portee.setVoltaType(vf.VoltaType.BEGIN_END, '1.', 15);
-    }
-    if (volta && reprise && i === reprise.a + 1) {
-      portee.setVoltaType(vf.VoltaType.BEGIN_END, '2.', 15);
-    }
-    portee.setContext(contexte).draw();
-    const droite = MARGE + (i + 1) * largeur;
-    texte(LETTRES_MESURES[i] ?? '', droite - largeur / 2, portee.getYForLine(4) + 28, 16, 0.5);
-    if (i === fin) texte('Fine', droite, portee.getYForLine(0) - 8, 11, 1);
-    if (fin !== undefined && i === mesures - 1) {
-      texte('D.C. al Fine', droite, portee.getYForLine(0) - 8, 11, 1);
     }
   }
 }

@@ -12,7 +12,7 @@ import {
 import { Annotation } from '../../../domaine/rythme/annotations';
 import { Duree } from '../../../domaine/rythme/duree';
 import { Changement, Chiffrage, Evenement } from '../../../domaine/rythme/mesure';
-import { dessinerRythme } from '../../../infra/partition/dessins';
+import { dessinerRythme } from '../../../infra/partition/dessins-rythme';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';

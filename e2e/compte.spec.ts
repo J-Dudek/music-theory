@@ -1,5 +1,5 @@
 import { expect, test } from './test';
-import { allerAuBilan, capturer, regler } from './outils';
+import { allerAuBilan, capturer, compterLignes, regler } from './outils';
 
 test.describe('compte facultatif', () => {
   test('sans compte, l’application ne contacte jamais le serveur', async ({ page }) => {
@@ -54,6 +54,45 @@ test.describe('compte facultatif', () => {
     await page.goto('/connexion?userId=u1&secret=abc&expire=2099-01-01');
     await expect(page.getByText('C’est fait')).toBeVisible();
     expect(page.url()).not.toContain('secret');
+  });
+
+  test('la synchro ignore ce qu’un autre compte montre à tous, sans se bloquer', async ({
+    page,
+  }) => {
+    const resultats = JSON.stringify([
+      { type: 'nommer-note', resultat: { score: 1, competences: [] } },
+    ]);
+    const ligne = (id: string, droits: string[], contenu = resultats) => ({
+      $id: id,
+      $permissions: droits,
+      proprietaire: 'u1',
+      leconId: 'n0-u1-l1',
+      debutMs: 1_000,
+      dureeS: 60,
+      versionContenu: 1,
+      resultats: contenu,
+    });
+    const miens = ['read("user:u1")', 'delete("user:u1")'];
+    const rows = [
+      ligne('intruse', ['read("users")']),
+      ligne('illisible', miens, '{abîmé'),
+      ligne('mienne', miens),
+    ];
+    await page.route('https://appwrite.byj6n.fr/**', async (route) => {
+      const r = route.request();
+      const json = (corps: unknown, status = 200) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(corps) });
+      if (r.url().endsWith('/account/sessions/token')) return json({ $id: 's1' }, 201);
+      if (r.url().endsWith('/account')) return json({ $id: 'u1', email: 'julien@example.com' });
+      if (r.method() === 'GET' && /\/seances\/rows(\?|$)/.test(r.url()))
+        return json({ total: rows.length, rows });
+      if (r.method() === 'GET' && /\/rows(\?|$)/.test(r.url())) return json({ total: 0, rows: [] });
+      if (r.method() === 'GET') return json({ code: 404, type: 'row_not_found' }, 404);
+      return json({ $id: 'x' }, 201);
+    });
+    await page.goto('/connexion?userId=u1&secret=abc');
+    await expect(page.getByText('C’est fait')).toBeVisible();
+    await expect.poll(() => compterLignes(page, 'seances')).toBe(1);
   });
 
   test('le code reçu par e-mail connecte l’appareil où on le tape', async ({ page }, info) => {

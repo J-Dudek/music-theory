@@ -13,7 +13,8 @@ import {
 } from 'appwrite';
 import type { DemandeClassement } from '../../domaine/jeux/classement';
 import { APPWRITE } from './config';
-import { Distant, ProfilEnfantEnLigne, ProfilEnLigne, SeanceSynchro } from './synchroniser';
+import { estReservee, LigneSeance, lireSeances } from './lignes';
+import { Distant, ProfilEnfantEnLigne, ProfilEnLigne } from './synchroniser';
 
 const PAR_PAGE = 100;
 
@@ -26,17 +27,6 @@ export interface DemandeConnexion {
 /** Ce que porte un lien reçu par e-mail. */
 export interface LienConnexion extends DemandeConnexion {
   secret: string;
-}
-
-interface LigneSeance extends Models.Row {
-  proprietaire: string;
-  leconId: string;
-  debutMs: number;
-  dureeS: number;
-  versionContenu: number;
-  resultats: string;
-  /** Absent pour les séances du titulaire du compte. */
-  profilId?: string | null;
 }
 
 interface LigneProfil extends Models.Row {
@@ -149,7 +139,7 @@ export class ServeurAppwrite {
   async effacerProfilEnfant(id: string): Promise<void> {
     const base = { databaseId: APPWRITE.base };
     for (;;) {
-      const { rows } = await this.tables.listRows<LigneSeance>({
+      const { rows } = await this.tables.listRows<LigneSeance & Models.Row>({
         ...base,
         tableId: APPWRITE.tableSeances,
         queries: [Query.equal('profilId', id), Query.limit(PAR_PAGE)],
@@ -170,34 +160,32 @@ export class ServeurAppwrite {
     const proprietaire = Role.user(utilisateurId);
     const base = { databaseId: APPWRITE.base };
     return {
-      seancesDepuis: async (curseur) => {
-        const seances: SeanceSynchro[] = [];
-        let dernier = curseur;
-        for (;;) {
-          const { rows } = await this.tables.listRows<LigneSeance>({
-            ...base,
-            tableId: APPWRITE.tableSeances,
-            queries: [
-              Query.orderAsc('$sequence'),
-              Query.limit(PAR_PAGE),
-              ...(dernier === null ? [] : [Query.cursorAfter(dernier)]),
-            ],
-          });
-          for (const r of rows) {
-            seances.push({
-              id: r.$id,
-              leconId: r.leconId,
-              debutMs: r.debutMs,
-              dureeS: r.dureeS,
-              versionContenu: r.versionContenu,
-              resultats: JSON.parse(r.resultats),
-              profilId: r.profilId ?? null,
-            });
-          }
-          dernier = rows.at(-1)?.$id ?? dernier;
-          if (rows.length < PAR_PAGE) return { seances, curseur: dernier };
-        }
-      },
+      seancesDepuis: (curseur) =>
+        lireSeances(
+          {
+            parPage: PAR_PAGE,
+            page: async (apres) => {
+              try {
+                const { rows } = await this.tables.listRows<LigneSeance & Models.Row>({
+                  ...base,
+                  tableId: APPWRITE.tableSeances,
+                  queries: [
+                    Query.equal('proprietaire', utilisateurId),
+                    Query.orderAsc('$sequence'),
+                    Query.limit(PAR_PAGE),
+                    ...(apres === null ? [] : [Query.cursorAfter(apres)]),
+                  ],
+                });
+                return rows;
+              } catch (e) {
+                if (apres !== null && invalide(e)) return 'curseur-perdu';
+                throw e;
+              }
+            },
+          },
+          utilisateurId,
+          curseur,
+        ),
       envoyer: async (s) => {
         try {
           await this.tables.createRow({
@@ -228,12 +216,13 @@ export class ServeurAppwrite {
       },
       profil: async (): Promise<ProfilEnLigne | null> => {
         try {
-          const { modifieLe, donnees } = await this.tables.getRow<LigneProfil>({
+          const ligne = await this.tables.getRow<LigneProfil>({
             ...base,
             tableId: APPWRITE.tableProfils,
             rowId: utilisateurId,
           });
-          return { modifieLe, donnees };
+          if (!estReservee(ligne, utilisateurId)) return null;
+          return { modifieLe: ligne.modifieLe, donnees: ligne.donnees };
         } catch (e) {
           if (introuvable(e)) return null;
           throw e;
@@ -246,7 +235,9 @@ export class ServeurAppwrite {
             tableId: APPWRITE.tableProfils,
             queries: [Query.equal('proprietaire', utilisateurId), Query.limit(PAR_PAGE)],
           });
-          return rows.map((r) => ({ id: r.$id, modifieLe: r.modifieLe, donnees: r.donnees }));
+          return rows
+            .filter((r) => estReservee(r, utilisateurId))
+            .map((r) => ({ id: r.$id, modifieLe: r.modifieLe, donnees: r.donnees }));
         } catch (e) {
           // Serveur pas encore à jour (colonne absente) : la synchro du titulaire continue.
           if (!invalide(e)) throw e;
