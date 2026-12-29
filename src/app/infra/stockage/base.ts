@@ -5,11 +5,10 @@ import type { ObjectifHebdo } from '../../domaine/progression/serie';
 import type { SeanceEnCours } from '../../domaine/seance/deroulement';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
 import type { Passage } from '../../domaine/partition/musicxml';
+import type { Entendre } from '../audio/timbres';
 import type { Ambiance, ModeCouleur } from '../../ui/ambiances/ambiance';
 
 export type Instrument = 'aucun' | IdInstrument;
-/** Le réglage n'agit que sur le son, jamais sur le nom attendu. */
-export type Entendre = 'piano' | 'instrument';
 
 /** Ce qui motive : rappelé sur la page des progrès, sans effet sur le parcours. */
 export type But = 'aucun' | 'fanfare' | 'enfant' | 'instrument';

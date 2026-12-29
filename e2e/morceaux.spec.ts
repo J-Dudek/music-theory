@@ -217,7 +217,7 @@ test.describe('tes morceaux', () => {
     await installerInstrument(page);
     await page.goto('/reglages');
     await page.getByLabel('Je joue').selectOption({ label: 'De la trompette en si♭' });
-    await expect(page.getByLabel('Je veux entendre')).toBeVisible();
+    await expect(page.getByLabel('Je veux entendre')).toContainText('Mon instrument');
     await page.goto('/morceaux');
     await importer(page, partition('Trompette'));
     await page.getByRole('button', { name: 'Mesures 1 à 4', exact: true }).click();

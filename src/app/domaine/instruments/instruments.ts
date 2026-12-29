@@ -17,6 +17,8 @@ export interface InstrumentJoue {
   /** Demi-tons jusqu'à la note écrite qui se joue pareil à la trompette. */
   versTrompette: number;
   coulisse: boolean;
+  /** Son enregistré le plus proche de l'instrument. */
+  timbre: 'trompette' | 'trombone';
 }
 
 const COMME_LA_TROMPETTE = {
@@ -25,10 +27,17 @@ const COMME_LA_TROMPETTE = {
   transposition: TRANSPOSITION_TROMPETTE,
   versTrompette: 0,
   coulisse: false,
+  timbre: 'trompette',
 } as const;
 
 /** Écrits en notes réelles : une octave (12) sous la trompette, plus le ton (2) de sa transposition. */
-const GRAVE = { ton: null, cle: 'fa', transposition: 0, versTrompette: 14 } as const;
+const GRAVE = {
+  ton: null,
+  cle: 'fa',
+  transposition: 0,
+  versTrompette: 14,
+  timbre: 'trombone',
+} as const;
 
 export const INSTRUMENTS: Readonly<Record<IdInstrument, InstrumentJoue>> = {
   'trompette-sib': {

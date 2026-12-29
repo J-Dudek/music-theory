@@ -4,6 +4,7 @@ import { Hauteur } from '../../domaine/notes/hauteur';
 import { Journal } from '../stockage/journal';
 import { HorlogeAudio } from './horloge';
 import { Sons, Timbre } from './sons';
+import { ecouteDe, timbreTenu } from './timbres';
 
 const DELAI_S = 0.15;
 const ARPEGE_S = 0.4;
@@ -15,9 +16,9 @@ export class Ecoute {
   private readonly horloge = inject(HorlogeAudio);
   private readonly sons = inject(Sons);
 
-  private readonly instrument = computed(() => {
+  private readonly choix = computed(() => {
     const { instrument, entendre } = this.journal.profil();
-    return entendre === 'instrument' ? instrumentDe(instrument) : null;
+    return ecouteDe(entendre, instrument);
   });
 
   /** Change à chaque écoute et à chaque arrêt : une écoute encore en chargement se sait périmée. */
@@ -26,7 +27,7 @@ export class Ecoute {
   /** Charge les sons avant qu'on les demande : la première écoute part aussitôt. */
   precharger(): void {
     void this.sons.charger(this.timbre);
-    void this.sons.charger('trompette');
+    void this.sons.charger(timbreTenu(this.timbre));
   }
 
   /** Null si une autre écoute, ou un arrêt, est passé pendant le chargement. */
@@ -39,11 +40,11 @@ export class Ecoute {
   }
 
   midiEntendu(h: Hauteur): number {
-    return h.midi + (this.instrument()?.transposition ?? 0);
+    return h.midi + this.choix().transposition;
   }
 
   get timbre(): Timbre {
-    return this.instrument() ? 'trompette' : 'piano';
+    return this.choix().timbre;
   }
 
   /** Notes l'une après l'autre, à intervalles réguliers. */
@@ -79,14 +80,15 @@ export class Ecoute {
   }
 
   /**
-   * Notes tenues, au timbre soufflé : on entend où chacune s'arrête, donc les silences.
+   * Notes tenues, d'un timbre qui ne s'éteint pas : on entend où chacune s'arrête, donc les silences.
    * Rend l'instant de départ (s), ou null si l'écoute a été abandonnée entre-temps.
    */
   async jouerTenues(
     notes: readonly { midi: number; debutMs: number; dureeMs: number; force?: number }[],
     avantS: number,
+    timbre = timbreTenu(this.timbre),
   ): Promise<number | null> {
-    const contexte = await this.preparer('trompette');
+    const contexte = await this.preparer(timbre);
     if (!contexte) return null;
     const debut = contexte.currentTime + DELAI_S + avantS;
     this.sons.jouer(
@@ -97,14 +99,15 @@ export class Ecoute {
         dureeS: (n.dureeMs * 0.85) / 1000,
         force: n.force,
       })),
-      'trompette',
+      timbre,
     );
     return debut - avantS;
   }
 
   /** La note telle que l'instrument doit la sonner, quel que soit le réglage « Je veux entendre ». */
   async jouerReelle(midi: number): Promise<void> {
-    await this.jouerTenues([{ midi, debutMs: 0, dureeMs: 1_500 }], 0);
+    const timbre = instrumentDe(this.journal.profil().instrument)?.timbre;
+    await this.jouerTenues([{ midi, debutMs: 0, dureeMs: 1_500 }], 0, timbre);
   }
 
   arreter(): void {

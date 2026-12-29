@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ECHANTILLONS, echantillonPour, Timbre } from './echantillons';
 
-const TIMBRES: readonly Timbre[] = ['piano', 'trompette'];
+const TIMBRES = Object.keys(ECHANTILLONS) as Timbre[];
 
 describe('echantillonPour', () => {
   it('ramène chaque note à sa hauteur exacte', () => {
@@ -21,10 +21,12 @@ describe('echantillonPour', () => {
     }
   });
 
-  it('peut tenir une note de cuivre aussi longtemps qu’il faut', () => {
-    for (const { boucle } of ECHANTILLONS.trompette) {
-      expect(boucle).toBeDefined();
-      expect((boucle?.[1] ?? 0) - (boucle?.[0] ?? 0)).toBeGreaterThan(1);
+  it('peut tenir une note aussi longtemps qu’il faut, sauf au piano', () => {
+    for (const timbre of TIMBRES.filter((t) => t !== 'piano')) {
+      for (const { fichier, boucle } of ECHANTILLONS[timbre]) {
+        expect(boucle, fichier).toBeDefined();
+        expect((boucle?.[1] ?? 0) - (boucle?.[0] ?? 0), fichier).toBeGreaterThan(1);
+      }
     }
   });
 });

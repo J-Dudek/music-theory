@@ -27,7 +27,22 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/polices/**", "/sons/**", "/typo/**", "/media/**", "/icones/**"]
+        "files": [
+          "/polices/**",
+          "/sons/piano-*.mp3",
+          "/sons/trompette-*.mp3",
+          "/typo/**",
+          "/media/**",
+          "/icones/**"
+        ]
+      }
+    },
+    {
+      "name": "autres-sons",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/sons/**"]
       }
     }
   ]
