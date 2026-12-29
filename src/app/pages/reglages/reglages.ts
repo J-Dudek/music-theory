@@ -13,14 +13,13 @@ import { Rappel } from '../../infra/natif/rappel';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
 import { instrumentDe, INSTRUMENTS } from '../../domaine/instruments/instruments';
 import { Ecoute } from '../../infra/audio/ecoute';
-import { Timbre } from '../../infra/audio/echantillons';
-import { ecouteDe, Entendre } from '../../infra/audio/timbres';
 import { lireNote } from '../../domaine/notes/hauteur';
 import { But, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
-import { BUT_AFFICHE, TIMBRE_AFFICHE } from '../../ui/contenu/libelles';
+import { BUT_AFFICHE } from '../../ui/contenu/libelles';
 import { SORTIES } from '../essai-rythme/essai-rythme';
+import { ChoixSon } from '../../ui/composants/choix-son/choix-son';
 import { Compte } from './compte/compte';
 import { Profils } from './profils/profils';
 
@@ -29,7 +28,7 @@ const ESSAI = ['do3', 'mi3', 'sol3', 'do4'].map(lireNote);
 
 @Component({
   selector: 'app-reglages',
-  imports: [FormsModule, RouterLink, Compte, Profils],
+  imports: [ChoixSon, FormsModule, RouterLink, Compte, Profils],
   templateUrl: './reglages.html',
   styleUrl: './reglages.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,16 +79,11 @@ export class Reglages {
   }
 
   protected readonly instruments = Object.entries(INSTRUMENTS).map(([id, { je }]) => ({ id, je }));
-  protected readonly timbres = Object.entries(TIMBRE_AFFICHE) as [Timbre, string][];
-  private readonly ecoute = inject(Ecoute);
-  /** Ce qu'on entend vraiment : « mon instrument » ne vaut que si l'on en joue un. */
-  protected readonly entendre = computed<Entendre>(() => {
-    const { entendre, instrument } = this.journal.profil();
-    return entendre === 'instrument' && this.instrument()
-      ? 'instrument'
-      : ecouteDe(entendre, instrument).timbre;
-  });
+  protected readonly ecoute = inject(Ecoute);
   protected readonly instrument = computed(() => instrumentDe(this.journal.profil().instrument));
+
+  /** « si♭ », « mi♭ » : ce que sonne un do écrit pour un instrument transpositeur. */
+  protected readonly sonDuDo = computed(() => this.instrument()?.ton?.replace('en ', '') ?? 'do');
 
   protected choisirMode(mode: ModeCouleur): void {
     this.ambiance.choisirMode(mode);
@@ -125,13 +119,6 @@ export class Reglages {
 
   protected choisirInstrument(instrument: Instrument): void {
     void this.journal.modifierProfil({ instrument });
-  }
-
-  /** Le son choisi se télécharge aussitôt : il servira même hors ligne. */
-  protected async choisirEntendre(entendre: Entendre): Promise<void> {
-    this.ecoute.arreter();
-    await this.journal.modifierProfil({ entendre });
-    this.ecoute.precharger();
   }
 
   protected ecouter(): void {

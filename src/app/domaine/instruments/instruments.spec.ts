@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lireNote } from '../notes/hauteur';
-import { direDoigte, instrumentDe, INSTRUMENTS } from './instruments';
+import { direDoigte, estJouable, instrumentDe, INSTRUMENTS } from './instruments';
 
 const dire = (id: keyof typeof INSTRUMENTS, note: string) =>
   direDoigte(INSTRUMENTS[id], lireNote(note));
@@ -56,6 +56,27 @@ describe('instruments', () => {
     expect(dire('trombone', 'do1')).toBeNull();
     expect(dire('trompette-sib', 'do2')).toBeNull();
     expect(dire('trompette-sib', 'do5')).toBeNull();
+  });
+
+  it('clarinette et saxophones : le do écrit sonne si♭, mi♭ ou si♭ grave', () => {
+    const sonne = (id: keyof typeof INSTRUMENTS) =>
+      lireNote('do4').midi + INSTRUMENTS[id].transposition;
+    expect(sonne('clarinette-sib')).toBe(lireNote('si♭3').midi);
+    expect(sonne('saxophone-alto')).toBe(lireNote('mi♭3').midi);
+    expect(sonne('saxophone-tenor')).toBe(lireNote('si♭2').midi);
+  });
+
+  it('un bois joue sa tessiture, sans doigté à montrer', () => {
+    const jouable = (id: keyof typeof INSTRUMENTS, note: string) =>
+      estJouable(INSTRUMENTS[id], lireNote(note));
+    expect(jouable('clarinette-sib', 'mi2')).toBe(true);
+    expect(jouable('clarinette-sib', 'ré2')).toBe(false);
+    expect(jouable('saxophone-alto', 'si♭2')).toBe(true);
+    expect(jouable('saxophone-alto', 'la2')).toBe(false);
+    expect(jouable('saxophone-tenor', 'sol5')).toBe(false);
+    expect(jouable('trompette-sib', 'fa3')).toBe(true);
+    expect(jouable('trompette-sib', 'do2')).toBe(false);
+    expect(dire('clarinette-sib', 'do3')).toBeNull();
   });
 
   it('un réglage inconnu vaut « aucun instrument »', () => {

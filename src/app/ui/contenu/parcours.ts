@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
 import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
-import { direDoigte, instrumentDe } from '../../domaine/instruments/instruments';
+import { estJouable, instrumentDe } from '../../domaine/instruments/instruments';
 import type { Progression } from '../../domaine/jeux/classement';
 import { composerDefi } from '../../domaine/jeux/defi';
 import { EtatEtape, etatParcours } from '../../domaine/progression/parcours';
@@ -177,7 +177,7 @@ export class Parcours {
         .filter((e) => !['verrouillee', 'ouverte'].includes(this.etat(e.id)))
         .flatMap((e) => e.exercices.map((x) => x.exercice)),
       instrument?.cle ?? 'sol',
-      (note) => instrument === null || direDoigte(instrument, note) !== null,
+      (note) => instrument === null || estJouable(instrument, note),
     );
   });
 

@@ -125,6 +125,7 @@ export const TIMBRE_AFFICHE: Record<Timbre, string> = {
   flute: 'La flûte',
   clarinette: 'La clarinette',
   hautbois: 'Le hautbois',
+  saxophone: 'Le saxophone',
   trompette: 'La trompette',
   trombone: 'Le trombone',
   violon: 'Le violon',

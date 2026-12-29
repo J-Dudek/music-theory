@@ -1,5 +1,5 @@
 export type Timbre =
-  'piano' | 'flute' | 'clarinette' | 'hautbois' | 'trompette' | 'trombone' | 'violon';
+  'piano' | 'flute' | 'clarinette' | 'hautbois' | 'saxophone' | 'trompette' | 'trombone' | 'violon';
 
 /** Début et fin (s) de la partie tenue qui se répète, comptés depuis le début du son. */
 export type Boucle = readonly [number, number];
@@ -84,6 +84,17 @@ const HAUTBOIS: readonly Echantillon[] = [
   { fichier: 'hautbois-82.mp3', midi: 81.99, boucle: [0.93, 2.362789] },
   { fichier: 'hautbois-86.mp3', midi: 86.01, boucle: [0.93, 2.497392] },
 ];
+const SAXOPHONE: readonly Echantillon[] = [
+  { fichier: 'saxophone-50.mp3', midi: 50, boucle: [0.93, 2.489592] },
+  { fichier: 'saxophone-54.mp3', midi: 54, boucle: [0.93, 2.367778] },
+  { fichier: 'saxophone-58.mp3', midi: 58, boucle: [0.93, 2.362971] },
+  { fichier: 'saxophone-62.mp3', midi: 62, boucle: [0.93, 2.401224] },
+  { fichier: 'saxophone-66.mp3', midi: 66, boucle: [0.93, 2.389615] },
+  { fichier: 'saxophone-70.mp3', midi: 69.99, boucle: [0.93, 2.421293] },
+  { fichier: 'saxophone-74.mp3', midi: 74, boucle: [0.93, 2.367029] },
+  { fichier: 'saxophone-77.mp3', midi: 77, boucle: [0.93, 2.383379] },
+  { fichier: 'saxophone-80.mp3', midi: 80, boucle: [0.93, 2.385601] },
+];
 const VIOLONCELLE: readonly Echantillon[] = [
   { fichier: 'violoncelle-40.mp3', midi: 39.96, boucle: [0.93, 2.367279] },
   { fichier: 'violoncelle-43.mp3', midi: 43, boucle: [0.93, 2.368912] },
@@ -111,6 +122,7 @@ export const ECHANTILLONS: Readonly<Record<Timbre, readonly Echantillon[]>> = {
   flute: [...BASSON, ...CLARINETTE.slice(0, 2), ...FLUTE],
   clarinette: [...BASSON, ...CLARINETTE],
   hautbois: [...BASSON, ...CLARINETTE.slice(0, 1), ...HAUTBOIS],
+  saxophone: [...BASSON, ...SAXOPHONE, ...TROMPETTE.slice(-1)],
   trompette: [...TROMBONE_GRAVE, ...TROMPETTE],
   trombone: [...TROMBONE_GRAVE, ...TROMBONE_AIGU, ...TROMPETTE.filter(({ midi }) => midi > 66)],
   violon: [...VIOLONCELLE, ...VIOLON],

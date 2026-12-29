@@ -23,6 +23,7 @@ import { Journal } from '../../infra/stockage/journal';
 import { BibliothequeMorceaux } from '../../infra/stockage/morceaux';
 import { seanceFinie } from '../../ui/contenu/libelles';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
+import { ChoixSon } from '../../ui/composants/choix-son/choix-son';
 import { PartitionPassage } from '../../ui/composants/dessins/partition-passage';
 import { Parcours } from '../../ui/contenu/parcours';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
@@ -50,7 +51,15 @@ const UNITE_AFFICHEE: Readonly<Record<string, string>> = {
 
 @Component({
   selector: 'app-morceau',
-  imports: [FormsModule, JeuAuMicro, LectureLibre, RouterLink, PartitionPassage, QuestionExercice],
+  imports: [
+    ChoixSon,
+    FormsModule,
+    JeuAuMicro,
+    LectureLibre,
+    RouterLink,
+    PartitionPassage,
+    QuestionExercice,
+  ],
   templateUrl: './morceau.html',
   styleUrl: './morceaux.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -230,7 +239,8 @@ export class Morceau {
       debutMs,
       dureeMs,
     }));
-    void this.ecoute.jouerTenues(sons, 0);
+    // Ici, on suit une mélodie : le piano convient, même s'il s'éteint.
+    void this.ecoute.jouerTenues(sons, 0, this.ecoute.timbre);
   }
 
   /** Le titre n'entre pas dans le journal, qui peut être synchronisé. */

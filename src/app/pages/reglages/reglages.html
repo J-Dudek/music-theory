@@ -135,9 +135,9 @@
   @if (instrument(); as i) {
     <p class="j6n-muted">
       @if (i.transposition !== 0) {
-        Un do écrit sonne si♭ sur {{ i.tien }}. Pour l’entendre ainsi, choisis «&nbsp;Mon
-        instrument&nbsp;» dans «&nbsp;Son et rythme&nbsp;». Le nom attendu reste celui de la note
-        écrite.
+        Un do écrit sonne {{ sonDuDo() }} sur {{ i.tien }}. Pour l’entendre ainsi, choisis
+        «&nbsp;Mon instrument&nbsp;» dans «&nbsp;Son et rythme&nbsp;». Le nom attendu reste celui de
+        la note écrite.
       } @else {
         Les notes de {{ i.tien }} s’écrivent en clé de fa, telles qu’elles sonnent.
         <a class="j6n-link" routerLink="/cle-de-fa">Apprendre la clé de fa</a>
@@ -159,29 +159,14 @@
 <section class="j6n-card bloc" aria-labelledby="titre-son">
   <h2 id="titre-son">Son et rythme</h2>
   <div class="ligne choix-son">
-    <div class="j6n-field">
-      <label class="j6n-label" for="entendre">Je veux entendre</label>
-      <select
-        id="entendre"
-        class="j6n-select"
-        [ngModel]="entendre()"
-        (ngModelChange)="choisirEntendre($event)"
-      >
-        @if (instrument()) {
-          <option ngValue="instrument">Mon instrument</option>
-        }
-        @for (t of timbres; track t[0]) {
-          <option [ngValue]="t[0]">{{ t[1] }}</option>
-        }
-      </select>
-    </div>
+    <app-choix-son />
     <button type="button" class="j6n-btn j6n-btn--secondary" (click)="ecouter()">
       Écouter ce son
     </button>
   </div>
-  @if (entendre() === 'piano') {
+  @if (ecoute.timbre === 'piano') {
     <p class="j6n-muted">
-      Les rythmes et les morceaux se jouent à la trompette : le son du piano s’éteint trop vite pour
+      Les rythmes et les nuances se jouent à la trompette : le son du piano s’éteint trop vite pour
       entendre où une note s’arrête.
     </p>
   }

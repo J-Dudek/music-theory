@@ -163,6 +163,8 @@ proxy inverse placé devant assure le HTTPS.
 - Détection de la hauteur des notes : [pitchy](https://github.com/ianprime0509/pitchy) (MIT).
 - Sons des instruments (piano, flûte, clarinette, hautbois, basson, trompette, trombone, violon,
   violoncelle) : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (CC0), par Versilian Studios et Sam Gossner ; piano enregistré par Simon Dalzell (Ivy Audio).
+- Son du saxophone : [Weresax](https://github.com/sfzinstruments/karoryfer.weresax) (CC0), par
+  Karoryfer Lecolds.
 - Application Android : [Capacitor](https://capacitorjs.com) (MIT).
 
 ## Licence
