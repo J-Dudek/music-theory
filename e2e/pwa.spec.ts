@@ -101,6 +101,15 @@ test.describe('application installable', () => {
     expect(statuts).toEqual([200, 200]);
   });
 
+  test('un fichier absent répond 404, une adresse de l’application l’ouvre', async ({
+    request,
+  }) => {
+    expect((await request.get('/sons/absent-1.mp3')).status()).toBe(404);
+    expect((await request.get('/sons/piano-41.mp3')).status()).toBe(200);
+    const page = await request.get('/morceaux/abc');
+    expect(page.headers()['content-type']).toContain('text/html');
+  });
+
   test('annonce une nouvelle version sans recharger d’office', async ({ page, request }) => {
     test.slow();
     const attendues = await fichiersPrecharges(request);

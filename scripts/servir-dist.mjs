@@ -37,8 +37,8 @@ function fichierDe(url) {
   } catch {
     // Route de l'application : c'est index.html qui répond.
   }
-  // Même repli que nginx : seul un fichier de build manquant est une vraie erreur.
-  return /-[A-Z0-9]{8}\.(js|css)$/i.test(chemin) ? null : join(racine, 'index.html');
+  // Même repli que nginx : un fichier manquant est une vraie erreur.
+  return /\.(js|css|json|mp3|png|svg|txt|woff2)$/i.test(chemin) ? null : join(racine, 'index.html');
 }
 
 createServer((requete, reponse) => {
