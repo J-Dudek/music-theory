@@ -5,6 +5,7 @@ import { hauteur, libelleNote, NomNote } from '../../domaine/notes/hauteur';
 import { EtatEtape } from '../../domaine/progression/parcours';
 import type { Difficulte, Theme } from '../../domaine/seance/entrainement';
 import type { SeanceEnregistree } from '../../domaine/seance/journal';
+import type { Timbre } from '../../infra/audio/echantillons';
 import { VERSION_CONTENU } from '../../../content/parcours';
 
 const FIGURES: Record<string, string> = {
@@ -118,6 +119,16 @@ export function nouvelIdentifiant(): string {
   const hex = [...octets].map((o) => o.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+export const TIMBRE_AFFICHE: Record<Timbre, string> = {
+  piano: 'Le piano',
+  flute: 'La flûte',
+  clarinette: 'La clarinette',
+  hautbois: 'Le hautbois',
+  trompette: 'La trompette',
+  trombone: 'Le trombone',
+  violon: 'Le violon',
+};
 
 export const BUT_AFFICHE = {
   aucun: 'Pas de but précis',

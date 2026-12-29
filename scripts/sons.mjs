@@ -1,14 +1,14 @@
 // Prépare public/sons/ à partir de VSCO 2 Community Edition (CC0), à relancer si le choix change :
 //   git clone https://github.com/sgossner/VSCO-2-CE.git
-//   node scripts/sons.mjs <dossier VSCO-2-CE> <chemin de ffmpeg>
+//   node scripts/sons.mjs <dossier VSCO-2-CE> <chemin de ffmpeg> [famille…]
 // Affiche la table à recopier dans src/app/infra/audio/echantillons.ts.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PitchDetector } from 'pitchy';
 
-const [source, ffmpeg = 'ffmpeg'] = process.argv.slice(2);
-if (!source) throw new Error('Usage : node scripts/sons.mjs <VSCO-2-CE> [ffmpeg]');
+const [source, ffmpeg = 'ffmpeg', ...choisies] = process.argv.slice(2);
+if (!source) throw new Error('Usage : node scripts/sons.mjs <VSCO-2-CE> [ffmpeg] [famille…]');
 const sortie = join(import.meta.dirname, '..', 'public', 'sons');
 mkdirSync(sortie, { recursive: true });
 
@@ -16,12 +16,38 @@ const HZ = 44_100;
 const piano = (n) => `Keys/Upright Piano/Player_dyn2_rr1_0${n}.wav`;
 const trompette = (n) => `Brass/Trumpet/sus/Sum_SHTrumpet_sus_${n}_v3_rr1.wav`;
 const trombone = (n) => `Brass/Tenor Trombone/sus/tenortbn_sus_${n}_v3_1.wav`;
+const tromboneAigu = (n) => `Brass/OldTrombone/Sustain/Trombone_Sustain_${n}_v3_1.wav`;
+const basson = (n) => `Woodwinds/Bassoon/sus/PSBassoon_${n}_v2_1.wav`;
+const clarinette = (n) => `Woodwinds/Clarinet/susLong/DCClar_susLong_${n}_rr1_sum.wav`;
+const flute = (n) => `Woodwinds/Flute/susvib/LDFlute_susvib_${n}_v1_1.wav`;
+const hautbois = (n) => `Woodwinds/Oboe/Sus/Oboe_Sus_${n}_Main.wav`;
+const violon = (n) => `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_${n}_f.wav`;
+const violoncelle = (n) => `Strings/Cello Section/susvib/susvib_${n}_v3_1.wav`;
 const PIANO = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32].map(piano);
 // Le trombone prend le relais sous la trompette.
 const CUIVRES = [
   ...['F1', 'A#1', 'D2', 'F2'].map(trombone),
   ...['A2', 'C3', 'D#3', 'G3', 'A#3', 'D4', 'F4', 'A4', 'C5'].map(trompette),
 ];
+
+/** Les prises dont l'attaque est nette ; les graves d'un instrument aigu viennent d'un autre. */
+const FAMILLES = {
+  piano: PIANO,
+  trompette: CUIVRES,
+  trombone: [tromboneAigu('A2'), ...['C3', 'D#3', 'F3'].map(trombone)],
+  basson: ['F1', 'A1', 'C2'].map(basson),
+  clarinette: [
+    ...['F2_v2', 'A#2_v2', 'D3_v2', 'F3_v2'],
+    ...['A#3_v2', 'D4_v2', 'F4_v3', 'A#4_v2', 'D5_v2'],
+  ].map(clarinette),
+  flute: ['C3', 'E3', 'A3', 'C4', 'E4', 'A4', 'C5'].map(flute),
+  // F4_v1 : plus fort, le deuxième harmonique couvre la note, qui s'entend une octave trop haut.
+  hautbois: ['A#2_v1', 'D3_v3', 'F3_v3', 'A#3_v3', 'D4_v3', 'F4_v1', 'A#4_v3', 'D5_v3'].map(
+    hautbois,
+  ),
+  violoncelle: ['E1', 'G1', 'B1', 'D2'].map(violoncelle),
+  violon: ['G3', 'C4', 'E4', 'G4', 'A4', 'C5', 'E5', 'G5', 'C6'].map(violon),
+};
 
 const AVANCE_S = 0.005;
 const PIANO_S = 3;
@@ -101,10 +127,8 @@ function boucler(x) {
   return { y, debut: debut / HZ + MARGE_S, fin: fin / HZ + MARGE_S };
 }
 
-for (const [timbre, fichiers] of [
-  ['piano', PIANO],
-  ['trompette', CUIVRES],
-]) {
+for (const [timbre, fichiers] of Object.entries(FAMILLES)) {
+  if (choisies.length > 0 && !choisies.includes(timbre)) continue;
   for (const fichier of fichiers) {
     const brut = lire(join(source, fichier));
     const seuil = crete(brut.subarray(0, PIANO_S * HZ)) * 0.05;

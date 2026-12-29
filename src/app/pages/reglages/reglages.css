@@ -39,6 +39,10 @@
   gap: var(--j6n-space-3);
 }
 
+.choix-son {
+  align-items: end;
+}
+
 .bascule {
   display: flex;
   align-items: center;

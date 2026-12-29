@@ -11,7 +11,7 @@ async function savoirLireTroisNotes(page: Page, trompette: boolean): Promise<voi
   await importerSeances(page, ['n0-defi', 'n1-u1-l1', 'n1-u1-l2', 'n1-u1-l3']);
   if (trompette) {
     await page.getByLabel('Je joue').selectOption({ label: 'De la trompette en si♭' });
-    await expect(page.getByLabel('Je veux entendre')).toBeVisible();
+    await expect(page.getByLabel('Je veux entendre')).toContainText('Mon instrument');
   }
 }
 

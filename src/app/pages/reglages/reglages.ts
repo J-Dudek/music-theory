@@ -1,17 +1,31 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Vibration } from '../../infra/natif/vibration';
 import { Rappel } from '../../infra/natif/rappel';
 import { CompensationsAppareil, SortieAudio } from '../../infra/stockage/compensations';
 import { instrumentDe, INSTRUMENTS } from '../../domaine/instruments/instruments';
-import { But, Entendre, Instrument } from '../../infra/stockage/base';
+import { Ecoute } from '../../infra/audio/ecoute';
+import { Timbre } from '../../infra/audio/echantillons';
+import { ecouteDe, Entendre } from '../../infra/audio/timbres';
+import { lireNote } from '../../domaine/notes/hauteur';
+import { But, Instrument } from '../../infra/stockage/base';
 import { Journal } from '../../infra/stockage/journal';
 import { Ambiance, AMBIANCES, AmbianceService, ModeCouleur } from '../../ui/ambiances/ambiance';
-import { BUT_AFFICHE } from '../../ui/contenu/libelles';
+import { BUT_AFFICHE, TIMBRE_AFFICHE } from '../../ui/contenu/libelles';
 import { SORTIES } from '../essai-rythme/essai-rythme';
 import { Compte } from './compte/compte';
 import { Profils } from './profils/profils';
+
+/** Do, mi, sol, do : assez pour reconnaître un timbre. */
+const ESSAI = ['do3', 'mi3', 'sol3', 'do4'].map(lireNote);
 
 @Component({
   selector: 'app-reglages',
@@ -21,6 +35,10 @@ import { Profils } from './profils/profils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reglages {
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.ecoute.arreter());
+  }
+
   protected readonly ambiance = inject(AmbianceService);
   protected readonly journal = inject(Journal);
   private readonly compensations = inject(CompensationsAppareil);
@@ -62,6 +80,15 @@ export class Reglages {
   }
 
   protected readonly instruments = Object.entries(INSTRUMENTS).map(([id, { je }]) => ({ id, je }));
+  protected readonly timbres = Object.entries(TIMBRE_AFFICHE) as [Timbre, string][];
+  private readonly ecoute = inject(Ecoute);
+  /** Ce qu'on entend vraiment : « mon instrument » ne vaut que si l'on en joue un. */
+  protected readonly entendre = computed<Entendre>(() => {
+    const { entendre, instrument } = this.journal.profil();
+    return entendre === 'instrument' && this.instrument()
+      ? 'instrument'
+      : ecouteDe(entendre, instrument).timbre;
+  });
   protected readonly instrument = computed(() => instrumentDe(this.journal.profil().instrument));
 
   protected choisirMode(mode: ModeCouleur): void {
@@ -96,11 +123,19 @@ export class Reglages {
     void this.journal.modifierProfil({ but });
   }
 
-  protected choisirInstrument(modification: {
-    instrument?: Instrument;
-    entendre?: Entendre;
-  }): void {
-    void this.journal.modifierProfil(modification);
+  protected choisirInstrument(instrument: Instrument): void {
+    void this.journal.modifierProfil({ instrument });
+  }
+
+  /** Le son choisi se télécharge aussitôt : il servira même hors ligne. */
+  protected async choisirEntendre(entendre: Entendre): Promise<void> {
+    this.ecoute.arreter();
+    await this.journal.modifierProfil({ entendre });
+    this.ecoute.precharger();
+  }
+
+  protected ecouter(): void {
+    void this.ecoute.jouerSuite(ESSAI, { dureeS: 0.45, ecartS: 0.5 });
   }
 
   protected choisirSortie(sortie: SortieAudio): void {

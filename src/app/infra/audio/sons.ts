@@ -20,9 +20,12 @@ function frequence(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-const VOLUME_ECHANTILLON: Record<Timbre, number> = { piano: 0.8, trompette: 1.15 };
+const VOLUME_PIANO = 0.8;
+/** Les sons tenus sont tous mis au même niveau par scripts/sons.mjs. */
+const VOLUME_TENU = 1.15;
 /** Extinction après la note : l'étouffoir du piano, ou la fin du souffle. */
-const EXTINCTION_S: Record<Timbre, number> = { piano: 0.25, trompette: 0.06 };
+const EXTINCTION_PIANO_S = 0.25;
+const EXTINCTION_TENU_S = 0.06;
 /** Au-delà, mieux vaut un son de synthèse qu'une attente. */
 const ATTENTE_MAX_MS = 5000;
 const SEUIL_ATTAQUE = 0.05;
@@ -96,8 +99,9 @@ export class Sons {
     const contexte = this.horloge.contexte;
     const source = contexte.createBufferSource();
     const enveloppe = contexte.createGain();
-    const volume = VOLUME_ECHANTILLON[timbre] * force;
+    const volume = (timbre === 'piano' ? VOLUME_PIANO : VOLUME_TENU) * force;
     const fin = instant + dureeS;
+    const arret = fin + (timbre === 'piano' ? EXTINCTION_PIANO_S : EXTINCTION_TENU_S);
     source.buffer = son;
     source.playbackRate.value = vitesse;
     if (boucle) {
@@ -107,10 +111,10 @@ export class Sons {
     }
     enveloppe.gain.setValueAtTime(volume, instant);
     enveloppe.gain.setValueAtTime(volume, fin);
-    enveloppe.gain.linearRampToValueAtTime(0, fin + EXTINCTION_S[timbre]);
+    enveloppe.gain.linearRampToValueAtTime(0, arret);
     source.connect(enveloppe).connect(contexte.destination);
     source.start(instant, debutS);
-    source.stop(fin + EXTINCTION_S[timbre]);
+    source.stop(arret);
     this.sources.push(source);
   }
 

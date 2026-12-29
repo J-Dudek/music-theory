@@ -1,3 +1,4 @@
+import type { APIRequestContext } from '@playwright/test';
 import { expect, type Page, test } from './test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { capturer } from './outils';
@@ -20,6 +21,14 @@ async function attendreMiseEnCache(page: Page, attendues: number): Promise<void>
       { timeout: 45_000 },
     )
     .toBeGreaterThanOrEqual(attendues);
+}
+
+/** Les sons des autres instruments ne se chargent qu'une fois choisis : on ne les attend pas. */
+async function fichiersPrecharges(request: APIRequestContext): Promise<number> {
+  const ngsw = await (await request.get('/ngsw.json')).json();
+  return (ngsw.assetGroups as { installMode: string; urls: string[] }[])
+    .filter((groupe) => groupe.installMode === 'prefetch')
+    .reduce((total, groupe) => total + groupe.urls.length, 0);
 }
 
 test.describe('application installable', () => {
@@ -45,11 +54,7 @@ test.describe('application installable', () => {
 
   test('fonctionne hors ligne après la première visite', async ({ page, context, request }) => {
     test.slow();
-    const ngsw = await (await request.get('/ngsw.json')).json();
-    const attendues = (ngsw.assetGroups as { urls: string[] }[]).reduce(
-      (total, groupe) => total + groupe.urls.length,
-      0,
-    );
+    const attendues = await fichiersPrecharges(request);
 
     await page.goto('/essai/rythme');
     await attendreMiseEnCache(page, attendues);
@@ -72,13 +77,33 @@ test.describe('application installable', () => {
     await expect(page.getByText('Question 1 sur 5')).toBeVisible();
   });
 
+  test('garde hors ligne le son choisi', async ({ page, context, request }) => {
+    test.slow();
+    await page.goto('/reglages');
+    await attendreMiseEnCache(page, await fichiersPrecharges(request));
+    await page.getByLabel('Je veux entendre').selectOption({ label: 'La flûte' });
+    const enCache = () =>
+      page.evaluate(async () => {
+        const noms = ['basson-41', 'clarinette-58', 'flute-60', 'flute-84'];
+        const lus = await Promise.all(noms.map((n) => caches.match(`/sons/${n}.mp3`)));
+        return lus.every((r) => r?.ok);
+      });
+    await expect.poll(enCache).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByLabel('Je veux entendre').locator('option:checked')).toHaveText(
+      'La flûte',
+    );
+    const statuts = await page.evaluate(() =>
+      Promise.all(['flute-60', 'flute-84'].map(async (n) => (await fetch(`sons/${n}.mp3`)).status)),
+    );
+    expect(statuts).toEqual([200, 200]);
+  });
+
   test('annonce une nouvelle version sans recharger d’office', async ({ page, request }) => {
     test.slow();
-    const ngsw = await (await request.get('/ngsw.json')).json();
-    const attendues = (ngsw.assetGroups as { urls: string[] }[]).reduce(
-      (total, groupe) => total + groupe.urls.length,
-      0,
-    );
+    const attendues = await fichiersPrecharges(request);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await attendreMiseEnCache(page, attendues);
