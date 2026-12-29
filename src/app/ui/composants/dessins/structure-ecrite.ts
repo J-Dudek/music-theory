@@ -11,7 +11,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { Structure } from '../../../domaine/exercices/ordre/ordre';
-import { dessinerStructure, LETTRES_MESURES } from '../../../infra/partition/dessins';
+import { dessinerStructure, LETTRES_MESURES } from '../../../infra/partition/dessins-structure';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { suivreLargeur, variableCss } from './largeur';
 

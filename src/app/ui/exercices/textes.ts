@@ -7,7 +7,7 @@ import { Pistons } from '../../domaine/instruments/trompette';
 import { Alteration, Hauteur, NomNote } from '../../domaine/notes/hauteur';
 import { Symbole } from '../../domaine/rythme/annotations';
 import { Figure } from '../../domaine/rythme/figures';
-import { LETTRES_MESURES } from '../../infra/partition/dessins';
+import { LETTRES_MESURES } from '../../infra/partition/dessins-structure';
 
 export const NOM_AFFICHE: Record<NomNote, string> = {
   do: 'do',

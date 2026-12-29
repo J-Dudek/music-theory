@@ -12,7 +12,7 @@ import {
 import { Armure } from '../../../domaine/notes/armure';
 import { Cle } from '../../../domaine/notes/cle';
 import { Hauteur } from '../../../domaine/notes/hauteur';
-import { dessinerNotes } from '../../../infra/partition/dessins';
+import { dessinerNotes } from '../../../infra/partition/dessins-notes';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { marquerCourant } from './courante';
 import { suivreLargeur, variableCss } from './largeur';

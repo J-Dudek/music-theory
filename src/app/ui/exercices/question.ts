@@ -59,6 +59,7 @@ import { clavier } from '../../domaine/exercices/clavier/clavier';
 import { ZoneFrappe } from '../composants/zone-frappe/zone-frappe';
 import { choixDe, corrigerChoix, reponseAuChoix } from './choix';
 import { EcouteQuestion } from './ecoute-question';
+import { actionDe, ContexteClavier } from './raccourcis';
 import {
   CONSIGNE_OREILLE,
   consigneValeurs,
@@ -79,12 +80,6 @@ export interface Correction {
   /** Pour les questions qui se répondent d'un geste. */
   reponse?: ReponseRapide;
 }
-
-/** Touches des pistons : J K L, comme les trois doigts posés, ou 1 2 3. */
-const TOUCHES_PISTONS: Record<string, Piston> = { j: 1, k: 2, l: 3, '1': 1, '2': 2, '3': 3 };
-
-/** Touches : b pour bémol, n pour naturel (bécarre), d ou # pour dièse. */
-const TOUCHES_ALTERATION: Record<string, Alteration> = { b: -1, n: 0, d: 1, '#': 1 };
 
 /** Phrase où le signe s'écrit ou s'entend. */
 const PHRASE_LUE = ['fa3', 'sol3', 'la3', 'sol3'].map(lireNote);
@@ -318,53 +313,45 @@ export class QuestionExercice {
       evenement.altKey
     )
       return;
-    const altere = TOUCHES_ALTERATION[evenement.key.toLowerCase()];
-    if (this.nommer()?.alterations && altere !== undefined) {
-      evenement.preventDefault();
-      this.choisirAlteration(altere);
-      return;
-    }
-    if (this.dictee()) {
-      const rang = Number(evenement.key);
-      const figure = this.dictee()?.palette[rang - 1];
-      if (figure) {
-        evenement.preventDefault();
-        this.ecrireFigure(figure);
-      } else if (evenement.key === 'Backspace') {
-        evenement.preventDefault();
-        this.effacerFigure();
-      } else if (evenement.key === 'Enter' && this.dicteePleine()) {
-        evenement.preventDefault();
-        this.validerDictee();
-      }
-      return;
-    }
-    if (this.dicteeN()) {
-      if (evenement.key === 'Backspace') {
-        evenement.preventDefault();
-        this.effacerNote();
-      } else if (evenement.key === 'Enter' && this.dicteeNotesPleine()) {
-        evenement.preventDefault();
-        this.validerDicteeNotes();
-      }
-      return;
-    }
-    if (this.doigter()) {
-      const piston = TOUCHES_PISTONS[evenement.key.toLowerCase()];
-      if (piston) {
-        evenement.preventDefault();
-        this.basculerPiston(piston);
-      } else if (evenement.key === 'Enter') {
-        evenement.preventDefault();
-        this.validerPistons();
-      }
-      return;
-    }
-    const rang = Number(evenement.key);
-    if (!Number.isInteger(rang) || rang < 1 || rang > this.nombreChoix()) return;
+    const action = actionDe(evenement.key, this.contexteClavier());
+    if (!action) return;
     evenement.preventDefault();
-    if (this.suite()) this.nommerDansSuite(rang - 1);
-    else this.repondreChoix(rang - 1);
+    switch (action.type) {
+      case 'alterer':
+        return this.choisirAlteration(action.alteration);
+      case 'piston':
+        return this.basculerPiston(action.piston);
+      case 'effacer':
+        return this.dictee() ? this.effacerFigure() : this.effacerNote();
+      case 'valider':
+        return this.valider();
+      case 'choisir':
+        return this.choisirRang(action.rang);
+    }
+  }
+
+  private contexteClavier(): ContexteClavier {
+    const dictee = this.dictee();
+    const base = { alterations: this.nommer()?.alterations === true };
+    if (dictee)
+      return { ...base, mode: 'ecrire', choix: dictee.palette.length, pret: this.dicteePleine() };
+    if (this.dicteeN())
+      return { ...base, mode: 'ecrire', choix: 0, pret: this.dicteeNotesPleine() };
+    if (this.doigter()) return { ...base, mode: 'pistons', choix: 0, pret: true };
+    return { ...base, mode: 'choix', choix: this.nombreChoix(), pret: false };
+  }
+
+  private valider(): void {
+    if (this.dictee()) this.validerDictee();
+    else if (this.dicteeN()) this.validerDicteeNotes();
+    else this.validerPistons();
+  }
+
+  private choisirRang(rang: number): void {
+    const figure = this.dictee()?.palette[rang];
+    if (figure) this.ecrireFigure(figure);
+    else if (this.suite()) this.nommerDansSuite(rang);
+    else this.repondreChoix(rang);
   }
 
   protected repondreChoix(indice: number): void {

@@ -12,7 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { Cle } from '../../../domaine/notes/cle';
-import { dessinerPositions, PositionDessinee } from '../../../infra/partition/dessins';
+import { dessinerPositions, PositionDessinee } from '../../../infra/partition/dessins-notes';
 import { AmbianceService } from '../../ambiances/ambiance';
 import { suivreLargeur, variableCss } from './largeur';
 
