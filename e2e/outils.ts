@@ -95,6 +95,8 @@ export async function importerSeances(page: Page, lecons: readonly string[]): Pr
 type Fenetre = Window & {
   solfaSouffler?: (hz: number | null) => void;
   solfaLangue?: () => void;
+  solfaDepartMs?: number;
+  solfaPhrase?: (notes: { hz: number; ms: number; dureeMs: number }[]) => void;
 };
 
 /** Fixe le tirage des questions : la même graine donne la même séance. */
@@ -131,6 +133,17 @@ export async function allerAuBilan(page: Page): Promise<void> {
 export async function installerInstrument(page: Page, graine = 1): Promise<void> {
   await fixerTirage(page, graine);
   await page.addInitScript(() => {
+    // Les clics du métronome sont des oscillateurs programmés d'avance : le premier donne le départ.
+    const { start } = OscillatorNode.prototype;
+    let dernierMs = -Infinity;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, quand = 0) {
+      const maintenant = performance.now();
+      if (quand > 0 && maintenant - dernierMs > 200) {
+        (window as Fenetre).solfaDepartMs = maintenant + (quand - this.context.currentTime) * 1000;
+      }
+      if (quand > 0) dernierMs = maintenant;
+      return start.call(this, quand);
+    };
     navigator.mediaDevices.getUserMedia = async () => {
       const contexte = new AudioContext();
       await contexte.resume();
@@ -149,6 +162,17 @@ export async function installerInstrument(page: Page, graine = 1): Promise<void>
         const t = contexte.currentTime;
         volume.gain.setValueAtTime(0.02, t);
         volume.gain.setValueAtTime(0.4, t + 0.04);
+      };
+      // Une phrase calée sur le premier clic de l'app, dans l'horloge audio : au temps près.
+      (window as Fenetre).solfaPhrase = (notes) => {
+        const depart = (window as Fenetre).solfaDepartMs ?? performance.now();
+        const zero = contexte.currentTime + (depart - performance.now()) / 1000;
+        for (const { hz, ms, dureeMs } of notes) {
+          const t = zero + ms / 1000;
+          source.frequency.setValueAtTime(hz, t);
+          volume.gain.setValueAtTime(0.4, t);
+          volume.gain.setValueAtTime(0, t + dureeMs / 1000);
+        }
       };
       return sortie.stream;
     };
@@ -177,3 +201,13 @@ export async function seTaire(page: Page): Promise<void> {
   await souffler(page, null);
   await expect(page.getByText('Je t’écoute…')).toBeVisible();
 }
+
+/** Joue une phrase en rythme ; `ms` compte depuis le premier clic. À appeler dès le départ. */
+export const jouerPhrase = (
+  page: Page,
+  notes: readonly { midi: number; ms: number; dureeMs: number }[],
+) =>
+  page.evaluate(
+    (liste) => (window as Fenetre).solfaPhrase?.(liste),
+    notes.map(({ midi, ms, dureeMs }) => ({ hz: 440 * 2 ** ((midi - 69) / 12), ms, dureeMs })),
+  );

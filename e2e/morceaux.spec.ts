@@ -178,8 +178,12 @@ test.describe('tes morceaux', () => {
     await importer(page, longuePartition(4));
     await page.getByRole('button', { name: 'Lire d’une traite' }).click();
     const reponse = page.getByLabel('Je réponds');
-    // Pas de micro en Enfant, mais cette façon de lire est pour tous.
-    await expect(reponse.locator('option')).toHaveCount(2);
+    // Pas de micro en Enfant, mais ces façons de lire et de jouer sont pour tous.
+    await expect(reponse.locator('option')).toHaveText([
+      'En touchant les noms, en rythme',
+      'En touchant les noms, à ma vitesse',
+      'En jouant avec l’app, sans être jugé',
+    ]);
     await reponse.selectOption({ label: 'En touchant les noms, à ma vitesse' });
     await expect(page.getByText('Note 1 sur 11')).toBeVisible();
     const noms = page.getByRole('group', { name: 'Noms des notes' });

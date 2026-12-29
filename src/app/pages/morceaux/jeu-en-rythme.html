@@ -1,0 +1,63 @@
+<p class="consigne">
+  @if (juge()) {
+    Joue{{ instrument() ? '' : ' ou chante' }} les notes en rythme. Une mesure de clics te donne le
+    départ.
+  } @else {
+    Joue en même temps que l’app. Une mesure de clics te donne le départ ; rien n’est jugé.
+  }
+</p>
+<app-partition-passage
+  [passage]="passage()"
+  [courant]="courant()"
+  [marques]="marques()"
+  libelle="Partition à jouer en rythme"
+/>
+<div class="commandes">
+  <app-points-pulsation [mesures]="question().battus" [temps]="temps()" />
+  @switch (phase()) {
+    @case ('pret') {
+      <button
+        type="button"
+        class="j6n-btn j6n-btn--lg"
+        [attr.aria-disabled]="micro.etat() === 'demande'"
+        (click)="commencer()"
+      >
+        Commencer
+      </button>
+      @if (juge()) {
+        <app-etat-micro />
+      }
+    }
+    @case ('fini') {
+      @if (juge()) {
+        <p class="j6n-muted">Le micro est coupé.</p>
+      } @else {
+        <p role="status">C’est fini. On recommence ?</p>
+        <button type="button" class="j6n-btn" (click)="rejouer.emit()">Rejouer</button>
+      }
+    }
+    @default {
+      <p class="guide" aria-live="polite">{{ phase() === 'amorce' ? 'Écoute…' : 'À toi !' }}</p>
+      <button type="button" class="j6n-btn j6n-btn--ghost" (click)="arreter()">Arrêter</button>
+    }
+  }
+  @if (message(); as m) {
+    <p role="alert">{{ m }}</p>
+  }
+</div>
+@if (juge() && phase() === 'pret') {
+  <label class="j6n-toggle casque">
+    <input type="checkbox" role="switch" [checked]="casque()" (change)="casque.set(!casque())" />
+    <span class="j6n-toggle__track" aria-hidden="true"></span>
+    J’ai un casque : garder les clics et entendre la partition
+  </label>
+  <p class="j6n-muted">
+    @if (!casque()) {
+      Sans casque, les clics se taisent à la première note, sinon le micro les entendrait : suis les
+      points.
+    }
+    Entre deux notes pareilles, détache bien. Le son est analysé sur ton appareil, ni enregistré ni
+    envoyé.
+  </p>
+  <app-choix-justesse />
+}

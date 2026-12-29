@@ -8,6 +8,16 @@ import { ecouteDe, timbreTenu } from './timbres';
 
 const DELAI_S = 0.15;
 const ARPEGE_S = 0.4;
+/** L'élève doit s'entendre par-dessus ⚙️ */
+const FORCE_ACCOMPAGNEMENT = 0.6;
+
+interface SonAJouer {
+  /** Hauteur entendue. */
+  midi: number;
+  debutMs: number;
+  dureeMs: number;
+  force?: number;
+}
 
 /** Fait entendre des notes écrites selon le réglage « Je veux entendre ». */
 @Injectable({ providedIn: 'root' })
@@ -84,24 +94,42 @@ export class Ecoute {
    * Rend l'instant de départ (s), ou null si l'écoute a été abandonnée entre-temps.
    */
   async jouerTenues(
-    notes: readonly { midi: number; debutMs: number; dureeMs: number; force?: number }[],
+    notes: readonly SonAJouer[],
     avantS: number,
     timbre = timbreTenu(this.timbre),
   ): Promise<number | null> {
     const contexte = await this.preparer(timbre);
     if (!contexte) return null;
     const debut = contexte.currentTime + DELAI_S + avantS;
+    this.programmer(notes, debut, timbre);
+    return debut - avantS;
+  }
+
+  private programmer(notes: readonly SonAJouer[], debutS: number, timbre: Timbre): void {
     this.sons.jouer(
       notes.map((n) => ({
         midi: n.midi,
-        instant: debut + n.debutMs / 1000,
+        instant: debutS + n.debutMs / 1000,
         // Un léger détaché : deux notes voisines restent deux attaques.
         dureeS: (n.dureeMs * 0.85) / 1000,
         force: n.force,
       })),
       timbre,
     );
-    return debut - avantS;
+  }
+
+  /** À attendre avant `accompagner` ; faux si une autre écoute est passée entre-temps. */
+  async preparerAccompagnement(): Promise<boolean> {
+    return (await this.preparer(this.timbre)) !== null;
+  }
+
+  /** Joue sous l'élève, calé sur des clics déjà programmés ; un peu en retrait. */
+  accompagner(notes: readonly SonAJouer[], debutS: number): void {
+    this.programmer(
+      notes.map((n) => ({ ...n, force: FORCE_ACCOMPAGNEMENT })),
+      debutS,
+      this.timbre,
+    );
   }
 
   /** La note telle que l'instrument doit la sonner, quel que soit le réglage « Je veux entendre ». */

@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,6 +13,7 @@ import { situerTemps } from '../../../domaine/rythme/mesure';
 import { HorlogeAudio } from '../../../infra/audio/horloge';
 import { Metronome } from '../../../infra/audio/metronome';
 import { Ecoute } from '../../../infra/audio/ecoute';
+import { PointsPulsation } from '../pulsation/points-pulsation';
 
 /** Délai avant le premier clic, le temps que le son soit programmé. */
 const AVANCE_S = 0.3;
@@ -24,6 +26,7 @@ type Phase = 'pret' | 'amorce' | 'frappe' | 'fini';
  */
 @Component({
   selector: 'app-zone-frappe',
+  imports: [PointsPulsation],
   templateUrl: './zone-frappe.html',
   styleUrl: './zone-frappe.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +45,8 @@ export class ZoneFrappe {
   readonly battus = input<readonly number[] | null>(null);
   /** Avec des noms, chaque frappe se fait sur un bouton (touches 1 à n) : on sait lequel. */
   readonly noms = input<readonly string[] | null>(null);
+  /** Part seule, sans attendre « Commencer » : le son doit déjà être débloqué. */
+  readonly departAuto = input(false);
   readonly terminee = output<number[]>();
   /** Bouton de chaque frappe, dans l'ordre des frappes ; émis juste avant `terminee`. */
   readonly touches = output<number[]>();
@@ -56,14 +61,7 @@ export class ZoneFrappe {
   protected readonly temps = signal<number | null>(null);
   protected readonly frappes = signal(0);
   protected readonly message = signal<string | null>(null);
-  private readonly mesures = computed(() => this.battus() ?? [this.tempsParMesure()]);
-  private readonly situation = computed(() => situerTemps(this.mesures(), this.temps() ?? 0));
-  protected readonly points = computed(() =>
-    Array.from({ length: this.situation().temps }, (_, i) => i),
-  );
-  protected readonly tempsDansMesure = computed(() =>
-    this.temps() === null ? null : this.situation().rang,
-  );
+  protected readonly mesures = computed(() => this.battus() ?? [this.tempsParMesure()]);
 
   private debutMs = 0;
   private enregistrees: number[] = [];
@@ -72,6 +70,9 @@ export class ZoneFrappe {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.arreter());
+    afterNextRender(() => {
+      if (this.departAuto()) void this.commencer();
+    });
   }
 
   protected async commencer(): Promise<void> {
