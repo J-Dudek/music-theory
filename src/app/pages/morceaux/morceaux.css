@@ -104,3 +104,18 @@ h3 {
   padding-inline: 0;
   justify-content: center;
 }
+
+.reglages .j6n-select {
+  min-height: var(--solfa-cible-tactile);
+}
+
+.boucle {
+  display: flex;
+  align-items: center;
+  gap: var(--j6n-space-3);
+  min-height: var(--solfa-cible-tactile);
+}
+
+.suite {
+  font-weight: 700;
+}

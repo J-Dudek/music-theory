@@ -41,4 +41,22 @@ describe('suivreNiveau', () => {
   it('entend une attaque même quand l’appareil saute des lectures', () => {
     expect(attaques([-90, -12, -40, -12], 400)).toEqual([1, 3]);
   });
+
+  it('attaque nette : un vibrato ample ne compte pas, un coup de langue si', () => {
+    const compter = (niveau: (ms: number) => number, nette: boolean) => {
+      let etat = suivreNiveau(NIVEAU_MUET, -20, 0).etat;
+      let attaques = 0;
+      for (let ms = 16; ms < 1500; ms += 16) {
+        const suite = suivreNiveau(etat, niveau(ms), ms, { nette });
+        etat = suite.etat;
+        if (suite.attaque) attaques++;
+      }
+      return attaques;
+    };
+    const vibrato = (ms: number) => -20 + 3.7 * Math.sin((2 * Math.PI * 5 * ms) / 1000);
+    const langue = (ms: number) => (ms > 700 && ms < 740 ? -34 : -20);
+    expect(compter(vibrato, false)).toBeGreaterThan(0);
+    expect(compter(vibrato, true)).toBe(0);
+    expect(compter(langue, true)).toBe(1);
+  });
 });

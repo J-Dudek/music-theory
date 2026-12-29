@@ -4,6 +4,13 @@ import { mediane } from '../../domaine/rythme/statistiques';
 import { EtatNiveau, NIVEAU_MUET, suivreNiveau } from '../../domaine/accordage/attaque';
 import { HorlogeAudio } from '../audio/horloge';
 
+export interface LectureBrute {
+  /** Instant de la lecture, dans l'horloge de performance.now(). */
+  ms: number;
+  frequence: number | null;
+  attaque: boolean;
+}
+
 export type EtatMicro = 'arrete' | 'demande' | 'ecoute' | 'refuse' | 'indisponible';
 
 /** 4 096 échantillons : deux périodes d'un mi1 (41 Hz) à 48 kHz, en moins de 0,1 s. */
@@ -42,7 +49,11 @@ export class Micro {
   /** Compte les débuts de son : la même note rejouée ne change pas la fréquence. */
   readonly attaques = signal(0);
 
+  /** Reçoit chaque lecture brute : le rythme demande plus précis que les signaux lissés. */
+  suivi: ((lecture: LectureBrute) => void) | null = null;
+
   private niveau: EtatNiveau = NIVEAU_MUET;
+  private niveauNet: EtatNiveau = NIVEAU_MUET;
   private flux: MediaStream | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
   /** Change à chaque démarrage et arrêt : une autorisation tardive se reconnaît périmée. */
@@ -90,18 +101,25 @@ export class Micro {
     detecteur.minVolumeDecibels = VOLUME_MIN_DB;
     const echantillons = new Float32Array(TAILLE);
     this.niveau = NIVEAU_MUET;
+    this.niveauNet = NIVEAU_MUET;
     this.etat.set('ecoute');
 
     const lire = (maintenantMs: number) => {
       analyseur.getFloatTimeDomainData(echantillons);
-      const { etat, attaque } = suivreNiveau(
-        this.niveau,
-        niveauDb(echantillons.subarray(-TAILLE_NIVEAU)),
-        maintenantMs,
-      );
+      // L'image a pu être planifiée bien avant : l'instant de la lecture est celui-ci.
+      const luMs = performance.now();
+      const db = niveauDb(echantillons.subarray(-TAILLE_NIVEAU));
+      const { etat, attaque } = suivreNiveau(this.niveau, db, maintenantMs);
       this.niveau = etat;
       if (attaque) this.attaques.update((n) => n + 1);
       const [frequence, clarte] = detecteur.findPitch(echantillons, contexte.sampleRate);
+      const net = suivreNiveau(this.niveauNet, db, luMs, { nette: true });
+      this.niveauNet = net.etat;
+      this.suivi?.({
+        ms: luMs,
+        frequence: clarte >= CLARTE_MIN ? frequence : null,
+        attaque: net.attaque,
+      });
       if (clarte >= CLARTE_MIN) {
         this.lectures = [...this.lectures.slice(-(FENETRE - 1)), frequence];
         this.derniereMs = maintenantMs;
@@ -133,6 +151,7 @@ export class Micro {
     this.source = null;
     for (const piste of this.flux?.getTracks() ?? []) piste.stop();
     this.flux = null;
+    this.suivi = null;
     this.lectures = [];
     this.frequence.set(null);
     this.frequenceDirecte.set(null);

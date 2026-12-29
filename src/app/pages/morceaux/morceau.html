@@ -24,7 +24,9 @@
             <option ngValue="libre">En touchant les noms, à ma vitesse</option>
             @if (microPermis()) {
               <option ngValue="micro">Au micro, à ma vitesse</option>
+              <option ngValue="rythme">Au micro, en rythme</option>
             }
+            <option ngValue="accompagne">En jouant avec l’app, sans être jugé</option>
           </select>
         </div>
         <div class="j6n-field">
@@ -62,18 +64,64 @@
             </button>
           </div>
         </div>
+        <app-choix-son />
         <button type="button" class="j6n-btn j6n-btn--secondary" (click)="ecouter()">
           {{ entier() === null ? 'Écouter le passage' : 'Écouter' }}
         </button>
       </div>
+      @if (bouclePossible()) {
+        <div class="reglages">
+          <label class="j6n-toggle boucle">
+            <input
+              type="checkbox"
+              role="switch"
+              [ngModel]="boucle()"
+              (ngModelChange)="choisirBoucle($event)"
+            />
+            <span class="j6n-toggle__track" aria-hidden="true"></span>
+            En boucle, un peu plus vite à chaque réussite
+          </label>
+          @if (boucle()) {
+            <div class="j6n-field">
+              <label class="j6n-label" for="cible">Jusqu’à</label>
+              <select
+                id="cible"
+                class="j6n-select"
+                [ngModel]="cible()"
+                (ngModelChange)="cible.set($event)"
+              >
+                @for (c of cibles; track c) {
+                  <option [ngValue]="c">{{ c }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+      }
       <div class="j6n-card">
         @for (q of [question()]; track q) {
           @if (q && maniere() === 'micro') {
             <app-jeu-au-micro [passage]="p" (corrigee)="corriger($event)" />
           } @else if (q && maniere() === 'libre') {
             <app-lecture-libre [passage]="p" (corrigee)="corriger($event)" />
+          } @else if (q && maniere() !== 'toucher') {
+            <app-jeu-en-rythme
+              [passage]="p"
+              [question]="q"
+              [niveau]="niveau()"
+              [juge]="maniere() === 'rythme'"
+              [departAuto]="departAuto()"
+              [(casque)]="casque"
+              (corrigee)="corriger($event)"
+              (rejouer)="reprendre(true)"
+            />
           } @else if (q) {
-            <app-question [question]="q" [niveau]="niveau()" (corrigee)="corriger($event)" />
+            <app-question
+              [question]="q"
+              [niveau]="niveau()"
+              [departAuto]="departAuto()"
+              (corrigee)="corriger($event)"
+            />
           }
         }
       </div>
@@ -84,7 +132,7 @@
             @if (!c.juste) {
               Ça vient.
               {{
-                maniere() === 'toucher'
+                bouclePossible()
                   ? 'Reprends, plus lentement si tu veux.'
                   : 'Reprends-le quand tu veux.'
               }}
@@ -95,7 +143,19 @@
             }
           </p>
           <p>{{ c.explication }}</p>
+          @if (suite(); as s) {
+            <p class="suite">{{ s }}</p>
+          }
           <div class="actions">
+            @if (enAttente()) {
+              <button
+                type="button"
+                class="j6n-btn j6n-btn--secondary"
+                (click)="choisirBoucle(false)"
+              >
+                Arrêter la boucle
+              </button>
+            }
             <button
               type="button"
               class="j6n-btn"

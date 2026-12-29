@@ -22,3 +22,33 @@ export function marquesDe(
     notes.slice(0, rang).map(({ place }, i) => [place, ratees.includes(i) ? 'ratee' : 'jouee']),
   );
 }
+
+const compter = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+
+const lister = (noms: readonly string[]) => {
+  const notes = [...new Set(noms)];
+  return `${notes.slice(0, A_REVOIR_MAX).join(', ')}${notes.length > A_REVOIR_MAX ? '…' : ''}`;
+};
+
+/** « 9 notes sur 11, justes et en rythme. Fausse note : la3. Pas à temps : si3. 1 note en trop. » */
+export function direBilanRythme({
+  total,
+  fausses,
+  malPlacees,
+  enTrop,
+}: {
+  total: number;
+  fausses: readonly string[];
+  malPlacees: readonly string[];
+  enTrop: number;
+}): string {
+  const justes = total - fausses.length - malPlacees.length;
+  return [
+    `${compter(justes, 'note', 'notes')} sur ${total}, justes et en rythme.`,
+    ...(fausses.length > 0
+      ? [`${fausses.length > 1 ? 'Fausses notes' : 'Fausse note'} : ${lister(fausses)}.`]
+      : []),
+    ...(malPlacees.length > 0 ? [`Pas à temps : ${lister(malPlacees)}.`] : []),
+    ...(enTrop > 0 ? [`${compter(enTrop, 'note', 'notes')} en trop.`] : []),
+  ].join(' ');
+}

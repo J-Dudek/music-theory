@@ -59,7 +59,7 @@ test.describe('joue la note', () => {
     await page.waitForTimeout(1_200);
     await expect(page.getByRole('status')).toHaveCount(0);
     await souffler(page, null);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(600);
 
     // Un peu bas : on guide, sans juger.
     await souffler(page, b.midiReel - 0.6);

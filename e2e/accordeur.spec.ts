@@ -63,6 +63,17 @@ test.describe('accordeur', () => {
     await expect(page.getByText('il sonne la3')).toBeVisible();
   });
 
+  test('pour le saxophone alto en mi♭, nomme la note écrite', async ({ page }) => {
+    await page.goto('/reglages');
+    await page.getByLabel('Je joue').selectOption({ label: 'Du saxophone alto' });
+    await expect(page.getByText('Un do écrit sonne mi♭ sur ton saxophone alto')).toBeVisible();
+    await page.getByRole('link', { name: 'Accorder mon instrument' }).click();
+    await page.getByRole('button', { name: 'Activer le micro' }).click();
+    // Le saxophone alto sonne une sixte majeure sous la note écrite.
+    await expect(page.getByText('fa♯4 ou sol♭4', { exact: true })).toBeVisible();
+    await expect(page.getByText('il sonne la3')).toBeVisible();
+  });
+
   test('absent de l’ambiance Enfant', async ({ page }, info) => {
     await page.goto('/accordeur');
     await regler(page, 'Enfant', 'Clair');

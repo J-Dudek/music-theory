@@ -1,5 +1,7 @@
-// Prépare public/sons/ à partir de VSCO 2 Community Edition (CC0), à relancer si le choix change :
+// Prépare public/sons/ à partir de VSCO 2 Community Edition et de Weresax (CC0), à relancer si le
+// choix change :
 //   git clone https://github.com/sgossner/VSCO-2-CE.git
+//   git clone https://github.com/sfzinstruments/karoryfer.weresax.git VSCO-2-CE/weresax
 //   node scripts/sons.mjs <dossier VSCO-2-CE> <chemin de ffmpeg> [famille…]
 // Affiche la table à recopier dans src/app/infra/audio/echantillons.ts.
 import { execFileSync } from 'node:child_process';
@@ -23,6 +25,7 @@ const flute = (n) => `Woodwinds/Flute/susvib/LDFlute_susvib_${n}_v1_1.wav`;
 const hautbois = (n) => `Woodwinds/Oboe/Sus/Oboe_Sus_${n}_Main.wav`;
 const violon = (n) => `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_${n}_f.wav`;
 const violoncelle = (n) => `Strings/Cello Section/susvib/susvib_${n}_v3_1.wav`;
+const saxophone = (n) => `weresax/Samples/alto/${n}_f_rr1_dnm.wav`;
 const PIANO = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32].map(piano);
 // Le trombone prend le relais sous la trompette.
 const CUIVRES = [
@@ -45,6 +48,7 @@ const FAMILLES = {
   hautbois: ['A#2_v1', 'D3_v3', 'F3_v3', 'A#3_v3', 'D4_v3', 'F4_v1', 'A#4_v3', 'D5_v3'].map(
     hautbois,
   ),
+  saxophone: ['d2', 'gb2', 'bb2', 'd3', 'gb3', 'bb3', 'd4', 'f4', 'ab4'].map(saxophone),
   violoncelle: ['E1', 'G1', 'B1', 'D2'].map(violoncelle),
   violon: ['G3', 'C4', 'E4', 'G4', 'A4', 'C5', 'E5', 'G5', 'C6'].map(violon),
 };

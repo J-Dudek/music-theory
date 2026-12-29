@@ -106,6 +106,7 @@ test('le son choisi dans les réglages se fait entendre partout, et reste choisi
     'La flûte',
     'La clarinette',
     'Le hautbois',
+    'Le saxophone',
     'La trompette',
     'Le trombone',
     'Le violon',
@@ -114,6 +115,7 @@ test('le son choisi dans les réglages se fait entendre partout, et reste choisi
   for (const [libelle, fichier] of [
     ['La clarinette', 'clarinette-62.mp3'],
     ['Le hautbois', 'hautbois-62.mp3'],
+    ['Le saxophone', 'saxophone-62.mp3'],
     ['Le trombone', 'trombone-60.mp3'],
     ['Le violon', 'violon-60.mp3'],
     ['La flûte', 'flute-60.mp3'],

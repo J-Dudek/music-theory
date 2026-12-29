@@ -1,12 +1,4 @@
-<div class="pulsation" aria-hidden="true">
-  @for (i of points(); track i) {
-    <span
-      class="point"
-      [class.est-accent]="i === 0"
-      [class.est-actif]="tempsDansMesure() === i"
-    ></span>
-  }
-</div>
+<app-points-pulsation [mesures]="mesures()" [temps]="temps()" />
 
 @switch (phase()) {
   @case ('pret') {

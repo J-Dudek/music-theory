@@ -127,6 +127,8 @@ export class QuestionExercice {
   readonly niveau = input.required<number>();
   /** Dans une course, rien à déplier sous la question. */
   readonly sansAide = input(false);
+  /** Une mélodie qui part seule, quand on la répète en boucle. */
+  readonly departAuto = input(false);
   readonly corrigee = output<Correction>();
 
   private readonly horloge = inject(HorlogeAudio);

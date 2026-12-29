@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { capturer, installerInstrument, regler, rejouer, souffler } from './outils';
+import { capturer, installerInstrument, regler, rejouer, seTaire, souffler } from './outils';
 import { expect, test } from './test';
 
 const DIVISIONS = 2;
@@ -178,8 +178,12 @@ test.describe('tes morceaux', () => {
     await importer(page, longuePartition(4));
     await page.getByRole('button', { name: 'Lire d’une traite' }).click();
     const reponse = page.getByLabel('Je réponds');
-    // Pas de micro en Enfant, mais cette façon de lire est pour tous.
-    await expect(reponse.locator('option')).toHaveCount(2);
+    // Pas de micro en Enfant, mais ces façons de lire et de jouer sont pour tous.
+    await expect(reponse.locator('option')).toHaveText([
+      'En touchant les noms, en rythme',
+      'En touchant les noms, à ma vitesse',
+      'En jouant avec l’app, sans être jugé',
+    ]);
     await reponse.selectOption({ label: 'En touchant les noms, à ma vitesse' });
     await expect(page.getByText('Note 1 sur 11')).toBeVisible();
     const noms = page.getByRole('group', { name: 'Noms des notes' });
@@ -234,10 +238,8 @@ test.describe('tes morceaux', () => {
     await expect(page.getByText('Oui ! Rejoue-la.')).toBeVisible();
     await page.waitForTimeout(800);
     await expect(page.getByText('Note 2 sur 11')).toBeVisible();
-    await rejouer(page);
-    await expect(page.getByText('Note 3 sur 11')).toBeVisible();
-    await rejouer(page);
-    await expect(page.getByText('Note 4 sur 11')).toBeVisible();
+    await rejouer(page, page.getByText('Note 3 sur 11'));
+    await rejouer(page, page.getByText('Note 4 sur 11'));
 
     // Une fausse note se dit, et se rattrape.
     await souffler(page, SI);
@@ -251,14 +253,13 @@ test.describe('tes morceaux', () => {
     await expect(notes.nth(4)).toHaveClass(/est-courante/);
     await page.screenshot({ path: `e2e/captures/${info.project.name}/morceau-micro-jeu.png` });
 
+    // Sans quoi le la qui sonne encore compterait pour la note suivante, un la aussi.
+    await seTaire(page);
     await page.getByRole('button', { name: 'Passer cette note' }).click();
     await expect(page.getByText('C’était si3, piston 2.')).toBeVisible();
-    // La, la dernière note entendue, était bien tenue : on enchaîne jusqu'au bout.
-    await souffler(page, null);
     for (const [i, midi] of [LA, SOL, SI, LA, LA, SOL].entries()) {
       await expect(page.getByText(`Note ${i + 6} sur 11`)).toBeVisible();
-      await souffler(page, null);
-      await page.waitForTimeout(200);
+      await seTaire(page);
       await souffler(page, midi);
     }
     await expect(page.locator('.retour')).toContainText('Passage réussi !');
