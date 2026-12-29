@@ -280,7 +280,7 @@
       "enabled": true,
       "logging": false,
       "entrypoint": "src/main.js",
-      "commands": "npm install --omit=dev",
+      "commands": "npm ci --omit=dev",
       "path": "functions/supprimer-compte"
     },
     {
@@ -295,7 +295,7 @@
       "enabled": true,
       "logging": false,
       "entrypoint": "dist/main.js",
-      "commands": "npm install --omit=dev",
+      "commands": "npm ci --omit=dev",
       "path": "functions/classement"
     }
   ]
