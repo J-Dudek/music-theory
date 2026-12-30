@@ -1,0 +1,141 @@
+<header class="entete">
+  <p class="j6n-eyebrow">Test de niveau</p>
+  @if (phase() === 'question' && rang() !== null) {
+    <h1 class="titre">{{ nom(rang()!) }}</h1>
+    <div
+      class="j6n-progress"
+      role="progressbar"
+      aria-label="Avancement de ce niveau"
+      [attr.aria-valuenow]="progression()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="j6n-progress__bar" [style.width.%]="progression()"></div>
+    </div>
+    <p class="j6n-muted compteur">Question {{ position() + 1 }} sur {{ parPalier }}</p>
+  } @else {
+    <h1 class="titre">Teste ton niveau</h1>
+  }
+</header>
+
+@switch (phase()) {
+  @case ('intro') {
+    <section class="j6n-card intro">
+      @if (rang() === null) {
+        <h2>Tout est déjà validé</h2>
+        <p>Il n’y a plus rien à tester : tout le parcours t’est ouvert.</p>
+        <div class="actions">
+          <a class="j6n-btn j6n-btn--lg" routerLink="/">Voir le parcours</a>
+        </div>
+      } @else {
+        <h2>Montre ce que tu sais déjà</h2>
+        <p>
+          Des questions mélangées, de plus en plus difficiles : lire, écouter, frapper un rythme.
+          Pas plus de {{ parPalier }} par {{ enIles() ? 'île' : 'niveau' }}.
+        </p>
+        <p>
+          Chaque {{ enIles() ? 'île réussie est validée' : 'niveau réussi est validé' }} et ouvre la
+          suite. Le test s’arrête là où il te reste à apprendre.
+        </p>
+        <p class="j6n-muted">Mets le son. Tu peux t’arrêter quand tu veux.</p>
+        <div class="actions">
+          <button type="button" class="j6n-btn j6n-btn--lg" (click)="commencerPalier()">
+            C’est parti
+          </button>
+          <a class="j6n-btn j6n-btn--ghost" routerLink="/">Plus tard</a>
+        </div>
+      }
+    </section>
+  }
+  @case ('question') {
+    @for (q of [courante()]; track q) {
+      @if (q) {
+        <app-question
+          #zoneQuestion
+          tabindex="-1"
+          [question]="q.question"
+          [niveau]="rang() ?? 0"
+          [sansAide]="true"
+          (corrigee)="corrigee($event)"
+        />
+      }
+    }
+    @if (correction(); as c) {
+      <div class="retour" [class.est-juste]="c.juste" role="status">
+        <p class="retour__verdict">
+          <span aria-hidden="true">{{ c.juste ? '✓' : '↻' }}</span>
+          {{ verdict() }}
+        </p>
+        @if (c.explication) {
+          <p class="retour__explication">{{ c.explication }}</p>
+        }
+        <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="continuer()">
+          Continuer
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="j6n-btn j6n-btn--secondary ignorer" (click)="passer()">
+        Je ne sais pas
+      </button>
+    }
+    <p class="quitter">
+      <button type="button" class="j6n-btn j6n-btn--ghost" (click)="arreter()">
+        Arrêter le test
+      </button>
+    </p>
+  }
+  @case ('palier') {
+    <section class="j6n-card fin" role="status">
+      <app-fete />
+      @if (guide()) {
+        <app-mascotte class="fin__guide" [taille]="80" [salue]="true" />
+      }
+      <h2>{{ nom(rang() ?? 0) }} : {{ enIles() ? 'validée' : 'validé' }} !</h2>
+      <p>« {{ titre(rang() ?? 0) }} », tu connais. On monte d’un cran ?</p>
+      <div class="actions">
+        <button #boutonSuite type="button" class="j6n-btn j6n-btn--lg" (click)="commencerPalier()">
+          Continuer le test
+        </button>
+        <button type="button" class="j6n-btn j6n-btn--ghost" (click)="arreter()">
+          M’arrêter là
+        </button>
+      </div>
+    </section>
+  }
+  @case ('fin') {
+    <section class="j6n-card fin" role="status">
+      @if (guide()) {
+        <app-mascotte class="fin__guide" [taille]="80" [salue]="valides().length > 0" />
+      }
+      @if (suite(); as s) {
+        <h2>Tu commences ici : {{ s.titre }}</h2>
+        @if (valides().length > 0) {
+          <p>Validé grâce au test :</p>
+          <ul class="valides">
+            @for (n of valides(); track n) {
+              <li><span aria-hidden="true">✓</span> {{ nom(n) }}, {{ titre(n) }}</li>
+            }
+          </ul>
+        } @else {
+          <p>C’est le bon endroit pour toi : la suite s’ouvrira au fil des leçons.</p>
+        }
+        <p class="j6n-muted">Tu peux refaire le test quand tu veux.</p>
+      } @else {
+        <h2>Tout le parcours est validé, bravo !</h2>
+        <p>Garde la main avec la révision et les exercices au choix.</p>
+      }
+      @if (erreur()) {
+        <p role="alert">
+          Le dernier résultat n’a pas pu être enregistré sur cet appareil. Vérifie qu’il reste de la
+          place, puis réessaie.
+        </p>
+      }
+      <div class="actions">
+        @if (suite(); as s) {
+          <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', s.id]">Commencer</a>
+        }
+        <a class="j6n-btn j6n-btn--ghost" routerLink="/">Voir le parcours</a>
+      </div>
+    </section>
+  }
+}

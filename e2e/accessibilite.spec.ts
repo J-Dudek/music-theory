@@ -7,6 +7,7 @@ const PAGES = [
   '/bienvenue',
   '/',
   '/exercices',
+  '/tester-mon-niveau',
   '/course',
   '/defi-du-jour',
   '/classement',

@@ -1,6 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { etapesDe, exerciceDe } from '../../domaine/contenu/convertir';
 import type { EcranJson, NiveauJson } from '../../domaine/contenu/schemas';
+import type { ExerciceParametre } from '../../domaine/exercices/registre';
 import { notesAJouer } from '../../domaine/exercices/jouer-note/jouer-note';
 import { estJouable, instrumentDe } from '../../domaine/instruments/instruments';
 import type { Progression } from '../../domaine/jeux/classement';
@@ -151,6 +152,19 @@ export class Parcours {
     const etape = this.etape(seance.leconId);
     return etape && this.etat(etape.id) !== 'verrouillee' ? { seance, etape } : null;
   });
+
+  /** Premier niveau que le test de niveau peut encore valider ; null si tous le sont. */
+  readonly niveauATester = computed(() => {
+    const rang = NIVEAUX.findIndex((n) => this.etat(n.id) === 'ouverte');
+    return rang === -1 ? null : rang;
+  });
+
+  /** Ce que demandent les bilans et le défi d'un niveau : ses leçons commencent plus bas. */
+  epreuves(rang: number): ExerciceParametre[] {
+    return this.etapes
+      .filter((e) => e.niveau === rang && e.genre !== 'lecon')
+      .flatMap((e) => e.exercices.map((x) => x.exercice));
+  }
 
   private aFaire(etapes: readonly Etape[]): Etape | null {
     return etapes.find((e) => ['ouverte', 'ratee'].includes(this.etat(e.id))) ?? null;

@@ -69,7 +69,9 @@
     [cle]="q.cle"
     libelle="Deux notes sur la portée"
   />
-  <ng-container *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Sens' }" />
+  <ng-container
+    *ngTemplateOutlet="boutonsDeChoix; context: { groupe: 'Sens', variante: 'choix--mots' }"
+  />
 } @else if (battre(); as q) {
   <p class="consigne">Frappe chaque temps avec le métronome ({{ q.bpm }} à la noire).</p>
   <app-zone-frappe
