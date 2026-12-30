@@ -66,6 +66,28 @@ describe('jugerFrappes', () => {
     expect(juger(attendus.slice(0, 3).map((t) => t + 200)).score).toBe(0);
   });
 
+  it('recale aussi un rythme trop court pour quatre frappes', () => {
+    for (const temps of [[4000], [4000, 6000], [4000, 5000, 7000]]) {
+      for (const decalage of [-120, 120]) {
+        const bilan = jugerFrappes(temps, 4000, {
+          frappesMs: temps.map((t) => t + decalage),
+          compensationMs: 0,
+          toleranceMs: 90,
+        });
+        expect(bilan).toMatchObject({ score: 1, decalageMs: decalage });
+      }
+    }
+  });
+
+  it('dans un rythme court, une frappe franchement à côté reste une faute', () => {
+    const bilan = jugerFrappes([4000, 6000], 4000, {
+      frappesMs: [4000, 6400],
+      compensationMs: 0,
+      toleranceMs: 90,
+    });
+    expect(bilan).toMatchObject({ score: 0.5, aCote: 1, enTrop: 0 });
+  });
+
   it('ne recale pas une croche sur la suivante', () => {
     const croches = [0, 200, 400, 600, 800].map((t) => 2000 + t);
     const bilan = jugerFrappes(croches, 2000, {
