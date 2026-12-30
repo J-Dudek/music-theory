@@ -18,7 +18,10 @@ export interface SeanceFaite {
   resume: ResumeSeance;
 }
 
-/** `passee` : étape sautée parce que le défi du niveau a été réussi directement. */
+/** Le test de niveau s'écrit dans le journal comme une séance, niveau par niveau. */
+export const idPositionnement = (niveauId: string): string => `positionnement.${niveauId}`;
+
+/** `passee` : étape sautée, le niveau ayant été réussi d'un coup (défi ou test de niveau). */
 export type EtatEtape =
   'verrouillee' | 'ouverte' | 'terminee' | 'ratee' | 'validee' | 'doree' | 'passee';
 
@@ -41,7 +44,7 @@ function meilleur(
  * Le parcours est linéaire : chaque leçon ouvre la suivante, quel que soit son score ;
  * le bilan d'unité ouvre l'unité suivante et le défi ouvre le niveau suivant.
  * Le défi d'un niveau ouvert peut se tenter d'emblée : réussi, il fait passer tout le niveau
- * (c'est le test de positionnement).
+ * — tout comme le test de niveau, qui les enchaîne.
  */
 export function etatParcours(
   parcours: readonly EtapesNiveau[],
@@ -71,21 +74,24 @@ export function etatParcours(
         })
       : 'verrouillee';
     const defiReussi: boolean = verdictDefi === 'validee' || verdictDefi === 'doree';
+    const teste: boolean =
+      niveauOuvert && resumes(idPositionnement(niveau.id)).some(({ score }) => uniteValidee(score));
+    const acquis: boolean = defiReussi || teste;
     for (const unite of niveau.unites) {
       const uniteOuverte = ouvert;
       for (const lecon of unite.lecons) {
         poser(lecon, () =>
-          resumes(lecon).length > 0 ? 'terminee' : defiReussi ? 'passee' : 'ouverte',
+          resumes(lecon).length > 0 ? 'terminee' : acquis ? 'passee' : 'ouverte',
         );
-        if (defiReussi) ouvert = true;
+        if (acquis) ouvert = true;
       }
       const bilan = poser(unite.bilan, () => {
         const etat = meilleur(resumes(unite.bilan), ({ score }) =>
           uniteValidee(score) ? 'validee' : 'ratee',
         );
-        return defiReussi && etat !== 'validee' ? 'passee' : etat;
+        return acquis && etat !== 'validee' ? 'passee' : etat;
       });
-      if (defiReussi) ouvert = true;
+      if (acquis) ouvert = true;
       etats.set(
         unite.id,
         bilan === 'validee' || bilan === 'passee'
@@ -95,9 +101,12 @@ export function etatParcours(
             : 'verrouillee',
       );
     }
-    etats.set(niveau.defi, verdictDefi);
-    ouvert = defiReussi;
-    etats.set(niveau.id, defiReussi ? verdictDefi : niveauOuvert ? 'ouverte' : 'verrouillee');
+    etats.set(niveau.defi, teste && !defiReussi ? 'passee' : verdictDefi);
+    ouvert = acquis;
+    etats.set(
+      niveau.id,
+      defiReussi ? verdictDefi : teste ? 'validee' : niveauOuvert ? 'ouverte' : 'verrouillee',
+    );
   }
   return etats;
 }

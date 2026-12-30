@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EtapesNiveau, etatParcours, SeanceFaite } from './parcours';
+import { EtapesNiveau, etatParcours, idPositionnement, SeanceFaite } from './parcours';
 
 const niveau = (n: number, unites: number): EtapesNiveau => ({
   id: `n${n}`,
@@ -131,5 +131,40 @@ describe('etatParcours, défi tenté d’emblée (positionnement)', () => {
     expect(e.get('n0-u1-l1')).toBe('ouverte');
     expect(e.get('n0-u1-l2')).toBe('verrouillee');
     expect(e.get('n1-u1-l1')).toBe('verrouillee');
+  });
+});
+
+describe('etatParcours, test de niveau', () => {
+  const test = (n: number, score = 1) => faite(idPositionnement(`n${n}`), score);
+
+  it('valide tout le niveau réussi et ouvre le suivant', () => {
+    const e = etat([test(0)]);
+    expect(e.get('n0')).toBe('validee');
+    for (const id of ['n0-u1-l1', 'n0-u1-bilan', 'n0-u2-l3', 'n0-defi']) {
+      expect(e.get(id)).toBe('passee');
+    }
+    expect(e.get('n0-u1')).toBe('validee');
+    expect(e.get('n1-u1-l1')).toBe('ouverte');
+    expect(e.get('n1-defi')).toBe('ouverte');
+  });
+
+  it('enchaîne plusieurs niveaux, sans en sauter un', () => {
+    expect(etat([test(0), test(1)]).get('n1')).toBe('validee');
+    expect(etat([test(1)]).get('n1')).toBe('verrouillee');
+  });
+
+  it('un niveau raté ne ferme rien et ne valide rien', () => {
+    const e = etat([faite('n0-u1-l1'), test(0, 0.5)]);
+    expect(e.get('n0')).toBe('ouverte');
+    expect(e.get('n0-u1-l1')).toBe('terminee');
+    expect(e.get('n0-u1-l2')).toBe('ouverte');
+    expect(e.get('n0-defi')).toBe('ouverte');
+  });
+
+  it('garde ce qui a été gagné autrement : leçons faites, défi doré', () => {
+    const e = etat([test(0), faite('n0-u1-l1'), faite('n0-defi', 1, 1200)]);
+    expect(e.get('n0-u1-l1')).toBe('terminee');
+    expect(e.get('n0-defi')).toBe('doree');
+    expect(e.get('n0')).toBe('doree');
   });
 });
