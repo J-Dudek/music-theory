@@ -291,6 +291,10 @@ export class Seance {
     if (!etape) return;
     if (this.ecran() < etape.intro.length - 1) this.ecran.update((e) => e + 1);
     else this.phase.set('question');
+    // Sinon la suite s'ouvrirait avec le défilement d'une longue introduction.
+    afterNextRender(() => window.scrollTo({ top: 0, behavior: 'instant' }), {
+      injector: this.injector,
+    });
   }
 
   protected corrigee(correction: Correction): void {
