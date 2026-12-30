@@ -17,9 +17,9 @@
   gap: var(--j6n-space-2);
 }
 
-/* Des mots, plus longs que des noms de notes : deux colonnes sur téléphone. */
+/* Des mots, plus longs que des noms de notes : deux colonnes sur téléphone, une sur les plus étroits. */
 .choix--mots {
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9.75rem, 1fr));
 }
 
 .choix--rythmes {
@@ -37,6 +37,10 @@
   justify-content: center;
   gap: var(--j6n-space-2);
   font-size: var(--j6n-text-lg);
+}
+
+.choix--mots .choix__bouton {
+  padding-inline: var(--j6n-space-6) var(--j6n-space-2);
 }
 
 .choix__bouton--rythme {
