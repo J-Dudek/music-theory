@@ -2,7 +2,6 @@ import { creerHasard } from '../../hasard/hasard';
 import { Armure } from '../../notes/armure';
 import { Cle } from '../../notes/cle';
 import { Hauteur, NomNote } from '../../notes/hauteur';
-import { juger } from '../../rythme/juger';
 import { Annotation } from '../../rythme/annotations';
 import { Duree, dureeEnMs } from '../../rythme/duree';
 import {
@@ -17,7 +16,7 @@ import {
 } from '../../rythme/mesure';
 import { instantsReguliers, periodeMs } from '../../rythme/pulsation';
 import { competenceNote, resultatCompetence } from '../competences';
-import { SEUIL_REUSSITE_RYTHME, verifierTempos } from '../frappes';
+import { jugerFrappes, SEUIL_REUSSITE_RYTHME, verifierTempos } from '../frappes';
 import { competencesDeLecture } from '../nommer-note/nommer-note';
 import { Generateur, ResultatCompetence } from '../types';
 
@@ -133,9 +132,12 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
   },
 
   corriger(question, { frappes, compensationMs, toleranceMs }) {
-    const jugement = juger({
-      attendus: question.attendusMs,
-      frappes: frappes.map((f) => f.ms),
+    // Avant une levée, la mesure bat à vide : on n'y joue pas encore.
+    const debutMs = question.anacrouse
+      ? question.attendusMs[0]
+      : question.clicsMs[pulsationDe(question.chiffrage).temps];
+    const { jugement, enTrop } = jugerFrappes(question.attendusMs, debutMs ?? 0, {
+      frappesMs: frappes.map((f) => f.ms),
       compensationMs,
       toleranceMs,
     });
@@ -172,7 +174,7 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
       competences.push({ id: 'rythme:changement-mesure', reussi });
     }
     const justes = reussies.filter(Boolean).length;
-    const score = justes / (question.attaquees.length + jugement.enTrop.length);
+    const score = justes / (question.attaquees.length + enTrop);
     if (question.aVue) {
       competences.push({ id: 'lecture:vue', reussi: score >= SEUIL_REUSSITE_RYTHME });
     }

@@ -24,7 +24,7 @@ import {
   vueDeLaDictee,
 } from '../../domaine/exercices/dictee-rythmique/dictee-rythmique';
 import { frapperRythme } from '../../domaine/exercices/frapper-rythme/frapper-rythme';
-import { SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
+import { jugerFrappes, SEUIL_REUSSITE_RYTHME } from '../../domaine/exercices/frappes';
 import { placerNote } from '../../domaine/exercices/placer-note/placer-note';
 import { dicteeNotes } from '../../domaine/exercices/dictee-notes/dictee-notes';
 import { pulsation, TEMPS_AMORCE } from '../../domaine/exercices/pulsation/pulsation';
@@ -59,6 +59,7 @@ import { clavier } from '../../domaine/exercices/clavier/clavier';
 import { ZoneFrappe } from '../composants/zone-frappe/zone-frappe';
 import { choixDe, corrigerChoix, reponseAuChoix } from './choix';
 import { EcouteQuestion } from './ecoute-question';
+import { direFrappes } from './dire-frappes';
 import { actionDe, ContexteClavier } from './raccourcis';
 import {
   CONSIGNE_OREILLE,
@@ -496,10 +497,9 @@ export class QuestionExercice {
     if (!q || this.verrouillee()) return;
     this.reponse.set(0);
     this.attaqueCourante.set(null);
-    const debut = (q.clicsMs[pulsationDe(q.chiffrage).temps] ?? 0) - periodeMs(q.bpm) / 2;
     const frappes = frappesMs
       .map((ms, i) => ({ ms, nom: q.choix[this.touchesMelodie[i] ?? -1] as NomNote }))
-      .filter((f) => f.ms >= debut && f.nom !== undefined);
+      .filter((f) => f.nom !== undefined);
     const resultat = lireMelodie.corriger(q, {
       frappes,
       compensationMs: this.compensations.lire(this.compensations.sortieChoisie()) ?? 0,
@@ -539,17 +539,15 @@ export class QuestionExercice {
     const q = this.battre() ?? this.frapper();
     if (!q || this.verrouillee()) return;
     this.reponse.set(0);
-    // Les frappes de la mesure d'amorce ne comptent pas.
-    const periode = periodeMs(q.bpm);
-    const debut = (q.clicsMs[this.amorce()] ?? 0) - periode / 2;
     const reponse = {
-      frappesMs: frappesMs.filter((f) => f >= debut),
+      frappesMs,
       compensationMs: this.compensations.lire(this.compensations.sortieChoisie()) ?? 0,
       toleranceMs: toleranceNiveau(this.niveau()) + this.ambiance.config().bonusToleranceMs,
     };
     const resultat =
       q.type === 'pulsation' ? pulsation.corriger(q, reponse) : frapperRythme.corriger(q, reponse);
-    this.emettre(resultat, `${Math.round(resultat.score * 100)} % de frappes justes.`, true);
+    const debutMs = q.clicsMs[this.amorce()] ?? 0;
+    this.emettre(resultat, direFrappes(jugerFrappes(q.attendusMs, debutMs, reponse)), true);
   }
 
   protected ecouter(): void {

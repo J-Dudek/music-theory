@@ -31,7 +31,7 @@ export const pulsation: Generateur<ParamsPulsation, QuestionPulsation, ReponseFr
   },
 
   corriger(question, reponse) {
-    const { score } = jugerFrappes(question.attendusMs, reponse);
+    const { score } = jugerFrappes(question.attendusMs, question.attendusMs[0] ?? 0, reponse);
     return {
       score,
       competences: [{ id: 'rythme:pulsation', reussi: score >= SEUIL_REUSSITE_RYTHME }],

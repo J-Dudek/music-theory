@@ -92,11 +92,15 @@ export const frapperRythme: Generateur<ParamsFrapperRythme, QuestionFrapperRythm
     },
 
     corriger(question, reponse) {
-      const { jugement, score } = jugerFrappes(question.attendusMs, reponse);
       const { temps, unite } = pulsationDe(question.chiffrage);
       const tempo = { bpm: question.bpm, unite };
       const debutMs = temps * periodeMs(question.bpm);
-      const enTrop = jugement.enTrop.map((f) => f - reponse.compensationMs);
+      const { jugement, score, compensationMs } = jugerFrappes(
+        question.attendusMs,
+        debutMs,
+        reponse,
+      );
+      const enTrop = jugement.enTrop.map((f) => f - compensationMs);
       const lues = lireFigures(question.evenements, estCompose(question.chiffrage));
       if (!lues) throw new RangeError('Ce rythme ne se lit pas figure par figure.');
       const figureDe = lues.flatMap(({ figure, longueur }) => Array<Figure>(longueur).fill(figure));
