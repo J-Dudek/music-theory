@@ -17,12 +17,15 @@ import { PointsPulsation } from '../pulsation/points-pulsation';
 
 /** Délai avant le premier clic, le temps que le son soit programmé. */
 const AVANCE_S = 0.3;
+/** « Frappe ! » précède de peu le premier temps : affiché plus tôt, il ferait partir trop tôt ⚙️ */
+const INVITATION_MS = 150;
 
 type Phase = 'pret' | 'amorce' | 'frappe' | 'fini';
 
 /**
  * Joue les clics, montre la pulsation et capte les frappes (toucher ou Espace).
- * Les frappes sont rendues dans l'horloge des clics : 0 = premier clic.
+ * Les frappes sont rendues dans l'horloge des clics : 0 = premier clic. Celles de l'amorce y sont
+ * aussi : la correction, qui connaît la tolérance, les écarte.
  */
 @Component({
   selector: 'app-zone-frappe',
@@ -62,6 +65,9 @@ export class ZoneFrappe {
   protected readonly frappes = signal(0);
   protected readonly message = signal<string | null>(null);
   protected readonly mesures = computed(() => this.battus() ?? [this.tempsParMesure()]);
+
+  /** Premier temps après la mesure d'amorce. */
+  private readonly departMs = computed(() => this.clicsMs()[this.tempsParMesure()] ?? this.finMs());
 
   private debutMs = 0;
   private enregistrees: number[] = [];
@@ -121,9 +127,10 @@ export class ZoneFrappe {
 
   private enregistrer(horodatageMs: number, bouton: number): void {
     if (this.phase() !== 'amorce' && this.phase() !== 'frappe') return;
-    this.enregistrees.push(this.horloge.tempsAudioDe(horodatageMs) * 1000 - this.debutMs);
+    const ms = this.horloge.tempsAudioDe(horodatageMs) * 1000 - this.debutMs;
+    this.enregistrees.push(ms);
     this.boutons.push(bouton);
-    this.frappes.update((n) => n + 1);
+    if (ms >= this.departMs() - INVITATION_MS) this.frappes.update((n) => n + 1);
   }
 
   private suivre(): void {
@@ -132,7 +139,8 @@ export class ZoneFrappe {
     const index = clics.filter((c) => c <= maintenant).length - 1;
     this.temps.set(index >= 0 ? index : null);
     this.progression.emit(maintenant);
-    if (this.phase() === 'amorce' && index >= this.tempsParMesure() - 1) this.phase.set('frappe');
+    if (this.phase() === 'amorce' && maintenant >= this.departMs() - INVITATION_MS)
+      this.phase.set('frappe');
     const periode = (clics[1] ?? 1000) - (clics[0] ?? 0);
     const fin = Math.max(this.finMs(), clics[clics.length - 1] ?? 0) + periode / 2;
     if (maintenant > fin) {

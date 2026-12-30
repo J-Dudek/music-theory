@@ -15,7 +15,7 @@
     </p>
   }
   @case ('fini') {
-    <p class="consigne" role="status">Terminé : {{ frappes() }} frappes.</p>
+    <p class="consigne" role="status">Terminé.</p>
   }
   @default {
     @if (noms(); as noms) {
@@ -33,7 +33,11 @@
         }
       </div>
       <p class="j6n-muted compte" aria-live="off">
-        {{ phase() === 'amorce' ? 'Écoute…' : 'À toi !' }} {{ frappes() }} frappes
+        @if (phase() === 'amorce') {
+          Écoute les clics, ne touche pas encore.
+        } @else {
+          À toi ! {{ frappes() }} {{ frappes() > 1 ? 'frappes' : 'frappe' }}
+        }
       </p>
     } @else {
       <button
@@ -43,7 +47,13 @@
         (pointerdown)="toucher($event)"
       >
         {{ phase() === 'amorce' ? 'Écoute…' : 'Frappe !' }}
-        <span class="j6n-muted compte">{{ frappes() }} frappes</span>
+        <span class="j6n-muted compte">
+          @if (phase() === 'amorce') {
+            Ne frappe pas encore
+          } @else {
+            {{ frappes() }} {{ frappes() > 1 ? 'frappes' : 'frappe' }}
+          }
+        </span>
       </button>
     }
   }
