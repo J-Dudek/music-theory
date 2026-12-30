@@ -162,9 +162,9 @@
                       ✓ {{ etape.genre === 'defi' ? 'Niveau validé.' : 'Unité validée.' }}
                     }
                     @default {
-                      Pas encore validé : il faut
-                      {{ etape.genre === 'defi' ? '90 %' : '80 %' }}. Refais quelques leçons, puis
-                      retente ta chance.
+                      Pas encore validé.
+                      {{ manque() }}
+                      Refais quelques leçons, puis retente ta chance.
                     }
                   }
                 </p>
