@@ -22,6 +22,7 @@
 .zone {
   display: grid;
   place-items: center;
+  align-content: center;
   gap: var(--j6n-space-2);
   width: 100%;
   max-width: 480px;
@@ -30,9 +31,11 @@
   border-radius: var(--j6n-radius-lg);
   background: var(--j6n-surface);
   color: var(--j6n-text);
+  font-family: inherit;
   font-size: var(--j6n-text-xl);
   font-weight: 700;
-  touch-action: manipulation;
+  /* Un doigt qui glisse frappe aussi : il ne doit pas faire défiler la page. */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -65,7 +68,7 @@
 .nom {
   position: relative;
   min-height: var(--solfa-cible-tactile);
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;

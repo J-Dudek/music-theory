@@ -11,6 +11,10 @@ export type ContexteHorloge = Pick<
   'currentTime' | 'baseLatency' | 'outputLatency' | 'getOutputTimestamp'
 >;
 
+/** Un son sort après avoir été calculé, jamais avant ; même en Bluetooth, moins d'une seconde après. */
+const AVANCE_MAX_S = 0.1;
+const RETARD_MAX_S = 1;
+
 /**
  * getOutputTimestamp() relie l'échantillon qui sort des haut-parleurs à l'instant où il sort :
  * la latence de sortie annoncée par le navigateur est donc déjà prise en compte.
@@ -19,7 +23,11 @@ export function lireRepere(contexte: ContexteHorloge, maintenantMs: number): Rep
   const repere = contexte.getOutputTimestamp?.();
   // Avant le premier rendu, certains navigateurs renvoient des zéros.
   if (repere?.contextTime !== undefined && repere.performanceTime) {
-    return { contextTime: repere.contextTime, performanceTime: repere.performanceTime };
+    const { contextTime, performanceTime } = repere;
+    // Au réveil du son, ce repère peut dater d'avant la pause : il décalerait toutes les frappes.
+    const retard =
+      contexte.currentTime - versTempsAudio(maintenantMs, { contextTime, performanceTime });
+    if (retard >= -AVANCE_MAX_S && retard <= RETARD_MAX_S) return { contextTime, performanceTime };
   }
   const latence = contexte.outputLatency || contexte.baseLatency || 0;
   return { contextTime: contexte.currentTime - latence, performanceTime: maintenantMs };

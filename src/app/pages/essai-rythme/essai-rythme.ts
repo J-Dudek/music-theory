@@ -31,6 +31,10 @@ const FRAPPES_MIN_CALIBRATION = 12;
 const OBJECTIF = 0.95;
 /** Délai avant le premier clic, le temps que le son soit programmé. */
 const AVANCE_S = 0.3;
+/** « Frappe » précède de peu le premier temps : affiché plus tôt, il ferait partir trop tôt ⚙️ */
+const INVITATION_MS = 150;
+/** Personne n'anticipe un clic d'autant : plus tôt, c'est encore l'amorce ⚙️ */
+const ANTICIPATION_MAX_MS = 200;
 
 type Mode = 'calibration' | 'test';
 
@@ -198,8 +202,9 @@ export class EssaiRythme {
 
   private enregistrerFrappe(horodatageMs: number): void {
     if (!this.essai) return;
-    this.essai.frappesMs.push(this.horloge.tempsAudioDe(horodatageMs) * 1000);
-    this.nombreFrappes.update((n) => n + 1);
+    const ms = this.horloge.tempsAudioDe(horodatageMs) * 1000;
+    this.essai.frappesMs.push(ms);
+    if (ms >= departDe(this.essai)) this.nombreFrappes.update((n) => n + 1);
   }
 
   private suivre(): void {
@@ -208,8 +213,10 @@ export class EssaiRythme {
     const maintenant = this.horloge.tempsEntendu() * 1000;
     const index = essai.instantsMs.filter((instant) => instant <= maintenant).length - 1;
     this.tempsCourant.set(index >= 0 ? index : null);
-    // Dès le dernier temps d'amorce, on invite à frapper.
-    if (this.phase() === 'amorce' && index >= TEMPS_AMORCE - 1) this.phase.set('frappe');
+    const premier = essai.attendusMs[0] as number;
+    if (this.phase() === 'amorce' && maintenant >= premier - INVITATION_MS) {
+      this.phase.set('frappe');
+    }
     const dernier = essai.attendusMs[essai.attendusMs.length - 1] as number;
     if (maintenant > dernier + essai.periodeMs / 2) {
       this.terminer(essai);
@@ -220,9 +227,9 @@ export class EssaiRythme {
 
   private terminer(essai: Essai): void {
     this.arreter();
-    const premier = essai.attendusMs[0] as number;
     // Les frappes pendant l'amorce ne comptent pas.
-    const frappes = essai.frappesMs.filter((f) => f >= premier - essai.periodeMs / 2);
+    const depart = departDe(essai);
+    const frappes = essai.frappesMs.filter((f) => f >= depart);
     const sortie = this.sortie();
 
     if (essai.mode === 'calibration') {
@@ -332,6 +339,11 @@ export class EssaiRythme {
   }
 
   protected arrondi = arrondi;
+}
+
+/** Instant à partir duquel une frappe vise le premier temps, et non l'amorce. */
+function departDe({ attendusMs, periodeMs: periode }: Essai): number {
+  return (attendusMs[0] as number) - Math.min(periode / 2, ANTICIPATION_MAX_MS);
 }
 
 function arrondi(valeur: number): number {

@@ -1,3 +1,4 @@
+import type { Manque } from '../../domaine/progression/etapes';
 import type { Ambiance } from '../ambiances/ambiance';
 
 /**
@@ -55,5 +56,18 @@ export function bilanSeance(
         titre: `${justes} sur ${total}.`,
         phrase: rien ? 'Tout est juste. Bien joué.' : `À consolider : ${liste(aConsolider)}.`,
       };
+  }
+}
+
+/** Pourquoi une épreuve n'est pas validée, avec le résultat obtenu et celui qu'il faut. */
+export function direManque({ critere, obtenu, requis }: Manque): string {
+  const nombre = (n: number) => String(n).replace('.', ',');
+  switch (critere) {
+    case 'score':
+      return `En moyenne, tes réponses sont justes à ${obtenu} % : il faut ${requis} %.`;
+    case 'rythme':
+      return `Tes frappes : ${obtenu} % de justes, il en faut ${requis} %.`;
+    case 'vitesse':
+      return `Ta lecture : ${nombre(obtenu)} s par note, il faut ${nombre(requis)} s au plus.`;
   }
 }

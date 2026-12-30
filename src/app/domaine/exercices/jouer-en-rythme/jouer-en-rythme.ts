@@ -2,6 +2,7 @@ import { cleHauteur } from '../../notes/hauteur';
 import { juger } from '../../rythme/juger';
 import { mediane } from '../../rythme/statistiques';
 import { resultatCompetence } from '../competences';
+import { compterFautes } from '../frappes';
 import { QuestionJouerNote, situer } from '../jouer-note/jouer-note';
 import { Resultat } from '../types';
 
@@ -125,7 +126,7 @@ export function corrigerEnRythme(
     return {
       retardMs,
       notes,
-      enTrop: jugement.enTrop.length,
+      enTrop: compterFautes(jugement, retardMs).enTrop,
       justes: notes.filter((n) => n.hauteur).length,
       placees: jugement.reussies,
       ecarts,

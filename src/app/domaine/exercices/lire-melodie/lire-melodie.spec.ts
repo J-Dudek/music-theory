@@ -32,8 +32,35 @@ describe('lireMelodie', () => {
       ],
     });
     expect(resultat.competences.map((c) => c.reussi)).toEqual([true, false, false]);
-    expect(resultat.score).toBe(1 / 4);
+    // Le si, trop tard, est une seule faute : pas une note oubliée plus une frappe en trop.
+    expect(resultat.score).toBe(1 / 3);
     expect(resultat.competences[0]).toEqual({ id: 'note:sol:67', reussi: true });
+  });
+
+  it('ignore les touches de l’amorce et des temps vides d’une levée', () => {
+    const levee = lireMelodie.generer(
+      {
+        cle: 'sol',
+        chiffrage: chiffrage(3, 4),
+        evenements: lireTexte('ré3:1/4 sol3:1/2 si3:1/4 la3:1/2'),
+        tempos: [60],
+        anacrouse: duree(1, 4),
+      },
+      1,
+    );
+    const { score } = lireMelodie.corriger(levee, {
+      ...reglage,
+      frappes: [
+        { nom: 're', ms: 2000 },
+        { nom: 're', ms: 3000 },
+        { nom: 're', ms: 4600 },
+        { nom: 're', ms: 5000 },
+        { nom: 'sol', ms: 6000 },
+        { nom: 'si', ms: 8000 },
+        { nom: 'la', ms: 9000 },
+      ],
+    });
+    expect(score).toBe(1);
   });
 
   it('avec une armure, une note qu’elle altère entraîne aussi l’armure', () => {

@@ -26,6 +26,8 @@ import {
   versJournal,
 } from '../../domaine/seance/deroulement';
 import { meilleureSerie, palierDElan, serieEnCours } from '../../domaine/seance/elan';
+import { manqueAuBilan } from '../../domaine/progression/etapes';
+import { resumerSeance } from '../../domaine/seance/resume';
 import { apresEssai, aRevoir, QuestionARevoir } from '../../domaine/seance/rattrapage';
 import { Vibration } from '../../infra/natif/vibration';
 import { Journal } from '../../infra/stockage/journal';
@@ -41,7 +43,7 @@ import { Fete } from '../../ui/composants/fete/fete';
 import { Mascotte } from '../../ui/composants/mascotte/mascotte';
 import { AmbianceService } from '../../ui/ambiances/ambiance';
 import { InvitationCompte } from '../../ui/compte/invitation';
-import { bilanSeance, verdict } from '../../ui/contenu/ton';
+import { bilanSeance, direManque, verdict } from '../../ui/contenu/ton';
 import { Correction, QuestionExercice } from '../../ui/exercices/question';
 
 /** Part de bonnes réponses qui mérite une fête ⚙️ */
@@ -191,6 +193,16 @@ export class Seance {
   protected readonly etatFinal = computed(() =>
     this.enregistrement() === 'fait' ? this.parcours.etat(this.id()) : null,
   );
+  /** Ce qui a manqué à cet essai : le compte des bonnes réponses ne le dit pas. */
+  protected readonly manque = computed(() => {
+    const genre = this.etape()?.genre;
+    const seance = this.deroulement();
+    if (!seance || !estFinie(seance) || (genre !== 'bilan' && genre !== 'defi')) return null;
+    const manque = manqueAuBilan(genre, resumerSeance(versJournal(seance).resultats), {
+      vitesse: this.ambiance.config().vitesseJugee,
+    });
+    return manque && direManque(manque);
+  });
   private readonly duModule = computed(() => this.parcours.estDuModule(this.id()));
   /** D'où vient la séance, et où l'on revient. */
   protected readonly origine = computed(() => {

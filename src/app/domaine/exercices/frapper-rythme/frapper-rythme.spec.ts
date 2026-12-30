@@ -69,6 +69,20 @@ describe('frapperRythme.corriger', () => {
     ]);
   });
 
+  it('ignore les appuis de l’amorce, pas ceux d’un silence écrit au début', () => {
+    expect(
+      frapperRythme.corriger(question, reponse([1000, 3000, 3600, 4000, 5000, 7000])).score,
+    ).toBe(1);
+    const silence = {
+      ...question,
+      evenements: (['soupir', 'noire', 'noire', 'noire'] as const).map((f) => evenementDe(f)),
+      attendusMs: [5000, 6000, 7000],
+    };
+    const resultat = frapperRythme.corriger(silence, reponse([3000, 4000, 5000, 6000, 7000]));
+    expect(resultat.score).toBeCloseTo(3 / 4);
+    expect(resultat.competences).toContainEqual({ id: 'rythme:soupir', reussi: false });
+  });
+
   it('fait échouer la noire sous 80 % de noires justes', () => {
     const resultat = frapperRythme.corriger(question, reponse([4000, 7000]));
     expect(resultat.score).toBeCloseTo(2 / 3);

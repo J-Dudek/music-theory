@@ -129,11 +129,12 @@ export async function allerAuBilan(page: Page): Promise<void> {
   await expect(fin).toBeVisible();
 }
 
-/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
-export async function installerInstrument(page: Page, graine = 1): Promise<void> {
-  await fixerTirage(page, graine);
+/**
+ * Les clics du métronome sont des oscillateurs programmés d'avance : le premier donne le départ,
+ * gardé dans `solfaDepartMs`. À appeler avant d'ouvrir la page.
+ */
+export async function noterDepart(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    // Les clics du métronome sont des oscillateurs programmés d'avance : le premier donne le départ.
     const { start } = OscillatorNode.prototype;
     let dernierMs = -Infinity;
     OscillatorNode.prototype.start = function (this: OscillatorNode, quand = 0) {
@@ -144,6 +145,31 @@ export async function installerInstrument(page: Page, graine = 1): Promise<void>
       if (quand > 0) dernierMs = maintenant;
       return start.call(this, quand);
     };
+  });
+}
+
+/** Touche la zone de frappe à ces instants, comptés depuis le premier clic. */
+export const toucherEnRythme = (page: Page, instantsMs: readonly number[]) =>
+  page.evaluate((instants) => {
+    const depart = (window as Fenetre).solfaDepartMs ?? performance.now();
+    for (const ms of instants) {
+      setTimeout(
+        () => {
+          const appui = new PointerEvent('pointerdown', { bubbles: true, cancelable: true });
+          // Comme un vrai toucher, daté par le matériel : une machine chargée ne le retarde pas.
+          Object.defineProperty(appui, 'timeStamp', { value: depart + ms });
+          document.querySelector('app-zone-frappe .zone')?.dispatchEvent(appui);
+        },
+        depart + ms - performance.now(),
+      );
+    }
+  }, instantsMs);
+
+/** Remplace le micro par un instrument que le test joue, et fixe le tirage des notes. */
+export async function installerInstrument(page: Page, graine = 1): Promise<void> {
+  await fixerTirage(page, graine);
+  await noterDepart(page);
+  await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = async () => {
       const contexte = new AudioContext();
       await contexte.resume();

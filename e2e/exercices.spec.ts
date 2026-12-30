@@ -378,6 +378,8 @@ test.describe('niveau 7', () => {
 });
 
 test('E21 : une mélodie inconnue s’affiche, se joue et se corrige', async ({ page }, info) => {
+  // La mélodie dure à elle seule presque les 30 s accordées par défaut.
+  test.setTimeout(60_000);
   await page.goto('/essai/exercices');
   await page.getByRole('button', { name: 'E21 · Déchiffrer' }).click();
   await expect(page.getByText('Mélodie inconnue.')).toBeVisible();
@@ -388,6 +390,6 @@ test('E21 : une mélodie inconnue s’affiche, se joue et se corrige', async ({ 
   await page.keyboard.press('1');
   // Huit mesures à trois temps, plus l'amorce, à 60 à la noire.
   await expect(page.getByText(/\d+ notes sur \d+, justes et à temps/)).toBeVisible({
-    timeout: 28_000,
+    timeout: 40_000,
   });
 });

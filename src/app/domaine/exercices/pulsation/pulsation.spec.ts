@@ -35,6 +35,11 @@ describe('pulsation.corriger', () => {
     });
   });
 
+  it('ignore les appuis faits pendant les quatre clics d’amorce', () => {
+    const amorce = [0, 1000, 2000, 3000, 3600];
+    expect(pulsation.corriger(q, juste([...amorce, ...recalees])).score).toBe(1);
+  });
+
   it('compte les frappes en trop dans le score', () => {
     const resultat = pulsation.corriger(q, juste([...recalees, 4500, 6500, 8500, 10500]));
     expect(resultat.score).toBeCloseTo(16 / 20);
