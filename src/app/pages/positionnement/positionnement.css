@@ -1,0 +1,12 @@
+.ignorer {
+  justify-self: center;
+  min-height: var(--solfa-cible-tactile);
+}
+
+.valides {
+  display: grid;
+  gap: var(--j6n-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

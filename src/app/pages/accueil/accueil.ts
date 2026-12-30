@@ -45,20 +45,10 @@ export class Accueil {
   );
 
   protected readonly prochaine = this.parcours.prochaine;
-  /** Au début d'un niveau, celui qui lit déjà peut le passer en réussissant son défi. */
-  protected readonly defiPourPasser = computed(() => {
+  /** Au début d'un niveau, celui qui lit déjà peut le passer d'un coup. */
+  protected readonly debutDeNiveau = computed(() => {
     const p = this.prochaine();
-    if (!p || p.genre !== 'lecon') return null;
-    const premiere = this.parcours.etapes.find((e) => e.niveau === p.niveau);
-    const defi = this.parcours.etapes.find((e) => e.niveau === p.niveau && e.genre === 'defi');
-    return premiere?.id === p.id && defi && this.parcours.etat(defi.id) === 'ouverte'
-      ? {
-          ...defi,
-          ...(this.ambiance.config().niveauxEnIles
-            ? { du: `de l’île ${p.niveau + 1}`, tout: 'toute l’île' }
-            : { du: `du niveau ${p.niveau}`, tout: 'tout le niveau' }),
-        }
-      : null;
+    return p !== null && this.parcours.etapes.find((e) => e.niveau === p.niveau)?.id === p.id;
   });
   protected readonly xp = computed(() => this.parcours.bilan().xp);
   protected readonly semaines = computed(() => {

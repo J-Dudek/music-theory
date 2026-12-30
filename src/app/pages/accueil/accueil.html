@@ -19,15 +19,16 @@
   } @else if (prochaine(); as p) {
     <p class="j6n-eyebrow">{{ debut() ? 'Pour commencer' : 'Pour continuer' }}</p>
     <h1 class="reprise__titre">{{ p.titre }}</h1>
-    <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
-      {{ debut() ? 'Commencer' : 'Continuer' }}
-    </a>
-    @if (defiPourPasser(); as d) {
-      <p class="j6n-muted passer">
-        Tu lis déjà un peu ?
-        <a [routerLink]="['/etape', d.id]">Tente le défi {{ d.du }}</a> : réussi, il te fait passer
-        {{ d.tout }}.
-      </p>
+    <div class="reprise__actions">
+      <a class="j6n-btn j6n-btn--lg" [routerLink]="['/etape', p.id]">
+        {{ debut() ? 'Commencer' : 'Continuer' }}
+      </a>
+      <a class="j6n-btn j6n-btn--secondary j6n-btn--lg" routerLink="/tester-mon-niveau">
+        Tester mon niveau
+      </a>
+    </div>
+    @if (debutDeNiveau()) {
+      <p class="j6n-muted">Tu lis déjà un peu ? Le test valide d’un coup ce que tu sais faire.</p>
     }
   } @else {
     <h1 class="reprise__titre">Tu as fini tout le parcours, bravo !</h1>

@@ -30,13 +30,20 @@
   animation: solfa-flotte 2.4s ease-in-out infinite;
 }
 
-.reprise > .j6n-btn--lg {
+.reprise > .j6n-btn--lg,
+.reprise__actions > .j6n-btn--lg:first-child {
   animation: solfa-pulse 2.4s var(--j6n-ease) infinite;
 }
 
 .reprise .j6n-eyebrow,
 .reprise p {
   margin: 0;
+}
+
+.reprise__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--j6n-space-3);
 }
 
 .reprise__titre {

@@ -22,6 +22,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/seance/seance').then((m) => m.Seance),
   },
   {
+    path: 'tester-mon-niveau',
+    title: 'Teste ton niveau · solfa',
+    data: { concentration: true },
+    loadComponent: () =>
+      import('./pages/positionnement/positionnement').then((m) => m.Positionnement),
+  },
+  {
     path: 'exercices',
     title: 'Exercices · solfa',
     loadComponent: () => import('./pages/entrainement/entrainement').then((m) => m.Entrainement),
