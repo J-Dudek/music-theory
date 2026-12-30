@@ -295,6 +295,7 @@
     [finMs]="q.attendusMs[q.attendusMs.length - 1] ?? 0"
     [tempsParMesure]="pulsationDe(q.chiffrage).temps"
     [battus]="q.battus"
+    [departMs]="departMelodie(q)"
     [noms]="nomsBoutons"
     [departAuto]="departAuto()"
     (progression)="suivreMelodie($event)"

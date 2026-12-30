@@ -19,9 +19,13 @@ import {
 } from '../../domaine/exercices/jouer-en-rythme/jouer-en-rythme';
 import { TOLERANCES } from '../../domaine/exercices/jouer-note/jouer-note';
 import { questionsDe } from '../../domaine/exercices/jouer-partition/jouer-partition';
-import { QuestionLireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
+import {
+  departMelodie,
+  QuestionLireMelodie,
+} from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { libelleNote } from '../../domaine/notes/hauteur';
 import { Passage, sonsDuPassage } from '../../domaine/partition/musicxml';
+import { noteCourante } from '../../domaine/rythme/curseur';
 import { situerTemps } from '../../domaine/rythme/mesure';
 import { periodeMs } from '../../domaine/rythme/pulsation';
 import { toleranceNiveau } from '../../domaine/rythme/tolerance';
@@ -42,6 +46,8 @@ import { direBilanRythme } from './bilan';
 
 /** Délai avant le premier clic, le temps que tout soit programmé. */
 const AVANCE_S = 0.3;
+/** « À toi ! » précède de peu la première note : affiché plus tôt, il ferait partir trop tôt ⚙️ */
+const INVITATION_MS = 150;
 /** Le micro situe une attaque moins finement qu'un doigt sur l'écran ⚙️ */
 const TOLERANCE_MICRO_MS = 40;
 /** Le micro entend la dernière note un peu après qu'elle a été jouée. */
@@ -175,14 +181,11 @@ export class JeuEnRythme {
 
   private suivre(): void {
     const maintenant = this.horloge.tempsEntendu() * 1000 - this.debutMs;
-    const { clicsMs, attendusMs, battus, bpm } = this.question();
-    const battement = periodeMs(bpm);
+    const { clicsMs, attendusMs, bpm } = this.question();
     const passes = clicsMs.filter((c) => c <= maintenant).length;
     this.temps.set(passes > 0 ? passes - 1 : null);
-    if (passes >= (battus[0] ?? 0)) this.phase.set('jeu');
-    this.attaque.set(
-      Math.max(0, attendusMs.filter((a) => a - battement / 4 <= maintenant).length - 1),
-    );
+    if (maintenant >= departMelodie(this.question()) - INVITATION_MS) this.phase.set('jeu');
+    this.attaque.set(noteCourante(attendusMs, maintenant, periodeMs(bpm) / 4));
     if (maintenant > this.finMs()) {
       this.finir();
       return;

@@ -81,6 +81,13 @@ test.describe('jouer en rythme', () => {
     );
     // Sans casque : les quatre clics de départ, et aucune note qui brouillerait le micro.
     expect(await sons()).toEqual({ clics: 4, notes: 0 });
+    // Au quatrième clic (1 800 ms), il reste un temps avant de jouer.
+    await page.waitForFunction(
+      () =>
+        performance.now() >
+        ((window as { solfaDepartMs?: number }).solfaDepartMs ?? Infinity) + 1_950,
+    );
+    await expect(page.getByText('Écoute…', { exact: true })).toBeVisible({ timeout: 1 });
     await expect(page.getByText('À toi !')).toBeVisible();
     await page.screenshot({ path: `e2e/captures/${info.project.name}/rythme-micro-jeu.png` });
     await expect(page.locator('.retour')).toContainText('Passage réussi !', { timeout: 15_000 });
