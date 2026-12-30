@@ -26,6 +26,33 @@ describe('lireRepere', () => {
     expect(lireRepere(ctx, 800)).toEqual({ contextTime: 2.96, performanceTime: 800 });
   });
 
+  it.each([
+    ['en avance sur le son', 12],
+    ['figé depuis plus d’une seconde', 7],
+  ])('écarte un repère %s', (_, contextTime) => {
+    const ctx = contexte({
+      currentTime: 10,
+      outputLatency: 0.04,
+      getOutputTimestamp: () => ({ contextTime, performanceTime: 5000 }),
+    });
+
+    expect(lireRepere(ctx, 5000)).toEqual({ contextTime: 9.96, performanceTime: 5000 });
+  });
+
+  it('garde un repère ancien mais cohérent, et le retard d’un casque Bluetooth', () => {
+    const lire = (contextTime: number, performanceTime: number) =>
+      lireRepere(
+        contexte({
+          currentTime: 10,
+          getOutputTimestamp: () => ({ contextTime, performanceTime }),
+        }),
+        5000,
+      );
+
+    expect(lire(7.95, 3000)).toEqual({ contextTime: 7.95, performanceTime: 3000 });
+    expect(lire(9.6, 5000)).toEqual({ contextTime: 9.6, performanceTime: 5000 });
+  });
+
   it('se replie sur la latence de base sans getOutputTimestamp ni latence de sortie', () => {
     const ctx = contexte({ currentTime: 3, baseLatency: 0.01 });
 
