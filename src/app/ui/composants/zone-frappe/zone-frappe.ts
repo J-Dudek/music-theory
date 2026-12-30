@@ -13,6 +13,7 @@ import { situerTemps } from '../../../domaine/rythme/mesure';
 import { HorlogeAudio } from '../../../infra/audio/horloge';
 import { Metronome } from '../../../infra/audio/metronome';
 import { Ecoute } from '../../../infra/audio/ecoute';
+import { CompensationsAppareil } from '../../../infra/stockage/compensations';
 import { PointsPulsation } from '../pulsation/points-pulsation';
 
 /** Délai avant le premier clic, le temps que le son soit programmé. */
@@ -46,6 +47,8 @@ export class ZoneFrappe {
   readonly tempsParMesure = input(4);
   /** Temps de chaque mesure, amorce comprise, quand la mesure change en route. */
   readonly battus = input<readonly number[] | null>(null);
+  /** Premier instant à jouer, quand ce n'est pas le premier temps après l'amorce. */
+  readonly departMs = input<number | null>(null);
   /** Avec des noms, chaque frappe se fait sur un bouton (touches 1 à n) : on sait lequel. */
   readonly noms = input<readonly string[] | null>(null);
   /** Part seule, sans attendre « Commencer » : le son doit déjà être débloqué. */
@@ -59,6 +62,7 @@ export class ZoneFrappe {
   private readonly horloge = inject(HorlogeAudio);
   private readonly metronome = inject(Metronome);
   private readonly ecoute = inject(Ecoute);
+  private readonly compensations = inject(CompensationsAppareil);
 
   protected readonly phase = signal<Phase>('pret');
   protected readonly temps = signal<number | null>(null);
@@ -66,13 +70,18 @@ export class ZoneFrappe {
   protected readonly message = signal<string | null>(null);
   protected readonly mesures = computed(() => this.battus() ?? [this.tempsParMesure()]);
 
-  /** Premier temps après la mesure d'amorce. */
-  private readonly departMs = computed(() => this.clicsMs()[this.tempsParMesure()] ?? this.finMs());
+  private readonly premierMs = computed(
+    () => this.departMs() ?? this.clicsMs()[this.tempsParMesure()] ?? this.finMs(),
+  );
 
   private debutMs = 0;
+  /** Avec un casque sans fil, l'élève entend, donc frappe, avec tout ce retard. */
+  private retardMs = 0;
   private enregistrees: number[] = [];
   private boutons: number[] = [];
   private animation = 0;
+  /** Change à chaque départ et arrêt : un départ qui attend encore le son se sait périmé. */
+  private essai = 0;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.arreter());
@@ -83,11 +92,14 @@ export class ZoneFrappe {
 
   protected async commencer(): Promise<void> {
     if (this.phase() === 'amorce' || this.phase() === 'frappe') return;
+    const essai = ++this.essai;
     const contexte = await this.horloge.activer();
+    if (essai !== this.essai) return;
     // Un exemple encore en train de sonner couvrirait les clics.
     this.ecoute.arreter();
     const debutS = contexte.currentTime + AVANCE_S;
     this.debutMs = debutS * 1000;
+    this.retardMs = Math.max(0, this.compensations.lire(this.compensations.sortieChoisie()) ?? 0);
     this.metronome.programmer(
       this.clicsMs().map((ms) => debutS + ms / 1000),
       (index) => situerTemps(this.mesures(), index).rang === 0,
@@ -130,7 +142,7 @@ export class ZoneFrappe {
     const ms = this.horloge.tempsAudioDe(horodatageMs) * 1000 - this.debutMs;
     this.enregistrees.push(ms);
     this.boutons.push(bouton);
-    if (ms >= this.departMs() - INVITATION_MS) this.frappes.update((n) => n + 1);
+    if (ms >= this.premierMs() - INVITATION_MS) this.frappes.update((n) => n + 1);
   }
 
   private suivre(): void {
@@ -139,10 +151,10 @@ export class ZoneFrappe {
     const index = clics.filter((c) => c <= maintenant).length - 1;
     this.temps.set(index >= 0 ? index : null);
     this.progression.emit(maintenant);
-    if (this.phase() === 'amorce' && maintenant >= this.departMs() - INVITATION_MS)
+    if (this.phase() === 'amorce' && maintenant >= this.premierMs() - INVITATION_MS)
       this.phase.set('frappe');
     const periode = (clics[1] ?? 1000) - (clics[0] ?? 0);
-    const fin = Math.max(this.finMs(), clics[clics.length - 1] ?? 0) + periode / 2;
+    const fin = Math.max(this.finMs(), clics[clics.length - 1] ?? 0) + periode / 2 + this.retardMs;
     if (maintenant > fin) {
       this.arreter();
       this.phase.set('fini');
@@ -154,6 +166,7 @@ export class ZoneFrappe {
   }
 
   private arreter(): void {
+    this.essai++;
     cancelAnimationFrame(this.animation);
     this.metronome.arreter();
     this.temps.set(null);

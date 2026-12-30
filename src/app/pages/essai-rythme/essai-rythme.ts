@@ -137,6 +137,8 @@ export class EssaiRythme {
 
   private essai: Essai | null = null;
   private animation = 0;
+  /** Change à chaque départ et arrêt : un départ qui attend encore le son se sait périmé. */
+  private depart = 0;
 
   constructor() {
     const lues: Partial<Record<SortieAudio, number | null>> = {};
@@ -147,7 +149,9 @@ export class EssaiRythme {
 
   protected async lancer(mode: Mode): Promise<void> {
     if (this.enCours()) return;
+    const depart = ++this.depart;
     const contexte = await this.horloge.activer();
+    if (depart !== this.depart) return;
     this.remplirDiagnostic(contexte);
 
     const periode = periodeMs(this.bpm());
@@ -173,6 +177,7 @@ export class EssaiRythme {
   }
 
   protected arreter(): void {
+    this.depart++;
     cancelAnimationFrame(this.animation);
     this.metronome.arreter();
     this.essai = null;
@@ -218,7 +223,9 @@ export class EssaiRythme {
       this.phase.set('frappe');
     }
     const dernier = essai.attendusMs[essai.attendusMs.length - 1] as number;
-    if (maintenant > dernier + essai.periodeMs / 2) {
+    // Avec un casque sans fil, la dernière frappe arrive avec tout ce retard.
+    const retard = Math.max(0, this.compensation() ?? 0);
+    if (maintenant > dernier + essai.periodeMs / 2 + retard) {
       this.terminer(essai);
       return;
     }

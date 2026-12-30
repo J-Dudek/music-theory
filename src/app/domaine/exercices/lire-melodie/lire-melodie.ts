@@ -88,6 +88,16 @@ function decouper({ evenements, chiffrage, anacrouse, changements }: Partition):
 
 type Partition = Pick<ParamsLireMelodie, 'evenements' | 'chiffrage' | 'anacrouse' | 'changements'>;
 
+/** Premier instant à jouer : après l'amorce, ou sur la levée, car sa mesure bat d'abord à vide. */
+export function departMelodie({
+  anacrouse,
+  attendusMs,
+  clicsMs,
+  chiffrage,
+}: Pick<QuestionLireMelodie, 'anacrouse' | 'attendusMs' | 'clicsMs' | 'chiffrage'>): number {
+  return (anacrouse ? attendusMs[0] : clicsMs[pulsationDe(chiffrage).temps]) ?? 0;
+}
+
 /**
  * E9 : on suit une mélodie en touchant le nom de chaque note au moment où elle tombe.
  * Une seule frappe donne à la fois le nom et l'instant.
@@ -132,11 +142,7 @@ export const lireMelodie: Generateur<ParamsLireMelodie, QuestionLireMelodie, Rep
   },
 
   corriger(question, { frappes, compensationMs, toleranceMs }) {
-    // Avant une levée, la mesure bat à vide : on n'y joue pas encore.
-    const debutMs = question.anacrouse
-      ? question.attendusMs[0]
-      : question.clicsMs[pulsationDe(question.chiffrage).temps];
-    const { jugement, enTrop } = jugerFrappes(question.attendusMs, debutMs ?? 0, {
+    const { jugement, enTrop } = jugerFrappes(question.attendusMs, departMelodie(question), {
       frappesMs: frappes.map((f) => f.ms),
       compensationMs,
       toleranceMs,

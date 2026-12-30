@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { lireMelodie as lireTexte } from '../../rythme/melodie';
 import { duree } from '../../rythme/duree';
 import { chiffrage } from '../../rythme/mesure';
-import { lireMelodie } from './lire-melodie';
+import { departMelodie, lireMelodie } from './lire-melodie';
 
 const q = lireMelodie.generer(
   {
@@ -104,6 +104,7 @@ describe('lireMelodie', () => {
     // Trois temps d'amorce, deux temps vides, puis la levée.
     expect(levee.attendusMs).toEqual([5000, 6000, 8000, 9000]);
     expect(levee.battus).toEqual([3, 3, 3, 3]);
+    expect(departMelodie(levee)).toBe(5000);
     const { competences } = lireMelodie.corriger(levee, {
       ...reglage,
       frappes: [
@@ -131,6 +132,7 @@ describe('lireMelodie', () => {
       1,
     );
     expect(change.battus).toEqual([2, 2, 3]);
+    expect(departMelodie(change)).toBe(2000);
     const { competences } = lireMelodie.corriger(change, {
       ...reglage,
       frappes: [

@@ -16,7 +16,7 @@ export const SEUIL_REUSSITE_RYTHME = 0.8;
 
 /** Anticiper un métronome de 50 à 120 ms est habituel, et la latence s'y ajoute ⚙️ */
 const DECALAGE_MAX_MS = 120;
-/** Sur moins de frappes, une médiane ne dit rien de l'habitude ⚙️ */
+/** Sur moins de frappes, une médiane ne dit rien de l'habitude, sauf si le rythme n'en demande pas plus ⚙️ */
 const FRAPPES_MIN_DECALAGE = 4;
 
 export interface BilanFrappes {
@@ -76,7 +76,7 @@ function decalageConstant(
     attendusMs,
     frappesMs.map((f) => f - compensationMs),
   ).filter((e) => Math.abs(e) <= max + fenetreMs);
-  if (ecarts.length < FRAPPES_MIN_DECALAGE) return 0;
+  if (ecarts.length < Math.min(FRAPPES_MIN_DECALAGE, attendusMs.length)) return 0;
   return Math.min(max, Math.max(-max, mediane(ecarts)));
 }
 

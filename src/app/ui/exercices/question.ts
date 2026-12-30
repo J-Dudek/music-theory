@@ -14,7 +14,7 @@ import { doigte } from '../../domaine/exercices/doigte/doigte';
 import { Annotation, Symbole } from '../../domaine/rythme/annotations';
 import { Duree, NOIRE } from '../../domaine/rythme/duree';
 import { StructureEcrite } from '../composants/dessins/structure-ecrite';
-import { lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
+import { departMelodie, lireMelodie } from '../../domaine/exercices/lire-melodie/lire-melodie';
 import { lireSuite } from '../../domaine/exercices/lire-suite/lire-suite';
 import { Piston } from '../../domaine/instruments/trompette';
 import { Figure } from '../../domaine/rythme/figures';
@@ -47,6 +47,7 @@ import {
 } from '../../domaine/rythme/mesure';
 import { dessinDe } from '../../domaine/exercices/valeurs/valeurs';
 import { periodeMs } from '../../domaine/rythme/pulsation';
+import { noteCourante } from '../../domaine/rythme/curseur';
 import { toleranceNiveau } from '../../domaine/rythme/tolerance';
 import { HorlogeAudio } from '../../infra/audio/horloge';
 import { CompensationsAppareil } from '../../infra/stockage/compensations';
@@ -148,6 +149,7 @@ export class QuestionExercice {
   protected readonly verrouillee = computed(() => this.reponse() !== null);
   protected readonly nomAffiche = NOM_AFFICHE;
   protected readonly nombreMesures = nombreMesures;
+  protected readonly departMelodie = departMelodie;
   protected readonly consigneOreille = CONSIGNE_OREILLE;
   protected readonly figureAffiche = FIGURE_AFFICHE;
   protected readonly libellePistons = libellePistons;
@@ -481,11 +483,7 @@ export class QuestionExercice {
   protected suivreMelodie(ms: number): void {
     const q = this.melodie();
     if (!q) return;
-    const periode = periodeMs(q.bpm);
-    // La note en cours est celle dont l'attaque est passée (à une demi-pulsation près).
-    const index = q.attendusMs.filter((a) => a - periode / 2 <= ms).length - 1;
-    // Pendant l'amorce, la première note montre d'où l'on part.
-    this.attaqueCourante.set(Math.max(index, 0));
+    this.attaqueCourante.set(noteCourante(q.attendusMs, ms, periodeMs(q.bpm) / 2));
   }
 
   protected noterTouches(touches: number[]): void {
